@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { marked } from 'marked';
@@ -247,6 +248,17 @@ function writePage(relPath, html) {
   fs.writeFileSync(target, html, 'utf8');
 }
 
+// 基于静态资源内容生成版本号，样式/脚本变更时 URL 随之变化，
+// 强制浏览器与 CDN 拉取新版本，避免缓存导致旧样式残留。
+function assetVersion() {
+  const hash = crypto.createHash('sha256');
+  for (const name of ['style.css', 'app.js']) {
+    hash.update(fs.readFileSync(path.join(ASSETS, name)));
+  }
+  return hash.digest('hex').slice(0, 10);
+}
+const ASSET_VERSION = assetVersion();
+
 function layout(vars) {
   return fill(tpl.layout, {
     TITLE: vars.title,
@@ -254,6 +266,7 @@ function layout(vars) {
     ASSETS: vars.assets,
     ROOT: vars.assets === 'assets/' ? './' : '../../',
     BODY: vars.body,
+    VERSION: ASSET_VERSION,
     YEAR: new Date().getFullYear(),
   });
 }
