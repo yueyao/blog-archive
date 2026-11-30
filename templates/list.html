@@ -1,0 +1,12 @@
+<section class="list-head">
+  <h1 class="list-title">{{HEADING}} <span>{{TOTAL}} 篇</span></h1>
+  <div class="search-box">
+    <input id="search" type="search" placeholder="搜索标题、摘要或正文…" autocomplete="off" aria-label="搜索文章">
+    <label class="filter"><input type="checkbox" id="only-posts"> 仅看博文</label>
+  </div>
+  <p class="list-hint" id="result-hint">按时间倒序排列</p>
+</section>
+<div class="entry-list" id="entry-list">
+{{ITEMS}}
+</div>
+{{PAGER}}

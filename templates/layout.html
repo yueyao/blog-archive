@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="stylesheet" href="{{ASSETS}}style.css">
+  <link rel="alternate" type="application/rss+xml" title="RSS 订阅" href="{{ROOT}}feed.xml">
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-brand" href="{{ROOT}}">归档</a>
+    <nav class="site-nav">
+      <a href="{{ROOT}}">全部</a>
+      <a href="{{ROOT}}feed.xml">RSS</a>
+    </nav>
+  </header>
+  <main class="site-main">{{BODY}}</main>
+  <footer class="site-footer">© {{YEAR}} · 数据驱动生成的静态归档</footer>
+  <script src="{{ASSETS}}app.js" defer></script>
+</body>
+</html>
