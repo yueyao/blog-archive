@@ -12,6 +12,8 @@ const OUT = path.join(ROOT, 'site');
 const SITE_URL = (process.env.SITE_URL || 'https://yueyao.github.io/blog-archive/').replace(/\/$/, '') + '/';
 const PAGE_SIZE = 24;
 const TYPE_LABEL = { posts: '博文', notes: '调研' };
+const HTML_LABEL = '页面';
+const HTML_DIR = path.join(CONTENT, 'html');
 
 const tpl = Object.fromEntries(
   ['layout', 'list', 'detail', 'item'].map((name) => [
@@ -102,6 +104,111 @@ function collect() {
   return docs.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
 
+function parseHtmlMeta(raw) {
+  const match = raw.match(/^\s*<!--\s*([\s\S]*?)-->/);
+  if (!match) return { data: {}, content: raw };
+  const inner = match[1].trim();
+  if (!inner.startsWith('---')) return { data: {}, content: raw };
+  const close = inner.indexOf('\n---', 3);
+  if (close === -1) return { data: {}, content: raw };
+  try {
+    const parsed = matter(`---\n${inner.slice(4, close)}\n---\n`);
+    return { data: parsed.data, content: raw.slice(match[0].length) };
+  } catch {
+    return { data: {}, content: raw };
+  }
+}
+
+function metaContent(html, keys) {
+  const wanted = keys.map((key) => key.toLowerCase());
+  const re = /<meta\b[^>]*>/gi;
+  let match;
+  while ((match = re.exec(html))) {
+    const tag = match[0];
+    const name = tag.match(/\b(?:name|property)\s*=\s*["']([^"']+)["']/i);
+    if (!name || !wanted.includes(name[1].toLowerCase())) continue;
+    const content = tag.match(/\bcontent\s*=\s*["']([^"']*)["']/i);
+    if (content) return content[1].trim();
+  }
+  return '';
+}
+
+function htmlText(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function collectHtml() {
+  const docs = [];
+  if (!fs.existsSync(HTML_DIR)) return docs;
+  const today = new Date().toISOString().slice(0, 10);
+
+  function walk(dir, parts) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full, [...parts, entry.name]);
+        continue;
+      }
+      if (!entry.name.toLowerCase().endsWith('.html')) continue;
+
+      const raw = fs.readFileSync(full, 'utf8');
+      const { data, content } = parseHtmlMeta(raw);
+      if (data.draft === true) continue;
+
+      const rel = [...parts, entry.name].join('/');
+      const titleMatch = content.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      const title = data.title
+        || metaContent(content, ['og:title'])
+        || (titleMatch ? titleMatch[1].trim() : '')
+        || path.basename(entry.name, '.html');
+      const published = metaContent(content, ['date', 'article:published_time']).slice(0, 10);
+      const fileDate = entry.name.match(/^(\d{4}-\d{2}-\d{2})/);
+      const date = (data.date && String(data.date).slice(0, 10)) || published || (fileDate ? fileDate[1] : '') || today;
+      const keywordMeta = metaContent(content, ['keywords']);
+      const tags = Array.isArray(data.tags)
+        ? data.tags.map(String)
+        : keywordMeta.split(/[,，]/).map((tag) => tag.trim()).filter(Boolean);
+      const text = htmlText(content);
+      const summary = data.summary || metaContent(content, ['description', 'og:description']) || text.slice(0, 120);
+
+      const rootPrefix = '../'.repeat(parts.length + 1);
+      const backLink = data.inject_nav === false ? '' : `<style>.archive-return{position:fixed;left:16px;bottom:16px;z-index:2147483647;padding:6px 12px;background:#fff;color:#2f6f5e;border:1px solid #d8e4de;border-radius:999px;font:13px/1.4 system-ui,sans-serif;text-decoration:none}</style><a class="archive-return" href="${rootPrefix}index.html">← 返回归档</a>`;
+      let output = content;
+      if (backLink) {
+        output = output.includes('</body>')
+          ? output.replace('</body>', `${backLink}\n</body>`)
+          : `${output}\n${backLink}`;
+      }
+
+      docs.push({
+        type: 'html',
+        typeLabel: HTML_LABEL,
+        slug: rel,
+        title,
+        date,
+        updated: data.updated ? String(data.updated).slice(0, 10) : '',
+        tags,
+        summary,
+        toc: [],
+        url: `html/${rel}`,
+        absoluteUrl: `${SITE_URL}html/${rel}`,
+        text: text.slice(0, 2000),
+        output,
+      });
+    }
+  }
+
+  walk(HTML_DIR, []);
+  return docs;
+}
+
 function writePage(relPath, html) {
   const target = path.join(OUT, relPath);
   fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -146,7 +253,7 @@ function renderList(docs, page, totalPages, rootPrefix, assets, heading = '全�
   });
   return layout({
     title: heading === '全部归档'
-      ? (page === 1 ? '归档首页 · 博文与调研' : `归档首页 · 第 ${page} 页`)
+      ? (page === 1 ? '归档首页 · 全部内容' : `归档首页 · 第 ${page} 页`)
       : `${heading.replace(/<[^>]+>/g, '')} · 归档`,
     description: '博文与调研文档归档，支持标签筛选与全文检索。',
     assets,
@@ -187,10 +294,14 @@ function renderDetail(doc, prevDoc, nextDoc, rootPrefix, assets) {
 }
 
 function build() {
-  const docs = collect();
+  const markdownDocs = collect();
+  const htmlDocs = collectHtml();
+  const docs = [...markdownDocs, ...htmlDocs].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
   fs.cpSync(ASSETS, path.join(OUT, 'assets'), { recursive: true });
+
+  htmlDocs.forEach((doc) => writePage(doc.url, doc.output));
 
   const totalPages = Math.max(1, Math.ceil(docs.length / PAGE_SIZE));
   for (let page = 1; page <= totalPages; page += 1) {
@@ -201,7 +312,8 @@ function build() {
     writePage(isFirst ? 'index.html' : `page/${page}/index.html`, renderList(slice, page, totalPages, rootPrefix, assets));
   }
 
-  docs.forEach((doc, index) => {
+  markdownDocs.forEach((doc) => {
+    const index = docs.findIndex((item) => item.url === doc.url);
     const bodyHtml = renderDetail(doc, docs[index + 1], docs[index - 1], '../../', '../../assets/');
     writePage(`${doc.url}index.html`, bodyHtml);
   });
@@ -239,7 +351,7 @@ function build() {
   const urls = [SITE_URL, ...docs.map((doc) => doc.absoluteUrl)];
   writePage('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
 
-  console.log(`构建完成：${docs.length} 篇文档，${tags.size} 个标签，${totalPages} 个列表页，输出目录 site/`);
+  console.log(`构建完成：${markdownDocs.length} 篇 Markdown、${htmlDocs.length} 个 HTML 页面、${tags.size} 个标签、${totalPages} 个列表页，输出目录 site/`);
 }
 
 build();
