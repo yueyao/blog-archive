@@ -1,6 +1,11 @@
-  <article class="entry" data-key="{{KEY}}" data-type="{{TYPE}}">
-    <div class="entry-meta"><time>{{DATE}}</time><span class="badge">{{TYPE}}</span></div>
-    <h2 class="entry-title"><a href="{{URL}}">{{TITLE}}</a></h2>
-    <p class="entry-summary">{{SUMMARY}}</p>
-    <div class="entry-tags">{{TAGS}}</div>
+  <article class="entry" data-key="{{KEY}}" data-type="{{TYPE}}" data-tags="{{TAGS_ATTR}}">
+    <a class="entry-link" href="{{URL}}">
+      <div class="entry-top"><span class="entry-badge">{{TYPE}}</span><time>{{DATE}}</time></div>
+      <h2 class="entry-title">{{TITLE}}</h2>
+      <p class="entry-summary">{{SUMMARY}}</p>
+      <div class="entry-foot">
+        <span class="entry-tags-text">{{TAGS_TEXT}}</span>
+        <span class="entry-arrow" aria-hidden="true">↗</span>
+      </div>
+    </a>
   </article>

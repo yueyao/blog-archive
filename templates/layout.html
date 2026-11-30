@@ -10,14 +10,17 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="site-brand" href="{{ROOT}}">归档</a>
+    <a class="site-brand" href="{{ROOT}}"><span class="brand-mark"></span>归档</a>
     <nav class="site-nav">
-      <a href="{{ROOT}}">全部</a>
+      <a href="{{ROOT}}">全部内容</a>
       <a href="{{ROOT}}feed.xml">RSS</a>
     </nav>
   </header>
   <main class="site-main">{{BODY}}</main>
-  <footer class="site-footer">© {{YEAR}} · 数据驱动生成的静态归档</footer>
+  <footer class="site-footer">
+    <span>© {{YEAR}} · 数据驱动生成的静态归档</span>
+    <a href="{{ROOT}}feed.xml">订阅更新</a>
+  </footer>
   <script src="{{ASSETS}}app.js" defer></script>
 </body>
 </html>

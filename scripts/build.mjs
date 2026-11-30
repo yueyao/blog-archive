@@ -235,9 +235,6 @@ function layout(vars) {
 }
 
 function renderItem(doc, rootPrefix) {
-  const tags = doc.tags
-    .map((tag) => `<a class="tag" href="${rootPrefix}tags/${encodeURIComponent(tag)}/">#${escapeHtml(tag)}</a>`)
-    .join('');
   return fill(tpl.item, {
     KEY: doc.url,
     URL: `${rootPrefix}${doc.url}`,
@@ -245,17 +242,38 @@ function renderItem(doc, rootPrefix) {
     TYPE: doc.typeLabel,
     TITLE: escapeHtml(doc.title),
     SUMMARY: escapeHtml(doc.summary),
-    TAGS: tags,
+    TAGS_ATTR: escapeHtml(doc.tags.join('|')),
+    TAGS_TEXT: doc.tags.length ? `#${doc.tags.map(escapeHtml).join('  #')}` : doc.typeLabel,
   });
 }
 
-function renderList(docs, page, totalPages, rootPrefix, assets, heading = '全部归档') {
+function renderList(docs, page, totalPages, rootPrefix, assets, heading = '全部归档', allTags = [], isHome = false) {
   const items = docs.map((doc) => renderItem(doc, rootPrefix)).join('\n');
+  const total = (totalPages - 1) * PAGE_SIZE + docs.length;
   const prev = page > 1 ? `<a class="pager-link" href="${page === 2 ? '' : `page/${page - 1}/`}">← 上一页</a>` : '<span></span>';
   const next = page < totalPages ? `<a class="pager-link" href="page/${page + 1}/">下一页 →</a>` : '<span></span>';
+  const tagChips = allTags.length
+    ? `<button type="button" class="chip active" data-tag="">全部</button>`
+      + allTags.map((tag) => `<button type="button" class="chip" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`).join('')
+    : '';
+  const hero = isHome
+    ? `<section class="hero">
+    <p class="hero-eyebrow">Knowledge archive · 持续整理中</p>
+    <h1>把读过的、想过的，<br>留在这里。</h1>
+    <p>博文、调研与技术笔记的结构化归档。支持全文检索、主题筛选与 RSS 订阅。</p>
+    <div class="hero-meta"><span><strong>${total}</strong> 篇内容</span><span><strong>${allTags.length}</strong> 个主题标签</span></div>
+  </section>`
+    : `<section class="page-head">
+    <p class="page-eyebrow">归档</p>
+    <h1>${heading}</h1>
+    <p>${total} 篇内容</p>
+  </section>`;
   const body = fill(tpl.list, {
+    HERO: hero,
+    TAG_CHIPS: tagChips,
+    HINT: isHome ? '按时间倒序排列 · 点击标签筛选' : '按时间倒序排列',
     HEADING: heading,
-    TOTAL: String((totalPages - 1) * PAGE_SIZE + docs.length),
+    TOTAL: String(total),
     ITEMS: items,
     PAGER: totalPages > 1 ? `<nav class="pager">${prev}<span>${page} / ${totalPages}</span>${next}</nav>` : '',
   });
@@ -311,13 +329,20 @@ function build() {
 
   htmlDocs.forEach((doc) => writePage(doc.url, doc.output));
 
+  const tags = new Map();
+  docs.forEach((doc) => doc.tags.forEach((tag) => tags.set(tag, [...(tags.get(tag) || []), doc])));
+  const allTags = [...tags.keys()].sort((a, b) => (tags.get(b).length - tags.get(a).length) || a.localeCompare(b, 'zh-CN'));
+
   const totalPages = Math.max(1, Math.ceil(docs.length / PAGE_SIZE));
   for (let page = 1; page <= totalPages; page += 1) {
     const slice = docs.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
     const isFirst = page === 1;
     const rootPrefix = isFirst ? '' : '../../';
     const assets = isFirst ? 'assets/' : '../../assets/';
-    writePage(isFirst ? 'index.html' : `page/${page}/index.html`, renderList(slice, page, totalPages, rootPrefix, assets));
+    writePage(
+      isFirst ? 'index.html' : `page/${page}/index.html`,
+      renderList(slice, page, totalPages, rootPrefix, assets, '全部归档', allTags, isFirst),
+    );
   }
 
   markdownDocs.forEach((doc) => {
@@ -326,8 +351,6 @@ function build() {
     writePage(`${doc.url}index.html`, bodyHtml);
   });
 
-  const tags = new Map();
-  docs.forEach((doc) => doc.tags.forEach((tag) => tags.set(tag, [...(tags.get(tag) || []), doc])));
   for (const [tag, tagged] of tags) {
     writePage(`tags/${encodeURIComponent(tag)}/index.html`, renderList(
       tagged,
@@ -336,6 +359,8 @@ function build() {
       '../../',
       '../../assets/',
       `标签：${escapeHtml(tag)}`,
+      allTags,
+      false,
     ));
   }
 

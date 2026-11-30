@@ -1,12 +1,20 @@
-<section class="list-head">
-  <h1 class="list-title">{{HEADING}} <span>{{TOTAL}} 篇</span></h1>
-  <div class="search-box">
-    <input id="search" type="search" placeholder="搜索标题、摘要或正文…" autocomplete="off" aria-label="搜索文章">
-    <label class="filter"><input type="checkbox" id="only-posts"> 仅看博文</label>
+{{HERO}}
+
+<section class="toolbar">
+  <div class="search-field">
+    <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5 17 17"/></svg>
+    <input id="search" type="search" placeholder="搜索标题、摘要或正文…" autocomplete="off" aria-label="搜索内容">
+    <kbd>/</kbd>
   </div>
-  <p class="list-hint" id="result-hint">按时间倒序排列</p>
+  <div class="filter-row">
+    <div class="tag-chips" id="tag-chips">{{TAG_CHIPS}}</div>
+    <label class="type-toggle"><input type="checkbox" id="only-posts"> 仅看博文</label>
+  </div>
+  <p class="result-hint" id="result-hint">{{HINT}}</p>
 </section>
-<div class="entry-list" id="entry-list">
+
+<section class="entry-grid" id="entry-list">
 {{ITEMS}}
-</div>
+</section>
+
 {{PAGER}}

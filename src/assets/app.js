@@ -4,8 +4,11 @@
 
   const checkbox = document.getElementById('only-posts');
   const hint = document.getElementById('result-hint');
+  const defaultHint = hint ? hint.textContent : '';
+  const chips = Array.from(document.querySelectorAll('.chip'));
   const entries = Array.from(document.querySelectorAll('.entry'));
   const root = document.querySelector('.site-brand')?.getAttribute('href') || './';
+  let activeTag = '';
   let indexPromise = null;
   let indexByKey = new Map();
 
@@ -28,8 +31,11 @@
     let visible = 0;
 
     entries.forEach((entry) => {
+      const tags = (entry.dataset.tags || '').split('|').filter(Boolean);
+      const tagOk = !activeTag || tags.includes(activeTag);
       const typeOk = !postsOnly || entry.dataset.type === '博文';
       let textOk = true;
+
       if (query) {
         const item = indexByKey.get(entry.dataset.key) || {};
         const haystack = [item.title, item.summary, item.text, (item.tags || []).join(' ')]
@@ -37,15 +43,26 @@
           .toLowerCase();
         textOk = haystack.includes(query);
       }
-      const matched = typeOk && textOk;
+
+      const matched = tagOk && typeOk && textOk;
       entry.hidden = !matched;
       if (matched) visible += 1;
     });
 
     if (hint) {
-      hint.textContent = query || postsOnly ? `匹配 ${visible} 篇` : '按时间倒序排列';
+      hint.textContent = query || activeTag || postsOnly
+        ? `匹配 ${visible} 篇`
+        : defaultHint;
     }
   }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      activeTag = chip.dataset.tag || '';
+      chips.forEach((other) => other.classList.toggle('active', other === chip));
+      apply();
+    });
+  });
 
   let timer = null;
   input.addEventListener('input', () => {
@@ -55,4 +72,10 @@
   });
 
   if (checkbox) checkbox.addEventListener('change', apply);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== '/' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+    event.preventDefault();
+    input.focus();
+  });
 })();
