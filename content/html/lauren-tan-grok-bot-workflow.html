@@ -1,0 +1,752 @@
+<!--
+---
+title: 从 Grok Bot 到可复刻的开发流 · Lauren Tan 方法论说明与四阶段落地
+date: 2026-11-29
+tags: [AI, 工作流, 方法论]
+summary: Lauren Tan 的 Grok Bot 开发方法论与四阶段落地路径。
+---
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从 Grok Bot 到可复刻的开发流 · Lauren Tan 方法论说明与四阶段落地</title>
+<style>
+  :root{
+    --bg:#FBFBF9;
+    --surface:#FFFFFF;
+    --surface-2:#F5F5F1;
+    --border:#E3E2DC;
+    --border-strong:#CFCFC6;
+    --text:#23231F;
+    --text-2:#5F5E5A;
+    --text-3:#8A8981;
+    --teal-50:#E1F5EE;
+    --teal-100:#9FE1CB;
+    --teal-600:#0F6E56;
+    --teal-800:#085041;
+    --amber-50:#FAEEDA;
+    --amber-600:#854F0B;
+    --red-50:#FCEBEB;
+    --red-600:#A32D2D;
+    --blue-50:#E6F1FB;
+    --blue-600:#185FA5;
+    --radius:12px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:var(--sans);font-size:15px;line-height:1.78;
+    -webkit-font-smoothing:antialiased;
+  }
+  .layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:228px minmax(0,1fr);gap:44px;padding:0 32px}
+
+  .toc{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:44px 0 40px;border-right:1px solid var(--border)}
+  .toc-label{font-size:11px;letter-spacing:.14em;color:var(--text-3);text-transform:uppercase;margin:0 0 14px 12px;font-weight:500}
+  .toc a{display:block;padding:6px 12px;color:var(--text-2);text-decoration:none;font-size:13px;border-left:2px solid transparent;transition:all .16s}
+  .toc a:hover{color:var(--teal-600);background:var(--teal-50)}
+  .toc a.active{color:var(--teal-800);border-left-color:var(--teal-600);background:var(--teal-50);font-weight:500}
+  .toc a.sub{padding-left:26px;font-size:12.5px;color:var(--text-3)}
+  .toc-foot{margin-top:26px;padding:12px;font-size:11.5px;line-height:1.6;color:var(--text-3);border-top:1px solid var(--border)}
+
+  main{padding:44px 0 96px;min-width:0}
+  .hero{padding:38px 40px 34px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:30px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--teal-600);background:var(--teal-50);padding:5px 11px;border-radius:99px;font-weight:500;margin-bottom:18px}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal-600)}
+  h1{font-size:30px;line-height:1.35;letter-spacing:-.02em;margin:0 0 14px;font-weight:600}
+  .hero p.lead{font-size:16px;color:var(--text-2);margin:0 0 22px;max-width:760px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:12.5px;color:var(--text-3);border-top:1px solid var(--border);padding-top:16px}
+  .meta b{color:var(--text-2);font-weight:500}
+
+  section{margin:0 0 42px;scroll-margin-top:24px}
+  h2{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+  h2 .idx{font-family:var(--mono);font-size:12px;color:var(--teal-600);margin-right:12px;vertical-align:2px}
+  .sec-intro{color:var(--text-2);font-size:14px;margin:14px 0 22px}
+  h3{font-size:16px;font-weight:600;margin:26px 0 10px}
+  h4{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--text)}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 14px;padding-left:20px}
+  li{margin:0 0 6px}
+  li::marker{color:var(--teal-600)}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);padding:2px 5px;border-radius:4px;color:var(--teal-800)}
+  a{color:var(--teal-600);text-decoration:none;border-bottom:1px solid var(--teal-100)}
+  a:hover{border-bottom-color:var(--teal-600)}
+  strong{font-weight:600}
+
+  .callout{background:var(--teal-50);border:1px solid var(--teal-100);border-left:3px solid var(--teal-600);border-radius:8px;padding:16px 20px;margin:18px 0;font-size:14px}
+  .callout.warn{background:var(--amber-50);border-color:#EFD9AE;border-left-color:var(--amber-600)}
+  .callout.danger{background:var(--red-50);border-color:#F3CFCF;border-left-color:var(--red-600)}
+  .callout .cap{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-600);font-weight:600;display:block;margin-bottom:6px}
+  .callout.warn .cap{color:var(--amber-600)}
+  .callout.danger .cap{color:var(--red-600)}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin:0 0 16px}
+  .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .mini{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
+  .mini .n{font-family:var(--mono);font-size:11px;color:var(--teal-600);display:block;margin-bottom:8px}
+  .mini h4{margin:0 0 6px;font-size:14px}
+  .mini p{font-size:13px;color:var(--text-2);margin:0;line-height:1.65}
+
+  table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;font-size:13.5px;margin:16px 0}
+  th{background:var(--surface-2);text-align:left;padding:11px 14px;font-weight:600;font-size:12.5px;color:var(--text-2);border-bottom:1px solid var(--border)}
+  td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  .tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:5px;font-weight:500;white-space:nowrap}
+  .tag.ok{background:var(--teal-50);color:var(--teal-800)}
+  .tag.no{background:var(--red-50);color:var(--red-600)}
+  .tag.mid{background:var(--amber-50);color:var(--amber-600)}
+  .tag.info{background:var(--blue-50);color:var(--blue-600)}
+
+  .figure{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 20px 16px;margin:18px 0}
+  .figure svg{display:block;width:100%;height:auto}
+  .figcap{font-size:12px;color:var(--text-3);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+
+  .codewrap{position:relative;margin:14px 0}
+  pre{background:#FAFAF7;border:1px solid var(--border);border-radius:9px;padding:16px 18px;overflow-x:auto;margin:0;font-size:12.5px;line-height:1.65}
+  pre code{background:none;padding:0;font-size:inherit;color:#2C2C2A}
+  .copy{position:absolute;top:9px;right:9px;font-size:11px;color:var(--text-2);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:3px 9px;cursor:pointer;font-family:var(--sans)}
+  .copy:hover{color:var(--teal-600);border-color:var(--teal-600)}
+
+  .stage{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin:0 0 22px;overflow:hidden;scroll-margin-top:24px}
+  .stage-head{display:flex;align-items:flex-start;gap:18px;padding:22px 26px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+  .stage-num{font-family:var(--mono);font-size:30px;line-height:1;color:var(--teal-600);font-weight:500;letter-spacing:-.04em;flex:none;padding-top:3px}
+  .stage-head .ht{flex:1;min-width:0}
+  .stage-head h3{margin:0 0 4px;font-size:19px}
+  .stage-head p{margin:0;color:var(--text-2);font-size:13.5px}
+  .stage-head .when{font-size:11.5px;color:var(--teal-800);background:var(--teal-50);border:1px solid var(--teal-100);border-radius:99px;padding:4px 11px;white-space:nowrap;flex:none}
+  .stage-body{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:0}
+  .stage-main{padding:24px 26px 26px}
+  .stage-side{padding:24px 22px 26px;background:#FCFCFA;border-left:1px solid var(--border)}
+  .stage-main h4{margin-top:20px}
+  .stage-main h4:first-child{margin-top:0}
+  .kv{margin:0 0 20px}
+  .kv:last-child{margin-bottom:0}
+  .kv h4{display:flex;align-items:center;gap:7px}
+  .kv p,.kv ul{font-size:13.5px;color:var(--text-2);margin-bottom:0}
+  .kv ul{padding-left:18px}
+  .kv.ok h4::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--teal-600);flex:none}
+  .kv.warn{background:var(--amber-50);border:1px solid #EFD9AE;border-radius:8px;padding:14px 16px}
+  .kv.warn h4{color:var(--amber-600)}
+  .kv.warn h4::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amber-600);flex:none}
+  .kv.warn ul li::marker{color:var(--amber-600)}
+  .checklist{list-style:none;padding:0;margin:0}
+  .checklist li{padding-left:24px;position:relative;margin-bottom:8px;font-size:14px}
+  .checklist li::before{content:"";position:absolute;left:2px;top:9px;width:9px;height:9px;border:1.5px solid var(--teal-600);border-radius:2px}
+
+  .doclist{font-size:13.5px}
+  .doclist li{margin-bottom:10px}
+  .doclist .src{color:var(--text-3);font-size:12px;display:block}
+
+  footer{border-top:1px solid var(--border);padding-top:20px;font-size:12.5px;color:var(--text-3)}
+  .totop{position:fixed;right:24px;bottom:24px;width:38px;height:38px;border-radius:9px;background:var(--surface);border:1px solid var(--border-strong);color:var(--text-2);cursor:pointer;font-size:16px;display:none;align-items:center;justify-content:center}
+  .totop.show{display:flex}
+  .totop:hover{color:var(--teal-600);border-color:var(--teal-600)}
+
+  @media(max-width:980px){
+    .layout{grid-template-columns:1fr;gap:0;padding:0 20px}
+    .toc{display:none}
+    main{padding:24px 0 64px}
+    .stage-body{grid-template-columns:1fr}
+    .stage-side{border-left:0;border-top:1px solid var(--border)}
+    .grid-2,.grid-3{grid-template-columns:1fr}
+    .hero{padding:26px 22px}
+    h1{font-size:24px}
+  }
+  @media print{
+    body{background:#fff;font-size:11pt}
+    .toc,.totop,.copy{display:none!important}
+    .layout{display:block;max-width:none;padding:0}
+    .stage,.card,.figure,.hero{break-inside:avoid;box-shadow:none}
+    section{break-before:auto}
+    a{color:inherit;border:0}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="toc">
+  <div class="toc-label">目录</div>
+  <a href="#summary">01 · 结论摘要</a>
+  <a href="#sources">02 · 一手资料</a>
+  <a href="#model">03 · 核心机制与金字塔</a>
+  <a href="#stages">04 · 四阶段落地</a>
+  <a href="#stage-1" class="sub">&nbsp;&nbsp;阶段 1 · 装工作流</a>
+  <a href="#stage-2" class="sub">&nbsp;&nbsp;阶段 2 · 确定性护栏</a>
+  <a href="#stage-3" class="sub">&nbsp;&nbsp;阶段 3 · 验证基建</a>
+  <a href="#stage-4" class="sub">&nbsp;&nbsp;阶段 4 · 自动化外循环</a>
+  <a href="#feasibility">05 · 可行性与边界</a>
+  <a href="#metrics">06 · 度量指标</a>
+  <a href="#cheatsheet">07 · 命令速查</a>
+  <div class="toc-foot">调研时间 2026-11-29<br>数据口径：演讲者团队自报，未经第三方审计</div>
+</aside>
+
+<main>
+
+<header class="hero">
+  <div class="eyebrow"><span class="dot"></span>工程流程调研 · 可复刻性评估</div>
+  <h1>从 Grok Bot 到可复刻的开发流</h1>
+  <p class="lead">Lauren Tan（@poteto）在 AI Engineer Code Summit 2026 分享的《All Code Is Slop (Except Mine)》，以及她开源的工作流 pstack。本文说明这套方法论的构成、证据边界，并展开四个落地阶段。</p>
+  <div class="meta">
+    <span><b>主讲</b> Lauren Tan · React Compiler 核心团队，曾任 Cursor / Meta / Netflix</span>
+    <span><b>时间</b> 2026-11-11 会议 / 11-14 视频发布</span>
+    <span><b>篇幅</b> 约 17 分 31 秒</span>
+  </div>
+</header>
+
+<section id="summary">
+  <h2><span class="idx">01</span>结论摘要</h2>
+  <p class="sec-intro"><strong>可以复刻，但复刻对象要换：不是 Grok Bot 产品，而是它下面的工程约束体系。</strong>这套体系的核心已开源，可直接安装；真正需要自己投入的是代码库地基，而不是 agent 编排脚本。</p>
+
+  <div class="callout">
+    <span class="cap">一句话判断</span>
+    把判断力从「每次都要人读的文字」搬到「机器每次都会执行的约束」里。她的原话是 <em>the best rules are in your code. invest accordingly.</em>
+  </div>
+
+  <p>「grok bot」在这批资料里指两层东西，这个区分决定了可行性边界：</p>
+  <table>
+    <thead><tr><th style="width:15%">层</th><th style="width:39%">内容</th><th style="width:16%">可得性</th><th>判断</th></tr></thead>
+    <tbody>
+      <tr><td>产品层</td><td>xAI Grok Bot 云端 agent 平台（闭源、绑定 X Premium/Super/Ultra 订阅）、自研客户端框架 Dune</td><td><span class="tag no">不开源</span></td><td>无法也不必复刻</td></tr>
+      <tr><td>流程层</td><td>信任倒金字塔、纠错沉淀为检查、验证产物替代逐行 review</td><td><span class="tag ok">方法论公开</span></td><td>完全可复刻，与模型无关</td></tr>
+      <tr><td>工具层</td><td>pstack：22 个 playbook / 35 个 skill / 24 条原则，MIT 许可</td><td><span class="tag ok">开源</span></td><td>两条命令即可装</td></tr>
+      <tr><td>外循环</td><td>routines + 云端 agent 自动复现 / 修复 / 合并</td><td><span class="tag mid">需自建</span></td><td>有条件复刻，最后做</td></tr>
+    </tbody>
+  </table>
+
+  <p>她另有一篇面向通用自动化的长文《Automate Anything with Grok Bot》，讲的是<strong>目标 → 流程 → 语音倾倒 → routines → 自我改进</strong>，与上面的工程开发流程是两条线；本文聚焦后者。</p>
+</section>
+
+<section id="sources">
+  <h2><span class="idx">02</span>一手资料</h2>
+  <p class="sec-intro">按证据强度排序。中文深度整理放在末尾，其中含一份系统性列反证据的批判文，建议对照阅读。</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>演讲与视频</h4>
+      <ul class="doclist">
+        <li>《All Code Is Slop (Except Mine)》<span class="src">AI Engineer Code Summit 2026 · YouTube <code>O_zcc6Xl12g</code> · 约 17:31</span></li>
+        <li>Matt Pocock 直播：shipping 1,000's of PR's a month<span class="src">2026-10-02 · 约 66 分钟 · 讲 pstack 与信任曲线</span></li>
+        <li>Perfology 工作坊：Stop Using AI Agents Like This<span class="src">2026-09-26 · 约 55 分钟 · 讲功能地图与验证 skill</span></li>
+        <li>YC Lightcone 访谈<span class="src">产能上去之后，新瓶颈转向产品路线图共识</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>她的长文与帖子（X）</h4>
+      <ul class="doclist">
+        <li>Loops You Can Trust<span class="src">2026-06-25 · 内循环 / 外循环、五条收尾原则</span></li>
+        <li>The Complete Guide to pstack Pt.1 / Pt.2<span class="src">2026-09-01 / 09-10</span></li>
+        <li>how do you trust your agents' work more?<span class="src">2026-10-17 · 两分钟讲清倒金字塔</span></li>
+        <li>every team needs a gardener / organic architecture<span class="src">2026-08-21 / 07-19</span></li>
+        <li>Automate Anything with Grok Bot<span class="src">面向非技术场景的自动化方法论，中文有全译</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>代码仓库</h4>
+      <ul class="doclist">
+        <li><code>github.com/cursor/plugins/tree/main/pstack</code><span class="src">MIT · plugin.json v0.15.43 · 官方插件与 Claude Code 适配</span></li>
+        <li><code>github.com/poteto/verification-skill-example</code><span class="src">虚构示例，价值在目录结构：SKILL.md + references/features/*.md（约 30 个功能文件）</span></li>
+        <li><code>github.com/antithesishq/bombadil</code><span class="src">UI 属性测试，Antithesis 开源</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>中文深度整理</h4>
+      <ul class="doclist">
+        <li>xiaohu.ai · 一个月 1.1 万个 PR<span class="src">演讲逐节拆解，含「演讲没讲到的地方」</span></li>
+        <li>popring.dev · 倒金字塔、验证 skill 与 pstack<span class="src">英文原句与原文链接清单最完整</span></li>
+        <li>wangjunjian.com · 信任工程实证拆解<span class="src">唯一系统列反证据：DORA / LinearB / 三篇论文、指标质疑</span></li>
+        <li>paulfun.net/articles/388 · loop 怎么跑起来<span class="src">五段 loop、信任曲线、抽样与止损，附 pstack 文件路径</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="cap">口径提醒</span>
+    社区文章常写「23 个 playbook、30 个 skill」，以 README 当前的 <strong>22 playbooks / 35 skills / 24 principles</strong> 为准；社区移植版技能数量更多，不属同一仓库。
+  </div>
+</section>
+
+<section id="model">
+  <h2><span class="idx">03</span>核心机制与信任倒金字塔</h2>
+  <p class="sec-intro">她的投入优先级几乎是反直觉的：rules、skills、AGENTS.md 排在权重最低的一层，代码库与架构才是主战场。</p>
+
+  <div class="figure">
+    <svg viewBox="0 0 680 350" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Poteto 信任倒金字塔">
+      <title>Poteto 信任倒金字塔与复刻优先级</title>
+      <desc>五层倒金字塔：代码库与 API、静态分析、自动验证、文字规则、人工审查。前三层是确定性检查，应优先投入。</desc>
+      <polygon points="60,50 400,50 376,106 84,106" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5"/>
+      <polygon points="84,106 376,106 352,162 108,162" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <polygon points="108,162 352,162 328,218 132,218" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <polygon points="132,218 328,218 304,274 156,274" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+      <polygon points="156,274 304,274 280,330 180,330" fill="#D3D1C7" stroke="#5F5E5A" stroke-width="0.5"/>
+      <text x="230" y="78" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="14" font-weight="500" fill="#04342C">代码库与 API 设计</text>
+      <text x="230" y="134" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="14" font-weight="500" fill="#04342C">静态分析 / lint / CI</text>
+      <text x="230" y="190" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="14" font-weight="500" fill="#04342C">运行时与形式化验证</text>
+      <text x="230" y="246" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="14" font-weight="500" fill="#2C2C2A">规则 / skills</text>
+      <text x="230" y="302" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="14" font-weight="500" fill="#2C2C2A">人工审查</text>
+      <rect x="420" y="54" width="220" height="48" rx="8" fill="#FFFFFF" stroke="#D3D1C7" stroke-width="0.5"/>
+      <text x="432" y="72" font-family="sans-serif" font-size="13" font-weight="500" fill="#2C2C2A">零 token · 优先投入</text>
+      <text x="432" y="90" font-family="sans-serif" font-size="12" fill="#5F5E5A">目录边界、收敛 API、禁注释</text>
+      <rect x="420" y="110" width="220" height="48" rx="8" fill="#FFFFFF" stroke="#D3D1C7" stroke-width="0.5"/>
+      <text x="432" y="128" font-family="sans-serif" font-size="13" font-weight="500" fill="#2C2C2A">每次提交自动执行</text>
+      <text x="432" y="146" font-family="sans-serif" font-size="12" fill="#5F5E5A">自定义 ESLint 规则、TS strict</text>
+      <rect x="420" y="166" width="220" height="48" rx="8" fill="#FFFFFF" stroke="#D3D1C7" stroke-width="0.5"/>
+      <text x="432" y="184" font-family="sans-serif" font-size="13" font-weight="500" fill="#2C2C2A">交证据，不交自述</text>
+      <text x="432" y="202" font-family="sans-serif" font-size="12" fill="#5F5E5A">Playwright/CDP、feature map</text>
+      <rect x="420" y="222" width="220" height="48" rx="8" fill="#FFFFFF" stroke="#D3D1C7" stroke-width="0.5"/>
+      <text x="432" y="240" font-family="sans-serif" font-size="13" font-weight="500" fill="#2C2C2A">靠模型自觉，权重最低</text>
+      <text x="432" y="258" font-family="sans-serif" font-size="12" fill="#5F5E5A">pstack：MIT 开源，可直接装</text>
+      <rect x="420" y="278" width="220" height="48" rx="8" fill="#FFFFFF" stroke="#D3D1C7" stroke-width="0.5"/>
+      <text x="432" y="296" font-family="sans-serif" font-size="13" font-weight="500" fill="#2C2C2A">最贵，只做抽样</text>
+      <text x="432" y="314" font-family="sans-serif" font-size="12" fill="#5F5E5A">否决窗口 + 事后抽查</text>
+    </svg>
+    <div class="figcap">倒金字塔越往上越宽、越便宜、越确定；向下每拦一次错的成本递增。文字规则层的边际收益衰减极快：上下文稀释、规则互相打架、无法表达例外，且失败是静默的。</div>
+  </div>
+
+  <div class="grid-3">
+    <div class="mini"><span class="n">机制 01</span><h4>代码库是 agent 的记忆</h4><p>Prompt 只是任务引子，仓库里现存代码才是占据上下文主体的隐式少样本示范。一个 <code>setTimeout</code> 补丁加一段自辩注释，9/9 出现、10/3 被抄进共享模块、10/17 变成 183 个定时器，GC 频繁触发导致掉帧。</p></div>
+    <div class="mini"><span class="n">机制 02</span><h4>纠错沉淀为确定性检查</h4><p>每次纠正 agent 不往 AGENTS.md 加一行，而是变成 lint、类型约束或架构重构。自定义 lint 规则 7 月 7 条 → 11 月 167 条，注释从 65,824 条砍到 1,227 条。</p></div>
+    <div class="mini"><span class="n">机制 03</span><h4>review 的对象变成证据</h4><p>Code review 收缩为审验证产物：视频、截图、状态图、形式化结果。她与 Cindy Sridharan 自报约 70% 的 token 花在验证上；<em>“I fixed it” isn't good enough.</em></p></div>
+  </div>
+
+  <h3>三条判别式：判断一次修复是否真的改了环境</h3>
+  <ul>
+    <li><strong>强制力</strong>：同类错误是提交时必然失败，还是依赖模型那天恰好记得？</li>
+    <li><strong>复利</strong>：修一次之后，同类错误永久消失，还是下一个 PR 可能重来？</li>
+    <li><strong>成本归属</strong>：约束成本由框架一次性承担，还是每个 PR 都由人和 token 重复支付？</li>
+  </ul>
+
+  <div class="callout danger">
+    <span class="cap">内循环 / 外循环的数学约束</span>
+    单次编码内循环产出干净 PR 的概率若为 80%，10 次无人干预连续叠加后，仓库仍健康的概率约 <strong>0.8¹⁰ ≈ 10.7%</strong>。自动化不会创造秩序，只会按指数倍率放大原有的工程底色。这是「阶段 4 必须最后做」的根本原因。
+  </div>
+</section>
+
+<section id="stages">
+  <h2><span class="idx">04</span>四阶段落地说明</h2>
+  <p class="sec-intro">顺序不可颠倒：<strong>先清债 → 加约束 → 做验证 → 最后才谈自动化</strong>。她自己走了约六个月，其中绝大部分时间在前三层。以下每个阶段给出目标、前提、动作、命令、产出、验收标准与最容易断的地方。</p>
+
+  <div class="figure">
+    <svg viewBox="0 0 680 204" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="四阶段复刻路线">
+      <title>四阶段复刻路线与信任闸门</title>
+      <desc>安装工作流、确定性护栏、验证基建、外循环自动化；最后一阶段须在证据可信与指标达标后启用。</desc>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <rect x="40" y="50" width="135" height="64" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <text x="107.5" y="74" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="500" fill="#04342C">1 · 装 pstack</text>
+      <text x="107.5" y="94" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" fill="#0F6E56">MIT，两条命令</text>
+      <rect x="195" y="50" width="135" height="64" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <text x="262.5" y="74" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="500" fill="#04342C">2 · 确定性护栏</text>
+      <text x="262.5" y="94" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" fill="#0F6E56">lint / 类型 / 目录</text>
+      <rect x="350" y="50" width="135" height="64" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <text x="417.5" y="74" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="500" fill="#04342C">3 · 验证基建</text>
+      <text x="417.5" y="94" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" fill="#0F6E56">可复核的证据</text>
+      <rect x="505" y="50" width="135" height="64" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+      <text x="572.5" y="74" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="500" fill="#2C2C2A">4 · 外循环</text>
+      <text x="572.5" y="94" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" fill="#5F5E5A">自动触发、自动合并</text>
+      <path d="M177 82 L193 82" fill="none" stroke="#0F6E56" stroke-width="1.5" marker-end="url(#arr)"/>
+      <path d="M332 82 L348 82" fill="none" stroke="#0F6E56" stroke-width="1.5" marker-end="url(#arr)"/>
+      <path d="M487 82 L503 82" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="40" y="140" width="600" height="44" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+      <text x="56" y="158" font-family="sans-serif" font-size="13" font-weight="500" fill="#633806">信任闸门：证据可信、回滚与逃逸缺陷达标之前，不启用自动合并</text>
+      <text x="56" y="176" font-family="sans-serif" font-size="12" fill="#854F0B">顺序不可颠倒：内循环产出 slop 时，外循环只会按 0.8^10 ≈ 10.7% 放大它</text>
+    </svg>
+    <div class="figcap">阶段 1–3 是地基，几乎不消耗额外 token；阶段 4 的收益完全取决于前三层是否硬化。</div>
+  </div>
+
+  <!-- ============ 阶段 1 ============ -->
+  <article class="stage" id="stage-1">
+    <div class="stage-head">
+      <div class="stage-num">01</div>
+      <div class="ht"><h3>装上工作流：把工程纪律固化到工具里</h3><p>目标是获得一套稳定、可复用、不靠记忆的流程入口，而不是立刻提速。</p></div>
+      <span class="when">0.5–1 天</span>
+    </div>
+    <div class="stage-body">
+      <div class="stage-main">
+        <h4>目标</h4>
+        <p>让 agent 在动手前自动走「复现 → 查因 → 方案 → 实现 → 证据」的流程。pstack 的定位不是让 agent 写更多代码，而是<strong>写更少但更好、且结果能被验证</strong>；README 原话是 <em>if you want to go fast, go deep first.</em></p>
+
+        <h4>前提条件</h4>
+        <ul>
+          <li>确认当前使用的 agent harness：Cursor、Claude Code、Codex 或其他；不同 harness 的命令前缀与可用特性不同。</li>
+          <li>确认可调用的模型清单。pstack 默认把代码类委派给 opus 5.5 / Grok，评审团默认 fable 5.2 / opus 5.5 / gemini 4 neon，<code>/setup-pstack</code> 会检测你实际可用的模型并覆写配置。</li>
+          <li>挑一个低风险、可判定完成条件的真实小任务作为首次试跑（例如「筛选条件在翻页后丢失，先复现再修」）。</li>
+        </ul>
+
+        <h4>具体动作</h4>
+        <ol>
+          <li>按 harness 安装插件；若之前装过其他 pstack 移植版，先禁用，避免 <code>pstack:*</code> 技能重复注册。</li>
+          <li>运行 <code>/setup-pstack</code>，选择 reasoning budget 与各角色模型；配置会写入规则文件（Claude Code 下是 <code>~/.claude/rules/pstack-models.md</code>）。</li>
+          <li>用 <code>/poteto-mode</code> 跑第一个任务。它会匹配 22 个 playbook 之一，把该 playbook 的步骤逐字写进 todo list，再按步骤调用其他 skill。</li>
+          <li>记不住该用哪个 skill 时用 <code>/poteto-help</code>——它只回答并给出可粘贴的提示词，不会擅自启动消耗 token 的任务。</li>
+          <li><strong>此阶段不要启用</strong> <code>autopilot-full</code>、<code>swarm</code> 并行或自动合并。她的原话：<em>Parallelization just gave me more to review and discard.</em></li>
+        </ol>
+
+        <h4>命令</h4>
+        <div class="codewrap"><button class="copy">复制</button><pre><code># Cursor
+/add-plugin pstack
+/setup-pstack
+/poteto-mode 筛选条件在翻页后丢失，先复现，再修，并给出验证证据
+
+# Claude Code（命令统一加 /pstack: 前缀）
+/plugin marketplace add cursor/plugins
+/plugin install pstack@cursor-plugins
+/pstack:setup-pstack
+/pstack:poteto-mode repro first, then fix and verify
+
+# 其他 harness（Codex / Pi / Copilot / Gemini CLI 等社区移植）
+npx open-pstack          # 交互式选择要安装到的 harness
+npx open-pstack --dry-run  # 只看计划，不写入</code></pre></div>
+
+        <p style="font-size:13.5px;color:var(--text-2)">若当前工具不支持插件机制：pstack 本质是纯 Markdown 的 <code>SKILL.md</code>，可直接读取仓库里的 24 条原则与 playbook，抄成本地规则文件，方法论部分不依赖任何平台特性。</p>
+      </div>
+      <aside class="stage-side">
+        <div class="kv ok"><h4>产出物</h4><ul><li>可用的 <code>/poteto-mode</code> 入口</li><li>模型角色配置文件</li><li>一次带 todo list 与证据的完整任务记录</li></ul></div>
+        <div class="kv ok"><h4>验收标准</h4><ul class="checklist"><li>一个真实小任务跑通全流程</li><li>agent 动代码前先复现问题</li><li>交付时给出可重跑的证据，而非「编译通过」</li><li>任务的完成条件是可判定的，不是「做四小时」</li></ul></div>
+        <div class="kv warn"><h4>最容易断的地方</h4><ul><li>模型不可用：用 <code>/setup-pstack</code> 覆盖默认角色，不要手改 skill</li><li>Claude Code 下 bugbot、automations、control-ui 等 Cursor 专属步骤会被跳过并留一行说明；这是预期行为</li><li>过早开并行或 overnight 模式，得到一堆待返工的 diff</li><li>把 skill 当成规则来堆：按金字塔，这一层权重最低</li></ul></div>
+      </aside>
+    </div>
+  </article>
+
+  <!-- ============ 阶段 2 ============ -->
+  <article class="stage" id="stage-2">
+    <div class="stage-head">
+      <div class="stage-num">02</div>
+      <div class="ht"><h3>确定性护栏：让整类错误根本写不出来</h3><p>四个阶段里投入产出比最高的一层，几乎零 token 成本，且不会随模型换代贬值。</p></div>
+      <span class="when">1–2 周起，持续维护</span>
+    </div>
+    <div class="stage-body">
+      <div class="stage-main">
+        <h4>目标</h4>
+        <p>把「每次都要人读的文字」变成「机器每次都会执行的约束」。判别标准是：修一次之后，同类错误是否<strong>永久消失</strong>；约束成本是否由框架一次性承担，而不是每个 PR 重复支付。</p>
+
+        <h4>前提条件</h4>
+        <p>架构方向是清楚的，只是需要被机器执行。若架构本身没想清楚，写不出有意义的 lint 规则，只会退化成风格检查——这是这套方法明确不适用的场景之一。</p>
+
+        <h4>具体动作</h4>
+        <ol>
+          <li><strong>收紧类型系统</strong>：TypeScript <code>strict</code>，再打开 <code>noUncheckedIndexedAccess</code>、<code>exactOptionalPropertyTypes</code> 等诊断，让编译器替代口头约定。</li>
+          <li><strong>禁用高微妙度 API</strong>：凡是需要「分寸感」才能用对的接口，从业务代码里删掉，只在框架封装内部保留。她的例子是产品代码全面禁用 <code>useEffect</code>，让闭包、竞态、级联重渲染这一整类问题消失。</li>
+          <li><strong>用目录表达边界</strong>：顶层目录本身就是给 agent 的上下文。用 <code>no-restricted-imports</code>、<code>eslint-plugin-boundaries</code> 或 <code>dependency-cruiser</code> 锁死跨层引用（如渲染进程引用主进程、功能 A 引用功能 B 的 internal）。</li>
+          <li><strong>写教学型报错</strong>：lint 报错不能只说「不允许」，要直接给出替代 API 与根因修法，否则 agent 会绕着规则打补丁。</li>
+          <li><strong>先止血再清债</strong>：每发现一个反模式，先加一条规则阻止扩散，再回头把仓库里同类旧写法清掉。只加规则不清旧代码，等于继续留着可供复制的坏样本。</li>
+          <li><strong>挂到强制通道</strong>：husky + lint-staged 本地拦截，CI 再做一次。文字规则的失败是静默的，lint 的失败必须响亮。</li>
+          <li><strong>减少注释</strong>：用 <code>/no-comments</code> 逐条审查。保留因外部限制必须存在的说明，删掉解释「做了什么」的复述。注意团队既有规范可以留例外，不必一刀切。</li>
+          <li><strong>用 <code>/correct</code> 沉淀重复错误</strong>：它从历史中挖掘错误类别，按「架构 → 类型/lint/CI → 测试 → 文档」的最高可用层级修复，并维护一张「规则 ↔ 由谁执行」的对照表。</li>
+        </ol>
+
+        <h4>参考配置（前端项目）</h4>
+        <div class="codewrap"><button class="copy">复制</button><pre><code>// eslint.config.mjs
+export default [
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": ["error",
+        {
+          selector: "CallExpression[callee.name='useEffect']",
+          message: "业务代码禁用 useEffect；改用数据层订阅或 useSyncExternalStore。见 docs/state.md",
+        },
+        {
+          selector: "CallExpression[callee.name='setTimeout']",
+          message: "定时器补丁会掩盖异步时序问题，请修状态桥接的根因，不要延迟执行。",
+        },
+      ],
+      "no-restricted-imports": ["error", {
+        patterns: [{
+          group: ["@/features/*/internal/*"],
+          message: "功能内部模块不允许跨功能引用，只能走该功能的 public.ts。",
+        }],
+      }],
+    },
+  },
+  {
+    files: ["src/renderer/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [{
+          group: ["@/main/**"],
+          message: "渲染进程禁止引用主进程模块，重 I/O 会阻塞帧率。共享类型放 shared/。",
+        }],
+      }],
+    },
+  },
+];</code></pre></div>
+        <div class="codewrap"><button class="copy">复制</button><pre><code>// tsconfig.json 片段
+{ "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true
+} }
+
+// package.json 片段
+{ "lint-staged": {
+    "*.{ts,tsx}": ["eslint --max-warnings=0", "tsc --noEmit"]
+} }</code></pre></div>
+      </div>
+      <aside class="stage-side">
+        <div class="kv ok"><h4>产出物</h4><ul><li>自定义 ESLint / 依赖图规则集</li><li>收紧后的 tsconfig</li><li>本地 + CI 双通道强制</li><li>「规则 ↔ 执行者」对照表</li><li>被清掉的旧反模式与冗余注释</li></ul></div>
+        <div class="kv ok"><h4>验收标准</h4><ul class="checklist"><li>同一类错误第二次不再出现</li><li>违规写法在本地与 CI 都必然失败</li><li>报错信息能让 agent 直接改对，不需要人解释</li><li>仓库里同类旧写法已清零</li></ul></div>
+        <div class="kv warn"><h4>最容易断的地方</h4><ul><li>规则堆到几百条后的维护成本：优先用开源现成规则集做加法，别自己发明风格规则</li><li>缺少能写自定义 lint / 依赖图分析的平台工程能力，小团队可从 <code>no-restricted-imports</code> 起步</li><li>只立规则不清旧债，反模式继续被复制</li><li>禁注释与团队长期规范冲突，引发协作摩擦</li><li>把风格检查误当成架构约束</li></ul></div>
+        <div class="kv"><h4>参考量级</h4><p>她的团队自定义 lint 规则 7 月 7 条 → 11 月 167 条；注释 65,824 → 1,227 条。数字本身不必追，看的是「每次纠错换一条永久检查」这个转化率。</p></div>
+      </aside>
+    </div>
+  </article>
+
+  <!-- ============ 阶段 3 ============ -->
+  <article class="stage" id="stage-3">
+    <div class="stage-head">
+      <div class="stage-num">03</div>
+      <div class="ht"><h3>验证基建：把「做完了」变成可证明的命题</h3><p>静态检查只能证明代码守规矩，证明不了业务算得对。这一层决定人能否从逐行 diff 里退出来。</p></div>
+      <span class="when">2–4 周起，持续维护</span>
+    </div>
+    <div class="stage-body">
+      <div class="stage-main">
+        <h4>目标</h4>
+        <p>给 agent 一个<strong>自己把应用跑起来、自己拿证据</strong>的手段。她把高质量验证 skill 称为 critical infrastructure 而不只是 skill，理由是：loop 能不能放手跑，取决于「做完」这件事能不能被一个检查证明或推翻。</p>
+
+        <h4>前提条件</h4>
+        <ul><li>应用能以确定性的方式启动（本地或云端沙箱）；</li><li>有可程序化操作的通道：Web/Electron 用 Chrome DevTools Protocol 或 Playwright，移动端用模拟器工具。</li></ul>
+
+        <h4>具体动作</h4>
+        <ol>
+          <li><strong>生成验证 skill</strong>：<code>/create-verification-skill</code> 为项目写一份 SKILL.md（launch / doctor / drive / prove / clean up），并用 <code>/maintain-verification-skill</code> 随 UI 变更同步维护——她把这份 skill 当作随代码一起维护的基础设施。</li>
+          <li><strong>建立功能地图</strong>：从用户视角、按功能一个文件，回答固定四问：是什么、用户怎么到达、怎么用 harness 驱动、什么可观察结果算真的能用。<code>features/README.md</code> 同时是全量回归的扫查顺序。地图比 wiki 省 token，因为 agent 只需打开改动相关的那一个文件。</li>
+          <li><strong>把确定性步骤抽成 CLI</strong>：agent 每次复用同一个 CLI 与 driver，不临时写脚本；省 token、结果可复现、工具本身也能被测试。这是 pstack 的 <code>build-the-lever</code> 原则。</li>
+          <li><strong>交证据而非自述</strong>：硬性规定每个 PR 附失败测试 + 通过测试、修复前后截图或录屏；「编译会过」「我修好了」不算数。配合 <code>/statechart</code> 用状态图检查 agent 是否理解意图，<code>/benchmark-checklist</code> 核对性能数字。</li>
+          <li><strong>验证覆盖多条路径</strong>：录像只证明走过的那一条路。她用 TLA+ 检查跨设备通知的事件顺序、Lean 证明虚拟滚动库不抖动、Bombadil 做 UI 属性测试；但她本人明确说明<strong>这套形式化方法仍在试验阶段、不是银弹</strong>，个人项目可跳过。</li>
+          <li><strong>验证者与生成者分离</strong>：由没写过这段代码的验证 agent 重跑检查、在真实界面证明关键行为、再审 diff；只有拿得出失败证据的问题才能挡 PR。</li>
+        </ol>
+
+        <h4>目录与 CLI 设计范式</h4>
+        <div class="codewrap"><button class="copy">复制</button><pre><code>.cursor/skills/verify-app/
+  SKILL.md                    # launch / doctor / drive / prove / clean up
+  scripts/control.mjs         # 可复用的驱动 CLI，输出 JSON
+  references/features/
+    README.md                 # 索引 + 全量回归的扫查顺序
+    sidebar.md                # 每功能一个文件，行为级、足够短
+    chat.md
+    settings.md
+
+# 一个功能文件的四问模板
+# 是什么：切换会话后保留当前筛选条件
+# 怎么到：左侧栏 → 会话列表 → 点击第二条
+# 怎么驱动：node scripts/control.mjs session switch --id 2 --capture
+# 什么算能用：URL 参数保留 filter；刷新后仍生效；控制台无报错
+
+# CLI 六条要求
+# 1 命令易组合   2 破坏性命令带 --dry-run   3 用子命令逐步暴露功能
+# 4 报错告诉 agent 下一步该做什么   5 --help 写详细   6 输出用 JSON</code></pre></div>
+
+        <div class="callout warn" style="margin-bottom:0">
+          <span class="cap">验证层的边界</span>
+          运行时验证只能覆盖被执行到的路径；feature map 本身会随产品演进漂移；形式化验证只证明模型性质，不等于证明实现正确；验证漏了路径、拿错对比基准，演讲没有给出答案。因此人仍要审验证产物，并保留独立的事故指标。
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="kv ok"><h4>产出物</h4><ul><li>项目级 verification skill（可维护）</li><li>功能地图与扫查顺序</li><li>可复用的控制 CLI 与 driver</li><li>证据模板：失败/通过测试、前后截图、状态图</li></ul></div>
+        <div class="kv ok"><h4>验收标准</h4><ul class="checklist"><li>用户说「左侧栏那个东西」，agent 不用猜就能走到</li><li>验证 skill 至少真实跑过一次，不是草稿</li><li>每个 PR 都带可重跑的证据</li><li>前置数据不足时流程明确失败，而不是被削弱以通过</li></ul></div>
+        <div class="kv warn"><h4>最容易断的地方</h4><ul><li>没有功能地图 → agent 到处乱点、烧大量 token，skill 基本失效</li><li>每个 agent 重写一遍验证脚本，用完即丢</li><li>为了让验证通过而放宽流程或基线</li><li>验证脚本自身没人测</li><li>70% token 投验证在个人 / 小团队不划算：优先做前两层的零 token 约束，把昂贵验证集中在状态同步、支付、权限等核心模块</li></ul></div>
+      </aside>
+    </div>
+  </article>
+
+  <!-- ============ 阶段 4 ============ -->
+  <article class="stage" id="stage-4">
+    <div class="stage-head">
+      <div class="stage-num">04</div>
+      <div class="ht"><h3>自动化外循环：把人从搬运上下文与逐行审查中拿掉</h3><p>最后一步。前三层没硬化就做这一步，只会更快地生产垃圾。</p></div>
+      <span class="when">信任达标后</span>
+    </div>
+    <div class="stage-body">
+      <div class="stage-main">
+        <h4>目标</h4>
+        <p>从「agent 写出 slop → 人来看 → 打回去」的低信任循环，切换到「agent 写出好代码并自己检查 → 人只在需要判断时介入」。她的自问是：<strong>这件事里哪一步还需要我？</strong>凡是你在复制粘贴、转述上下文、检查结果的地方，你就是瓶颈。</p>
+
+        <h4>前提条件：信任闸门四条</h4>
+        <ul class="checklist" style="margin-bottom:14px">
+          <li>你亲手做过、或亲眼看过 agent 完整做对一次，知道好的结果长什么样</li>
+          <li>agent 拥有你自己也会用的工具与信号（CDP、日志、trace、真实应用）</li>
+          <li>每个阶段都能证明自己的产出，达不到标准时能停下整条线</li>
+          <li>你读过若干 transcripts，把反复出现的失败变成工具、skill 或 eval</li>
+        </ul>
+        <p style="font-size:13.5px;color:var(--text-2)">四条都成立才让 loop 自主运行。她的原则是 <em>Make loops autonomous only after it earns your trust.</em></p>
+
+        <h4>具体动作</h4>
+        <ol>
+          <li><strong>按信任四步逐级放权</strong>：① 盯着它做并当场纠正 → ② 把做顺的流程存成 skill → ③ 一句话就能一次做对 → ④ 才设成定时或事件触发的例行任务。别跳步。</li>
+          <li><strong>接通内外循环</strong>：外循环订阅 Slack、Sentry、邮件、日历、X，收集变化并交给内循环执行；协调 agent 不写代码，只做分类、拆分、分派与跟踪。一次涌进 30 条相关报告时先聚合，不要一条报告开一个 agent。</li>
+          <li><strong>按五段搭 loop</strong>：工作进入 → 写 → 自己验证 → 自己修 → 合并。<strong>每一段都有权停线</strong>：分类可判「不是 bug」、复现可判「复现不出来」、修复可判「改动太大，需要人定」。</li>
+          <li><strong>控制触发成本</strong>：定时最多每小时一次，多数场景一天几次足够；事件先过滤；重复任务交给上下文干净的 agent；能写脚本就不要让 agent 手动点。</li>
+          <li><strong>给自动合并设硬规则</strong>：绿灯的 CI 本身永远不构成合并理由；只有在待合入的目标主线上验证过、且检查过主线变动（必要时 rebase 重跑）的版本才能合。想保守一点就用只跑到「已验证 PR」、不自动合并的 <code>autopilot-stack</code>。</li>
+          <li><strong>留否决窗口</strong>：例如「Slack 通知后 1 小时内无人提修改即自动合并」——默认放行、必要时能拦下，而不是完全不管。花钱、发布、对外发言、删数据这类不可逆的单向门，一律先出方案再执行。</li>
+          <li><strong>抽样与止损</strong>：事后每天看 commit 历史、严格挑毛病；只出现一次的问题可放过，多个 agent 犯同一个错就是改环境的信号。给回滚率设警戒线，一旦上行就把自动合并降级为「只验证不合并」。</li>
+        </ol>
+
+        <h4>发版外循环实例（她的做法，可用自建组件替代）</h4>
+        <div class="codewrap"><button class="copy">复制</button><pre><code>1 切出新版本（客户端约每天一个稳定版）
+2 自动化平台开一个云端 agent 项目，无需人发起
+3 agent 像真实用户一样把整个版本乱用一遍（fuzz）
+   → 记录每个 bug，与上一稳定版对比去重、分级
+4 每个 bug 开一个修复 PR，修复 agent 先写失败的测试
+5 全套验证通过 → 自动合入
+   ↳ 每一段都能停线；人早上看提交历史做抽样审查
+
+# 可用自建组件替代，不依赖 Grok Bot：
+# Sentry / Slack 告警 → GitHub Actions 或 Cloud Agents
+#   → 复现并附截图 → 修复 PR → Playwright 验证 → 合并
+# 频率上限：每 15 分钟跑一次 = 每天近 100 次触发，通常没必要</code></pre></div>
+
+        <div class="callout danger" style="margin-bottom:0">
+          <span class="cap">这一阶段的特有风险</span>
+          ① 验证者与生成者同源，等于自己给自己判卷；② 完成条件被悄悄放宽以宣告胜利；③ agent 卡住数小时仍继续转——overnight 合约要求给 loop 一个逃生口，卡住就停下写清原因；④ 产能上去后瓶颈上移到<strong>意图对齐</strong>：验证解决「做对」，不解决「做对的事」，YC 访谈里新瓶颈变成团队对产品路线图的共识。
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="kv ok"><h4>产出物</h4><ul><li>routines / automations 与触发过滤规则</li><li>五段 loop 的停线条件</li><li>可审计的决策日志与 overnight 合约</li><li>否决窗口与抽样检查节奏</li><li>指标看板与降级开关</li></ul></div>
+        <div class="kv ok"><h4>验收标准</h4><ul class="checklist"><li>连续多轮无人干预，仓库仍保持健康</li><li>回滚率与逃逸缺陷率稳定在阈值内</li><li>每段都能出示证据，且能独立叫停</li><li>人从「逐行审」退到「事后抽样」，而非完全不看</li></ul></div>
+        <div class="kv warn"><h4>最容易断的地方</h4><ul><li>跳级：还在盯单个输出就一次开几百个云端 agent，只烧 token</li><li>把外循环建在尚未硬化的内循环上（0.8¹⁰ ≈ 10.7%）</li><li>外部上下文只存在人脑里，人重新成为瓶颈</li><li>定时任务过密，额度被空转吃掉</li><li>只看 PR 数与回滚率，看不见线上逃逸缺陷</li></ul></div>
+      </aside>
+    </div>
+  </article>
+</section>
+
+<section id="feasibility">
+  <h2><span class="idx">05</span>可行性评估与适用边界</h2>
+  <p class="sec-intro">这套方法的证据强度是「一个高能力团队的自报案例 + 若干独立研究旁证」，足以作为行动假设，不足以作为因果定论。</p>
+
+  <h3>必须打折的地方</h3>
+  <table>
+    <thead><tr><th style="width:24%">主张</th><th style="width:38%">支持证据</th><th>局限</th></tr></thead>
+    <tbody>
+      <tr><td>发布速度提升</td><td>月合并约 11,000 PR，约每天一个稳定版</td><td>PR 数是弱指标，拆得更碎就能放大；社区有直接质疑</td></tr>
+      <tr><td>质量没有下降</td><td>回滚率 0.98% → 0.47%（6 月至 10 月）</td><td>存在自动修复与 fix-forward，问题可能被「修过去」而非撤回；分母与统计窗口未公开</td></tr>
+      <tr><td>产品体验变好</td><td>冷启动 2,304ms → 1,395ms（−39%），打字、切换会话变快</td><td>自报且缺前后测量方法；同一张表也列出变差的项：启动加载 JS/CSS +285%、拖窗口 +130%、空闲 CPU +100%</td></tr>
+      <tr><td>方法论有效</td><td>被固化进开源 pstack；YC 访谈显示产能持续</td><td>无对照组、无第三方审计、单一高能力团队；讲者本人也是工具作者，存在利益相关</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <span class="cap">现场未被回答的问题</span>
+    有质量工程师追问：除了回滚和性能，你们怎么衡量质量？在跟踪逃逸缺陷或变更失败率吗？演讲没有给出答复。这是整套方法目前最明显的空白，也是落地时必须自己补上的一环。
+  </div>
+
+  <h3>行业基线恰好相反</h3>
+  <ul>
+    <li>DORA 2025：AI 采用率提高 25% 关联交付吞吐 <strong>−1.5%</strong>、稳定性 <strong>−7.2%</strong>。</li>
+    <li>LinearB（4,800 团队、810 万 PR）：AI 生成 PR 合并率 <strong>32.7%</strong>，人工为 84.5%；首次人工评审等待超 16 小时，是人工 PR 的 4.6 倍；评审耗时 <strong>+91%</strong>。</li>
+    <li>学术侧：100 个热门仓库中 91% 的 agent 配置文件至少有一种「配置异味」，最高频的是把 lint 规则抄进提示词（62%）。</li>
+  </ul>
+  <p style="font-size:13.5px;color:var(--text-2)">上述多条数字来自二手转述，尚未逐字核对原报告表格，按「大样本观察（转述）」使用。</p>
+
+  <h3>三种不该照抄的情况</h3>
+  <div class="grid-3">
+    <div class="mini"><span class="n">01</span><h4>交付压力极大</h4><p>建环境期间产出是下降的，没有重构窗口时先活下来。</p></div>
+    <div class="mini"><span class="n">02</span><h4>项目小、周期短</h4><p>三个月的项目花两周建约束体系不划算，agent 加人工评审更实际。</p></div>
+    <div class="mini"><span class="n">03</span><h4>架构尚未想清楚</h4><p>写不出有意义的 lint 规则，只会得到风格检查；前提不成立。</p></div>
+  </div>
+
+  <h3>隐性门槛</h3>
+  <ul>
+    <li>她花了约六个月；团队里有人能写依赖图分析器、自定义 lint、验证基础设施——这是平台工程师的活，小团队往往没有这个角色。</li>
+    <li>Dune 不开源，Grok Bot 是付费订阅产品；能直接搬走的只有方法论与 pstack。</li>
+    <li>环境建设的收益是复利的、不随模型换代贬值；但见效慢，而「等模型变强」在短期永远更省事。</li>
+  </ul>
+</section>
+
+<section id="metrics">
+  <h2><span class="idx">06</span>度量指标</h2>
+  <p class="sec-intro">不要只盯回滚率。验证层能证明「按规格做对了」，但规格本身是否覆盖真实故障，需要独立的缺陷度量。</p>
+  <table>
+    <thead><tr><th style="width:26%">指标</th><th style="width:36%">作用</th><th>建议动作</th></tr></thead>
+    <tbody>
+      <tr><td>回滚率</td><td>loop 最直接的即时健康信号</td><td>设警戒线；上行即把自动合并降级为「只验证不合并」，查因补规则后再恢复</td></tr>
+      <tr><td>逃逸缺陷数 / 变更失败率</td><td>补上回滚率看不见的线上问题</td><td>单独建指标，与发布关联；这是演讲缺失的一环</td></tr>
+      <tr><td>用户可见事故</td><td>最终质量口径</td><td>高频改动核心界面会破坏老用户心智，新功能仍应先内部试用</td></tr>
+      <tr><td>同类错误复发次数</td><td>检验纠错是否真的改了环境</td><td>第二次出现同一类错误，就说明该写 lint / 改 API 了</td></tr>
+      <tr><td>确定性检查条数</td><td>地基厚度</td><td>看转化率而非绝对数；同时监控规则维护成本拐点</td></tr>
+      <tr><td>验证 token 占比</td><td>算力是否花在吸收不确定性上</td><td>头部团队约 70%，普通团队按风险分层投入，不必照抄</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:13.5px;color:var(--text-2)">PR 绝对数量、单人月度 PR 不建议作为目标：它高度受拆分粒度影响，且会激励把改动切碎。</p>
+</section>
+
+<section id="cheatsheet">
+  <h2><span class="idx">07</span>命令速查与最小起点</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h4>工作流</h4>
+      <div class="codewrap"><button class="copy">复制</button><pre><code>/setup-pstack          配置模型与推理预算
+/poteto-mode           严谨任务统一入口
+/poteto-help           查该用哪个 skill，不启动任务
+/correct               把重复错误按最高层级沉淀
+/interrogate           多模型对抗式审同一份 diff
+/tdd                   先写失败的测试
+/no-comments           逐条清理注释
+/statechart            画用户视角状态图
+/prove-it-works        对真实产物验证
+/benchmark-checklist   核对性能数字
+/reflect               长任务结束后沉淀为 skill
+/automate-me           生成你自己的 mode</code></pre></div>
+    </div>
+    <div class="card">
+      <h4>验证与自动化</h4>
+      <div class="codewrap"><button class="copy">复制</button><pre><code>/create-verification-skill     生成项目验证 skill
+/maintain-verification-skill   随 UI 变更同步维护
+/create-formal-verification-skill  挑最危险性质建模
+/in-your-own-words     让 agent 先复述目标
+/blast-radius          检查 diff 之外的影响范围
+/recall                回顾近七天上下文
+/swarm /arena          并行分片 / 多方案竞争
+/autopilot-stack       验证到 PR 为止，不自动合并
+/autopilot-full        完整自动合并（最后才用）</code></pre></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="cap">最小可行起点</span>
+    下次 agent 写错时，先别改 <code>AGENTS.md</code>——写一条 ESLint 规则，加一个能重复运行的 Playwright 验证脚本。这是整套方法里投入产出比最高、且完全不依赖任何特定模型或平台的一步。
+  </div>
+
+  <p style="font-size:13.5px;color:var(--text-2)">她的收尾五条：<em>Do the work by hand first · Give agents the same tools and signals you use · Make every stage prove its work and stop when it doesn't meet the bar · Read the transcripts and turn recurring failures into tools, skills, or evals · Make loops autonomous only after it earns your trust.</em></p>
+</section>
+
+<footer>
+  <p>资料整理于 2026-11-29。数据口径：演讲者团队自报，未经第三方审计；文中标注「转述」「自报」「试验中」的内容请按相应强度使用。<br>
+  原始链接：YouTube <code>O_zcc6Xl12g</code> · <code>github.com/cursor/plugins</code>（pstack，MIT） · <code>github.com/poteto/verification-skill-example</code>。</p>
+</footer>
+
+</main>
+</div>
+
+<button class="totop" id="totop" aria-label="返回顶部">↑</button>
+<script>
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  function onScroll(){
+    var y = window.scrollY + 120, current = null;
+    targets.forEach(function(t){ if (t && t.offsetTop <= y) current = t.id; });
+    links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + current); });
+    document.getElementById('totop').classList.toggle('show', window.scrollY > 600);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  document.getElementById('totop').addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy'), function(btn){
+    btn.addEventListener('click', function(){
+      var code = btn.parentElement.querySelector('code').innerText;
+      var done = function(){ var old = btn.textContent; btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = old; }, 1400); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, function(){ /* 忽略权限错误 */ });
+      } else { done(); }
+    });
+  });
+</script>
+</body>
+</html>

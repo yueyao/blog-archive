@@ -1,0 +1,289 @@
+<!--
+---
+title: 大模型基本概念入门 · 从 token 到对齐
+date: 2026-11-20
+tags: [AI, 入门, 大模型]
+summary: 大模型核心概念入门，覆盖 token、训练范式与对齐。
+---
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型基本概念入门 · 从 token 到对齐</title>
+<style>
+  :root{
+    --bg:#f7f8fc;--surface:#fff;--surface-2:#f1f3fb;--ink:#1f2333;--ink-2:#525a73;--ink-3:#8a91a8;
+    --line:#e3e6f2;--primary:#7c3aed;--primary-soft:#f3e8ff;--cyan:#0891b2;--cyan-soft:#e0f2fe;
+    --green:#059669;--amber:#d97706;--rose:#e11d48;
+    --shadow:0 1px 2px rgba(31,35,51,.04),0 8px 30px rgba(31,35,51,.06);--radius:16px;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:80px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.78;-webkit-font-smoothing:antialiased}
+  a{color:var(--primary);text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.02em}
+  .brand .logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--cyan));display:grid;place-items:center;color:#fff;font-size:13px}
+  .topnav{display:flex;gap:20px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+  .topnav a:hover{color:var(--primary)}
+  .hero{padding:68px 0 40px;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;inset:0;background:radial-gradient(700px 320px at 88% -12%,rgba(124,58,237,.12),transparent 70%),radial-gradient(600px 280px at 4% 25%,rgba(8,145,178,.10),transparent 70%);pointer-events:none}
+  .hero .wrap{position:relative;z-index:1}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--primary);background:var(--primary-soft);padding:7px 14px;border-radius:999px}
+  h1{font-size:clamp(32px,5vw,52px);line-height:1.14;letter-spacing:-.035em;margin:20px 0 16px;font-weight:800}
+  h1 .grad{background:linear-gradient(100deg,var(--primary),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:17px;color:var(--ink-2);max-width:760px;margin:0}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+  .chip{font-size:12px;font-weight:600;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;box-shadow:var(--shadow)}
+  .layout{display:grid;grid-template-columns:198px minmax(0,1fr);gap:38px;align-items:start;padding-bottom:76px}
+  aside{position:sticky;top:78px;font-size:13px}
+  .toc-title{font-weight:750;color:var(--ink-3);text-transform:uppercase;letter-spacing:.12em;font-size:11px;margin-bottom:12px;padding-left:12px}
+  aside a{display:block;color:var(--ink-2);padding:6px 12px;border-left:2px solid var(--line);font-weight:600}
+  aside a:hover,aside a.active{color:var(--primary);border-color:var(--primary);background:linear-gradient(90deg,var(--primary-soft),transparent)}
+  main section{margin-bottom:60px;scroll-margin-top:78px}
+  .sec-head{display:flex;align-items:baseline;gap:13px;margin-bottom:8px}
+  .sec-num{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--primary);background:var(--primary-soft);border-radius:8px;padding:3px 9px}
+  h2{font-size:27px;letter-spacing:-.025em;margin:0;font-weight:800}
+  .sec-sub{color:var(--ink-2);margin:6px 0 24px;max-width:790px}
+  h3{font-size:17px;letter-spacing:-.01em;margin:0 0 10px}
+  p{margin:0 0 14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.03em}
+  .p-v{background:#f3e8ff;color:#7c3aed}.p-c{background:#e0f2fe;color:#0369a1}.p-g{background:#d1fae5;color:#047857}
+  .p-a{background:#fef3c7;color:#b45309}.p-r{background:#ffe4e6;color:#be123c}
+  code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:2px 6px;border-radius:5px;color:#be123c}
+  .note{border-left:3px solid var(--amber);background:#fffbeb;border-radius:10px;padding:13px 17px;font-size:13.5px;color:#78350f;margin-top:16px}
+  .note.blue{border-color:var(--cyan);background:#ecfeff;color:#155e75}
+  .mini{font-size:12px;color:var(--ink-3);margin-top:8px}
+  .big-idea{background:linear-gradient(135deg,#f3e8ff,#e0f2fe);border:1px solid #e4dcfb;border-radius:var(--radius);padding:26px;text-align:center}
+  .big-idea .main{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:8px 0}
+  .big-idea .sub{font-size:13.5px;color:var(--ink-2);max-width:640px;margin:0 auto}
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin-top:8px}
+  .fnode{flex:1;min-width:132px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface)}
+  .fnode .t{font-weight:700;font-size:13.5px}.fnode .d{font-size:12px;color:var(--ink-2);margin-top:4px}
+  .farr{flex:0 0 30px;display:grid;place-items:center;color:var(--primary);font-weight:800}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink-2)}
+  .tabs button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .pane{display:none}.pane.on{display:block}
+  .tstep{border-left:2px solid var(--line);padding-left:20px;margin-left:6px}
+  .tstep .item{position:relative;padding-bottom:20px}
+  .tstep .item:before{content:"";position:absolute;left:-27px;top:6px;width:11px;height:11px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+  .tstep .tag{font-size:11px;font-weight:800;color:var(--primary);font-family:var(--mono)}
+  .tstep h4{margin:3px 0 4px;font-size:15px}.tstep p{font-size:13.5px;color:var(--ink-2);margin:0}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;min-width:760px;font-size:13.5px}
+  th,td{text-align:left;padding:12px 15px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--surface-2);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
+  tr:last-child td{border-bottom:none}td:first-child{font-weight:750;white-space:nowrap}tbody tr:hover{background:#faf8ff}
+  .qa{border-bottom:1px dashed #d9d3ef;padding:12px 0}.qa:last-child{border:none}
+  .qq{font-weight:700;font-size:14px;margin-bottom:8px}
+  .opts{display:flex;gap:8px;flex-wrap:wrap}
+  .opts button{font-size:12.5px;padding:6px 13px;border-radius:8px;border:1px solid #dcd5f0;background:#fff;cursor:pointer;color:var(--ink-2);font-weight:600}
+  .opts button.right{background:var(--green);color:#fff;border-color:var(--green)}
+  .opts button.wrong{background:var(--rose);color:#fff;border-color:var(--rose)}
+  .fb{font-size:12px;margin-top:7px;min-height:16px;color:var(--ink-2)}
+  .quiz{background:linear-gradient(135deg,#f3e8ff,#e0f2fe);border:1px solid #e4dcfb;border-radius:var(--radius);padding:22px}
+  .toTop{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:18px;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,.4);opacity:0;pointer-events:none;transition:.25s}
+  .toTop.show{opacity:1;pointer-events:auto}
+  footer{border-top:1px solid var(--line);padding:28px 0 56px;text-align:center;color:var(--ink-3);font-size:12px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:none}.g3{grid-template-columns:1fr}.topnav{display:none}}
+  @media(max-width:600px){.g2{grid-template-columns:1fr}.hero{padding-top:46px}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <div class="brand"><span class="logo">L</span> 大模型概念入门</div>
+  <nav class="topnav"><a href="#essence">一句话本质</a><a href="#concepts">核心概念</a><a href="#pipeline">训练流程</a><a href="#faq">常见误解</a><a href="#table">速查表</a></nav>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">◆ LLM · 概念地图</span>
+  <h1>大模型没有在"思考"<br>它在 <span class="grad">预测下一个字</span></h1>
+  <p class="lede">如果你看懂了 Transformer 的零件，却仍然觉得"大模型"像个黑箱，这份介绍补的是中间那一层：token、参数、上下文、训练与对齐，以及这些概念之间的因果关系。</p>
+  <div class="hero-chips"><span class="chip">🔤 Token 与 Embedding</span><span class="chip">🧠 参数 = 长期记忆</span><span class="chip">🎲 概率采样</span><span class="chip">📚 预训练 → 微调 → 对齐</span><span class="chip">⚠️ 幻觉从何而来</span><span class="chip">🔍 RAG vs 微调</span></div>
+</div></header>
+
+<div class="wrap layout">
+<aside>
+  <div class="toc-title">目录</div>
+  <a href="#essence">01 · 一句话本质</a>
+  <a href="#concepts">02 · 六个核心概念</a>
+  <a href="#chain">03 · 完整链路</a>
+  <a href="#pipeline">04 · 训练四阶段</a>
+  <a href="#faq">05 · 常见误解</a>
+  <a href="#table">06 · 概念速查表</a>
+  <a href="#quiz">07 · 自测</a>
+</aside>
+
+<main>
+
+<section id="essence">
+  <div class="sec-head"><span class="sec-num">01</span><h2>一句话本质</h2></div>
+  <p class="sec-sub">先记住这一句，后面所有概念都挂在它上面。</p>
+  <div class="big-idea">
+    <div class="pill p-v">核心命题</div>
+    <div class="main">大模型 = 一个被训练得极强的"下一个 token 预测器"</div>
+    <p class="sub">给定上文，输出整个词表上每个候选 token 的概率；选一个接在末尾，再对更长的上文重复。连贯的回答，是成千上万次单步预测串起来的结果。</p>
+  </div>
+  <div class="note blue">📌 这个定义能解释很多现象：为什么它逐字流式输出、为什么它能续写任意文本、为什么它会一本正经地编造、为什么"让它一步步思考"有效——因为每一步生成的文字都会成为下一步的输入。</div>
+</section>
+
+<section id="concepts">
+  <div class="sec-head"><span class="sec-num">02</span><h2>六个核心概念</h2></div>
+  <p class="sec-sub">按"从输入到输出"的顺序理解，而不是按术语难度。</p>
+  <div class="grid g3">
+    <div class="card"><span class="pill p-c">① 输入</span><h3 style="margin-top:12px">Token 词元</h3><p style="font-size:13.5px;color:var(--ink-2)">模型处理文本的最小单位，文本先被切成 token 再编号。中文里一个 token 可能是一个字、一个词或词的一部分。<strong>上下文长度数的就是 token 数，不是字数。</strong></p></div>
+    <div class="card"><span class="pill p-c">② 表示</span><h3 style="margin-top:12px">Embedding 向量</h3><p style="font-size:13.5px;color:var(--ink-2)">每个 token 映射为高维数字向量。语义相近的词在向量空间中距离更近。这是"模型理解语义"的数学起点，也是 Transformer 的输入形态。</p></div>
+    <div class="card"><span class="pill p-v">③ 知识</span><h3 style="margin-top:12px">参数 Parameters</h3><p style="font-size:13.5px;color:var(--ink-2)">注意力矩阵、FFN 权重等可训练数字，规模从亿级到千亿级。<strong>参数就是模型的长期记忆</strong>，由训练写入；一次对话不会改变它。</p></div>
+    <div class="card"><span class="pill p-v">④ 记忆</span><h3 style="margin-top:12px">上下文窗口</h3><p style="font-size:13.5px;color:var(--ink-2)">模型单次能"看见"的 token 上限。窗口内的内容参与每一步注意力计算；超出的会被截断。<strong>它不是硬盘，而是短期工作区。</strong></p></div>
+    <div class="card"><span class="pill p-g">⑤ 输出</span><h3 style="margin-top:12px">概率与采样</h3><p style="font-size:13.5px;color:var(--ink-2)">输出是覆盖全词表的概率分布，不是唯一答案。<code>temperature</code> 控制随机性：越低越稳定，越高越发散。同一问题两次回答可能不同，原因在此。</p></div>
+    <div class="card"><span class="pill p-a">⑥ 规模</span><h3 style="margin-top:12px">涌现能力</h3><p style="font-size:13.5px;color:var(--ink-2)">某些能力（如多步推理、代码理解）在参数与数据达到一定规模后才明显出现。它是对现象的描述，不是精确的物理定律，也并非所有能力都突变式出现。</p></div>
+  </div>
+</section>
+
+<section id="chain">
+  <div class="sec-head"><span class="sec-num">03</span><h2>从输入到输出的完整链路</h2></div>
+  <p class="sec-sub">把上一节的六个概念串成一条线。</p>
+  <div class="card">
+    <div class="flow">
+      <div class="fnode"><div class="t">你的提问</div><div class="d">原始字符串</div></div><div class="farr">→</div>
+      <div class="fnode"><div class="t">分词</div><div class="d">切成 token 并编号</div></div><div class="farr">→</div>
+      <div class="fnode"><div class="t">向量化</div><div class="d">查 embedding 表</div></div><div class="farr">→</div>
+      <div class="fnode"><div class="t">Transformer</div><div class="d">N 层注意力 + FFN</div></div><div class="farr">→</div>
+      <div class="fnode"><div class="t">概率分布</div><div class="d">下一个 token 打分</div></div>
+    </div>
+    <div class="flow" style="margin-top:12px">
+      <div class="fnode"><div class="t">采样一个 token</div><div class="d">按概率随机选取</div></div><div class="farr">→</div>
+      <div class="fnode"><div class="t">追加到序列末尾</div><div class="d">上下文变长</div></div><div class="farr">→</div>
+      <div class="fnode"><div class="t">再次前向计算</div><div class="d">重复直到结束符</div></div><div class="farr">→</div>
+      <div class="fnode"><div class="t">你看到的回答</div><div class="d">逐字流式显示</div></div>
+    </div>
+    <div class="mini">第二行是第一行的循环：每生成一个 token，都把它拼回输入，重新走一遍全流程。</div>
+  </div>
+</section>
+
+<section id="pipeline">
+  <div class="sec-head"><span class="sec-num">04</span><h2>训练四阶段：参数是怎么来的</h2></div>
+  <p class="sec-sub">模型的能力不是一次训练出来的，而是逐层叠加。点击标签切换各阶段的细节。</p>
+  <div class="tabs" id="stages">
+    <button data-k="0" class="on">① 预训练</button>
+    <button data-k="1">② 监督微调 SFT</button>
+    <button data-k="2">③ 偏好对齐</button>
+    <button data-k="3">④ 推理部署</button>
+  </div>
+  <div class="card">
+    <div class="pane on" data-p="0">
+      <h3>预训练 · 消耗约 95% 的算力</h3>
+      <p style="color:var(--ink-2)">输入海量无标注文本（网页、书籍、代码），任务只有一个：<strong>根据前面所有 token 预测下一个 token</strong>。预测错了就用反向传播微调参数，重复万亿次。</p>
+      <p style="color:var(--ink-2);margin-bottom:0">产物是<strong>基础模型（base model）</strong>：知识丰富，但只会续写——你问它一个问题，它可能继续编出更多问题，而不是回答。</p>
+      <div class="mini">类比：读遍整座图书馆，练成"接话高手"，但没人教过它"要回答问题"。</div>
+    </div>
+    <div class="pane" data-p="1">
+      <h3>监督微调 · 从续写到回答</h3>
+      <p style="color:var(--ink-2)">用人工撰写的高质量「指令 → 理想回答」示范数据继续训练。模型学会识别指令格式、遵循角色的要求、以问答方式输出。</p>
+      <p style="color:var(--ink-2);margin-bottom:0">数据量远小于预训练，但质量极关键。这一步决定了模型"听不听话"。</p>
+      <div class="mini">类比：给它看大量标准的服务话术，把博览群书的接话高手训练成客服。</div>
+    </div>
+    <div class="pane" data-p="2">
+      <h3>偏好对齐 · 从正确到合适</h3>
+      <p style="color:var(--ink-2)">让模型对同一问题生成多个回答，由人类（或 AI）排序打分，再用 RLHF / DPO 等方法优化，使输出更符合有用、诚实、无害的偏好。</p>
+      <p style="color:var(--ink-2);margin-bottom:0">这一步主要改善表达风格、安全边界和拒答策略，<strong>不增加新知识</strong>。</p>
+      <div class="mini">类比：主管对客服的回复打分，逐步调教出更得体、更稳妥的表达。</div>
+    </div>
+    <div class="pane" data-p="3">
+      <h3>推理部署 · 参数冻结</h3>
+      <p style="color:var(--ink-2)">上线后参数不再更新。系统提示词、用户提示词与历史对话共同构成上下文，模型在窗口内逐 token 生成回答。</p>
+      <p style="color:var(--ink-2);margin-bottom:0">所谓"它从对话中学到了"是错觉——除非平台显式把内容写入记忆或用于后续训练，否则下次对话它完全不记得你。</p>
+      <div class="mini">类比：员工已经培训完毕上岗，日常接单只调用已有能力，不再回炉重造。</div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="sec-head"><span class="sec-num">05</span><h2>四个常见误解</h2></div>
+  <p class="sec-sub">这些问题几乎每个初学者都会遇到。</p>
+  <div class="grid g2">
+    <div class="card"><span class="pill p-r">误解 1</span><h3 style="margin-top:12px">"它知道事实，所以不会错"</h3><p style="font-size:13.5px;color:var(--ink-2)">模型优化的是"统计上像正确的表达"，不是"与数据库核对过的事实"。超出训练记忆或问题本身有歧义时，它仍会流畅生成看似合理的 token 序列——这就是<strong>幻觉</strong>。降低幻觉的首选是 RAG（给上下文塞入可信资料）与要求给出处，而不是单纯加大模型。</p></div>
+    <div class="card"><span class="pill p-r">误解 2</span><h3 style="margin-top:12px">"上下文窗口 = 长期记忆"</h3><p style="font-size:13.5px;color:var(--ink-2)">窗口是每次请求临时开辟的工作区，会话结束即清空。所谓"长记忆"产品是在外部存了摘要或向量库，再检索后注入上下文。<strong>模型自身的参数不会因为聊天而改变。</strong></p></div>
+    <div class="card"><span class="pill p-r">误解 3</span><h3 style="margin-top:12px">"RAG 和微调是一回事"</h3><p style="font-size:13.5px;color:var(--ink-2)"><strong>RAG</strong>：查询时检索外部资料放进上下文，不改参数，适合知识频繁更新、需要溯源的场景。<strong>微调</strong>：继续训练改变参数，适合固定行为风格、输出格式或领域术语。前者解决"知道什么"，后者解决"怎么表现"。</p></div>
+    <div class="card"><span class="pill p-r">误解 4</span><h3 style="margin-top:12px">"参数越多就一定越强"</h3><p style="font-size:13.5px;color:var(--ink-2)">规模是重要因素，但数据质量、训练方法、架构效率、对齐水平同样关键。小模型经良好蒸馏与训练，可在特定任务上接近大模型；MoE 架构更是用稀疏激活实现"大参数、低计算"。</p></div>
+  </div>
+  <div class="note blue">💡 一个实用推论：既然模型只做"根据上文接下一个 token"，那么<strong>提示词的本质就是设计上文</strong>——给足背景、明确角色、限定格式、提供示例，都是在提高目标 token 的概率。</div>
+</section>
+
+<section id="table">
+  <div class="sec-head"><span class="sec-num">06</span><h2>概念速查表</h2></div>
+  <p class="sec-sub">一句话定义 + 它解决什么问题。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>概念</th><th>一句话定义</th><th>解决什么问题</th><th>常见误区</th></tr></thead>
+    <tbody>
+      <tr><td>Token</td><td>模型处理的最小文本单元</td><td>把文字变成可编号、可计算的对象</td><td>以为上下文按"字数"算</td></tr>
+      <tr><td>Embedding</td><td>token 对应的高维数字向量</td><td>让语义关系变成可计算的距离</td><td>以为模型直接读原始文字</td></tr>
+      <tr><td>参数</td><td>训练中学到的权重数字</td><td>存储语言规律与世界知识</td><td>以为聊天会改写参数</td></tr>
+      <tr><td>上下文窗口</td><td>单次可见 token 上限</td><td>决定一次能处理多少信息</td><td>当成永久记忆</td></tr>
+      <tr><td>注意力</td><td>按相关性加权汇聚信息</td><td>让每个位置"看到"其他位置</td><td>等同于人类注意力</td></tr>
+      <tr><td>概率采样</td><td>从词表概率分布中选 token</td><td>产生多样、自然的输出</td><td>以为每次输出固定</td></tr>
+      <tr><td>预训练</td><td>海量文本上练预测下一个词</td><td>获得通用语言能力与知识</td><td>以为预训练就会答题</td></tr>
+      <tr><td>SFT</td><td>用问答示范微调</td><td>让模型学会遵循指令</td><td>以为能快速注入大量新知识</td></tr>
+      <tr><td>RLHF / DPO</td><td>用偏好数据优化输出</td><td>让回答更安全、更符合期望</td><td>以为能消除所有幻觉</td></tr>
+      <tr><td>RAG</td><td>回答前检索外部资料入上下文</td><td>知识更新、可溯源、降幻觉</td><td>与微调混为一谈</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="quiz">
+  <div class="sec-head"><span class="sec-num">07</span><h2>自测巩固</h2></div>
+  <p class="sec-sub">点击选项查看即时反馈。</p>
+  <div class="quiz">
+    <div class="qa" data-ans="1"><div class="qq">1 · 大模型生成回答的基本动作是什么？</div><div class="opts"><button data-i="0">从数据库检索答案</button><button data-i="1">根据上文预测下一个 token</button><button data-i="2">执行预先写好的规则</button></div><div class="fb"></div></div>
+    <div class="qa" data-ans="0"><div class="qq">2 · 「参数」在模型中扮演什么角色？</div><div class="opts"><button data-i="0">训练学到的长期记忆</button><button data-i="1">一次对话的临时记录</button><button data-i="2">用户的提示词</button></div><div class="fb"></div></div>
+    <div class="qa" data-ans="2"><div class="qq">3 · 想让模型用最新内部文档回答，优先选？</div><div class="opts"><button data-i="0">提高 temperature</button><button data-i="1">扩大上下文窗口</button><button data-i="2">RAG 检索注入</button></div><div class="fb"></div></div>
+    <div class="qa" data-ans="1"><div class="qq">4 · 基础模型（base model）经过哪一步才学会听指令？</div><div class="opts"><button data-i="0">预训练</button><button data-i="1">监督微调 SFT</button><button data-i="2">模型量化</button></div><div class="fb"></div></div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer><div class="wrap">大模型概念入门 · 与《Transformer 架构学习手册》配套阅读 · 概念性介绍，具体数值与实现因模型而异</div></footer>
+<button class="toTop" id="toTop" title="回到顶部">↑</button>
+
+<script>
+(function(){
+  var tabs=document.querySelectorAll('#stages button');
+  var panes=document.querySelectorAll('.pane');
+  tabs.forEach(function(b){b.onclick=function(){
+    tabs.forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+    panes.forEach(function(p){p.classList.remove('on')});
+    document.querySelector('.pane[data-p="'+b.dataset.k+'"]').classList.add('on');
+  }});
+  document.querySelectorAll('.qa').forEach(function(q){
+    var ans=+q.dataset.ans,fb=q.querySelector('.fb');
+    q.querySelectorAll('.opts button').forEach(function(b){b.onclick=function(){
+      var i=+b.dataset.i;
+      q.querySelectorAll('.opts button').forEach(function(x){x.classList.remove('right','wrong')});
+      if(i===ans){b.classList.add('right');fb.textContent='✓ 正确';fb.style.color='#047857'}
+      else{b.classList.add('wrong');fb.textContent='✗ 再想想';fb.style.color='#be123c'}
+    }});
+  });
+  var links=Array.prototype.slice.call(document.querySelectorAll('aside a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+  var top=document.getElementById('toTop');
+  window.addEventListener('scroll',function(){
+    var cur='';secs.forEach(function(s){if(s.getBoundingClientRect().top<=100)cur=s.id});
+    links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+cur)});
+    top.classList.toggle('show',window.scrollY>400);
+  });
+  top.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
+})();
+</script>
+</body>
+</html>

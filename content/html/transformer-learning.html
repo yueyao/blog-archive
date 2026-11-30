@@ -1,0 +1,571 @@
+<!--
+---
+title: Transformer 架构学习手册 · 从自注意力到主流模型全景
+date: 2026-11-20
+tags: [AI, 教程, 大模型]
+summary: 从自注意力机制到主流模型全景的系统学习手册。
+---
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transformer 架构学习手册 · 从自注意力到主流模型全景</title>
+<style>
+  :root{
+    --bg:#f7f8fc;
+    --surface:#ffffff;
+    --surface-2:#f1f3fb;
+    --ink:#1f2333;
+    --ink-2:#525a73;
+    --ink-3:#8a91a8;
+    --line:#e3e6f2;
+    --primary:#4f46e5;
+    --primary-soft:#eef0ff;
+    --cyan:#0891b2;
+    --violet:#7c3aed;
+    --amber:#d97706;
+    --rose:#e11d48;
+    --green:#059669;
+    --shadow:0 1px 2px rgba(31,35,51,.04),0 8px 30px rgba(31,35,51,.06);
+    --radius:16px;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:80px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:var(--primary);text-decoration:none}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+
+  /* Top bar */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.02em}
+  .brand .logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--violet));display:grid;place-items:center;color:#fff;font-size:14px}
+  .topnav{display:flex;gap:22px;font-size:13px;font-weight:600;color:var(--ink-2)}
+  .topnav a{color:inherit;padding:6px 0;border-bottom:2px solid transparent}
+  .topnav a:hover{color:var(--primary);border-color:var(--primary)}
+
+  /* Hero */
+  .hero{padding:72px 0 46px;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;inset:0;background:radial-gradient(700px 340px at 85% -10%,rgba(124,58,237,.10),transparent 70%),radial-gradient(600px 300px at 5% 20%,rgba(8,145,178,.10),transparent 70%);pointer-events:none}
+  .hero .wrap{position:relative;z-index:1}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--primary);background:var(--primary-soft);padding:7px 14px;border-radius:999px}
+  h1{font-size:clamp(34px,5vw,56px);line-height:1.12;letter-spacing:-.035em;margin:20px 0 16px;font-weight:800}
+  h1 .grad{background:linear-gradient(100deg,var(--primary),var(--violet) 60%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:17px;color:var(--ink-2);max-width:760px;margin:0}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+  .chip{font-size:12.5px;font-weight:600;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 13px;box-shadow:var(--shadow)}
+
+  /* Layout */
+  .layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:40px;align-items:start;padding-bottom:80px}
+  aside{position:sticky;top:80px;font-size:13px}
+  aside .toc-title{font-weight:750;color:var(--ink-3);text-transform:uppercase;letter-spacing:.12em;font-size:11px;margin-bottom:12px;padding-left:12px}
+  aside a{display:block;color:var(--ink-2);padding:7px 12px;border-left:2px solid var(--line);font-weight:600}
+  aside a:hover,aside a.active{color:var(--primary);border-color:var(--primary);background:linear-gradient(90deg,var(--primary-soft),transparent)}
+
+  main section{margin-bottom:64px;scroll-margin-top:80px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .sec-num{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--primary);background:var(--primary-soft);border-radius:8px;padding:3px 9px}
+  h2{font-size:29px;letter-spacing:-.025em;margin:0;font-weight:800}
+  .sec-sub{color:var(--ink-2);margin:6px 0 26px;max-width:780px}
+  h3{font-size:18px;letter-spacing:-.01em;margin:0 0 10px}
+  p{margin:0 0 14px}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.04em}
+  .p-indigo{background:#eef0ff;color:#4f46e5}.p-cyan{background:#e0f2fe;color:#0369a1}.p-violet{background:#f3e8ff;color:#7c3aed}
+  .p-amber{background:#fef3c7;color:#b45309}.p-rose{background:#ffe4e6;color:#be123c}.p-green{background:#d1fae5;color:#047857}
+
+  code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:2px 6px;border-radius:5px;color:#be123c}
+  .formula{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--primary);border-radius:10px;padding:14px 18px;font-size:14px;color:#3730a3;margin:14px 0;overflow-x:auto}
+  .note{border-left:3px solid var(--amber);background:#fffbeb;border-radius:10px;padding:14px 18px;font-size:14px;color:#78350f}
+
+  /* architecture diagram */
+  .arch{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:10px 0 18px}
+  .stack{flex:1;min-width:280px;border:1.5px dashed #c7cbdd;border-radius:14px;padding:14px;background:var(--surface-2)}
+  .stack h4{margin:0 0 12px;font-size:14px;display:flex;align-items:center;gap:8px}
+  .block{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:9px;box-shadow:var(--shadow)}
+  .block .t{font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:space-between}
+  .block .d{font-size:12px;color:var(--ink-2);margin-top:3px}
+  .flowline{flex:0 0 46px;display:flex;align-items:center;justify-content:center;position:relative}
+  .flowline:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,var(--primary),var(--cyan))}
+  .flowline .dot{position:relative;z-index:1;background:#fff;border:2px solid var(--primary);border-radius:50%;width:10px;height:10px}
+
+  /* component cards */
+  .comp .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:19px;margin-bottom:12px;font-weight:800}
+  .comp p{font-size:13.5px;color:var(--ink-2);margin:0}
+  .comp h3{font-size:15.5px}
+
+  /* attention demo */
+  .demo{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;overflow:hidden}
+  .demo-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .tok-btn{font-family:var(--mono);font-size:13px;font-weight:700;padding:8px 12px;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;cursor:pointer;color:var(--ink);transition:.15s}
+  .tok-btn:hover{border-color:var(--primary)}
+  .tok-btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .heat-wrap{overflow-x:auto}
+  .heat{display:grid;gap:4px;min-width:520px;margin:0 auto}
+  .heat .cell{border-radius:8px;min-height:46px;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;transition:.15s;cursor:default}
+  .heat .lbl{font-size:12px;color:var(--ink-2);font-weight:700;display:grid;place-items:center;font-family:var(--mono)}
+  .legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-3);margin-top:14px;justify-content:flex-end}
+  .legend .bar{height:10px;width:120px;border-radius:5px;background:linear-gradient(90deg,#eef0ff,#818cf8,#4f46e5)}
+  .explain{background:var(--primary-soft);border-radius:10px;padding:12px 16px;font-size:13.5px;color:#312e81;margin-top:16px}
+  .headtabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .headtabs button{font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink-2)}
+  .headtabs button.on{background:var(--violet);color:#fff;border-color:var(--violet)}
+  .mini-note{font-size:12px;color:var(--ink-3);margin-top:8px}
+
+  /* table */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;min-width:880px;font-size:13.5px}
+  th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);position:sticky;top:0}
+  tr:last-child td{border-bottom:none}
+  td:first-child{font-weight:750;white-space:nowrap}
+  tbody tr:hover{background:#fafbff}
+
+  /* timeline */
+  .timeline{position:relative;padding-left:26px}
+  .timeline:before{content:"";position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:linear-gradient(180deg,var(--primary),var(--cyan))}
+  .tl-item{position:relative;padding:0 0 22px 8px}
+  .tl-item:before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+  .tl-year{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--primary)}
+  .tl-item h4{margin:2px 0 3px;font-size:15px}
+  .tl-item p{font-size:13px;color:var(--ink-2);margin:0}
+
+  /* quiz */
+  .quiz{background:linear-gradient(135deg,#eef0ff,#f0f9ff);border:1px solid #dfe4fb;border-radius:var(--radius);padding:24px}
+  .q{border-bottom:1px dashed #cfd6f5;padding:12px 0}
+  .q:last-child{border:none}
+  .q .qq{font-weight:700;font-size:14px;margin-bottom:8px}
+  .opts{display:flex;gap:8px;flex-wrap:wrap}
+  .opts button{font-size:12.5px;padding:6px 14px;border-radius:8px;border:1px solid #c7cfef;background:#fff;cursor:pointer;color:var(--ink-2);font-weight:600}
+  .opts button.right{background:var(--green);color:#fff;border-color:var(--green)}
+  .opts button.wrong{background:var(--rose);color:#fff;border-color:var(--rose)}
+  .q .fb{font-size:12px;margin-top:8px;min-height:16px;color:var(--ink-2)}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 60px;text-align:center;color:var(--ink-3);font-size:12.5px}
+  .toTop{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:18px;cursor:pointer;box-shadow:0 6px 20px rgba(79,70,229,.4);opacity:0;pointer-events:none;transition:.25s}
+  .toTop.show{opacity:1;pointer-events:auto}
+
+  @media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:none}.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.topnav{display:none}}
+  @media(max-width:600px){.g2,.g4{grid-template-columns:1fr}.hero{padding-top:48px}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="logo">T</span> Transformer 学习手册</div>
+    <nav class="topnav">
+      <a href="#why">为什么是它</a>
+      <a href="#arch">整体架构</a>
+      <a href="#core">核心机制</a>
+      <a href="#demo">交互演示</a>
+      <a href="#others">其他架构</a>
+      <a href="#compare">横向对比</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">◆ Deep Learning · 架构图解</span>
+    <h1>从 <span class="grad">自注意力</span> 到模型全景<br>一次讲透 Transformer</h1>
+    <p class="lede">2017 年一篇《Attention Is All You Need》重写了深度学习的架构版图。本页用图解、公式与可交互演示拆解 Transformer 的每一个部件，并横向梳理 RNN、CNN、GAN、扩散模型、Mamba 等其他主流架构。</p>
+    <div class="hero-meta">
+      <span class="chip">📐 整体架构</span>
+      <span class="chip">🔍 Q / K / V 机制</span>
+      <span class="chip">🧩 多头注意力</span>
+      <span class="chip">🎯 可交互注意力热力图</span>
+      <span class="chip">🗺️ 8 类架构全景</span>
+      <span class="chip">✅ 自测题</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <aside>
+    <div class="toc-title">目录</div>
+    <a href="#why">01 · 为什么需要它</a>
+    <a href="#arch">02 · 整体架构</a>
+    <a href="#core">03 · 核心机制</a>
+    <a href="#demo">04 · 注意力交互演示</a>
+    <a href="#family">05 · 三大模型家族</a>
+    <a href="#others">06 · 其他架构全景</a>
+    <a href="#compare">07 · 横向对比表</a>
+    <a href="#timeline">08 · 发展时间线</a>
+    <a href="#quiz">09 · 自测巩固</a>
+  </aside>
+
+  <main>
+
+    <!-- 01 -->
+    <section id="why">
+      <div class="sec-head"><span class="sec-num">01</span><h2>为什么需要 Transformer</h2></div>
+      <p class="sec-sub">它解决的核心痛点，是此前序列模型的两个结构性缺陷。</p>
+      <div class="grid g2">
+        <div class="card">
+          <span class="pill p-rose">旧架构的痛点</span>
+          <h3 style="margin-top:14px">RNN：顺序计算，无法并行</h3>
+          <p>循环网络必须逐时刻处理，<code>t</code> 时刻依赖 <code>t-1</code> 的隐状态。序列越长，训练越慢；梯度在长链上反复相乘，导致<strong>梯度消失</strong>，难以捕捉远距离依赖。LSTM/GRU 通过门控缓解，但未根除顺序瓶颈。</p>
+        </div>
+        <div class="card">
+          <span class="pill p-green">Transformer 的突破</span>
+          <h3 style="margin-top:14px">注意力：一次看全，高度并行</h3>
+          <p>任意两个位置直接通过注意力建立连接，<strong>路径长度为 1</strong>，不再随距离增长；所有位置可同时计算，天然适配 GPU 并行。代价是自注意力的 <code>O(n²)</code> 计算与显存开销——这也是后续长序列优化的起点。</p>
+        </div>
+      </div>
+      <div class="note" style="margin-top:18px">📌 一句话记忆：<strong>RNN 像逐字朗读，Transformer 像一眼扫完整页并自动划重点。</strong></div>
+    </section>
+
+    <!-- 02 -->
+    <section id="arch">
+      <div class="sec-head"><span class="sec-num">02</span><h2>整体架构：Encoder–Decoder</h2></div>
+      <p class="sec-sub">原始论文是一个编码器—解码器结构，左右两塔各由 N 个（论文中 N=6）相同层堆叠而成。</p>
+      <div class="card">
+        <div class="arch">
+          <div class="stack">
+            <h4><span class="pill p-indigo">ENCODER</span> 编码器 · 读取输入</h4>
+            <div class="block"><div class="t">输入嵌入 + 位置编码 <span class="pill p-cyan">Embedding</span></div><div class="d">词 → 向量，并注入顺序信息</div></div>
+            <div class="block"><div class="t">多头自注意力 <span class="pill p-indigo">Self-Attn</span></div><div class="d">每个词关注输入中的所有词</div></div>
+            <div class="block"><div class="t">残差连接 + 层归一化 <span class="pill p-amber">Add & Norm</span></div><div class="d">稳定训练，保留原始信息</div></div>
+            <div class="block"><div class="t">前馈神经网络 <span class="pill p-violet">FFN</span></div><div class="d">逐位置独立的两层 MLP</div></div>
+            <div class="mini-note">× N 层堆叠</div>
+          </div>
+          <div class="flowline"><span class="dot"></span></div>
+          <div class="stack">
+            <h4><span class="pill p-rose">DECODER</span> 解码器 · 生成输出</h4>
+            <div class="block"><div class="t">输出嵌入 + 位置编码 <span class="pill p-cyan">Shifted Right</span></div><div class="d">右移一位，防止看到未来答案</div></div>
+            <div class="block"><div class="t">带掩码的多头自注意力 <span class="pill p-rose">Masked</span></div><div class="d">只能关注已生成的位置</div></div>
+            <div class="block"><div class="t">交叉注意力 <span class="pill p-indigo">Cross-Attn</span></div><div class="d">Q 来自解码器，K/V 来自编码器</div></div>
+            <div class="block"><div class="t">前馈网络 + Add & Norm <span class="pill p-violet">FFN</span></div><div class="d">同编码器</div></div>
+            <div class="block"><div class="t">线性层 + Softmax <span class="pill p-green">Output</span></div><div class="d">输出下一个词的概率分布</div></div>
+          </div>
+        </div>
+        <div class="mini-note">图中每一列括号内的模块重复 N 次；编码器输出作为解码器交叉注意力的 Key 与 Value。</div>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section id="core">
+      <div class="sec-head"><span class="sec-num">03</span><h2>核心机制拆解</h2></div>
+      <p class="sec-sub">把架构拆成六个可独立理解的零件。</p>
+
+      <div class="grid g3">
+        <div class="card comp"><div class="ic" style="background:#e0f2fe;color:#0369a1">①</div><h3>输入嵌入</h3><p>把离散词 ID 映射为 <code>d_model</code> 维稠密向量（论文为 512）。语义相近的词在向量空间中靠近。</p></div>
+        <div class="card comp"><div class="ic" style="background:#f3e8ff;color:#7c3aed">②</div><h3>位置编码</h3><p>注意力本身不含顺序概念，需显式注入位置。经典做法用正弦/余弦函数，可学习位置嵌入亦常见。</p></div>
+        <div class="card comp"><div class="ic" style="background:#eef0ff;color:#4f46e5">③</div><h3>自注意力</h3><p>为每个位置生成 Query、Key、Value 三组向量，用 Q·K 相似度决定从各处汲取多少 V 信息。</p></div>
+        <div class="card comp"><div class="ic" style="background:#d1fae5;color:#047857">④</div><h3>多头注意力</h3><p>并行运行多组注意力（论文 h=8），每个头关注不同子空间；拼接后再线性投影，提升表达力。</p></div>
+        <div class="card comp"><div class="ic" style="background:#fef3c7;color:#b45309">⑤</div><h3>残差 + LayerNorm</h3><p>子层输出与输入相加后归一化，缓解深层网络退化，使训练稳定、收敛更快。</p></div>
+        <div class="card comp"><div class="ic" style="background:#ffe4e6;color:#be123c">⑥</div><h3>前馈网络 FFN</h3><p>对每个位置独立作用的两层全连接（中间维度约 4×d_model），引入非线性与特征变换。</p></div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <h3>缩放点积注意力 · 核心公式</h3>
+        <p style="color:var(--ink-2);font-size:14px">先算 Q 与 K 的点积相似度，除以 <code>√d_k</code> 缩放以稳定梯度，经 Softmax 归一化成权重，再对 V 加权求和。</p>
+        <div class="formula">Attention(Q, K, V) = softmax( Q · Kᵀ / √dₖ ) · V</div>
+        <p style="color:var(--ink-2);font-size:14px;margin-bottom:0">多头注意力则是：<code>MultiHead(Q,K,V) = Concat(head₁,…,head_h)·Wᴼ</code>，其中 <code>headᵢ = Attention(QWᵢQ, KWᵢK, VWᵢV)</code>。</p>
+      </div>
+      <div class="note" style="margin-top:16px">🧠 直觉类比：Q =「我在找什么」，K =「我能提供什么」的标签，V =「实际内容」。注意力就是用匹配度当权重，把别人的内容加权取回来。</div>
+    </section>
+
+    <!-- 04 -->
+    <section id="demo">
+      <div class="sec-head"><span class="sec-num">04</span><h2>交互演示：注意力热力图</h2></div>
+      <p class="sec-sub">点击一个查询词（Query），观察它对句中每个词的关注强度。颜色越深，注意力权重越高。</p>
+      <div class="demo">
+        <div class="demo-bar"><strong style="font-size:13px">选择 Query：</strong><span id="tokBtns"></span></div>
+        <div class="headtabs" id="headTabs">
+          <button data-h="0" class="on">Head 1 · 语法关联</button>
+          <button data-h="1">Head 2 · 语义相关</button>
+          <button data-h="2">Head 3 · 相邻位置</button>
+        </div>
+        <div class="heat-wrap"><div class="heat" id="heat"></div></div>
+        <div class="legend">低 <span class="bar"></span> 高</div>
+        <div class="explain" id="explain"></div>
+        <div class="mini-note">说明：数值为教学示意（已归一化，每行和为 1），用于展示注意力的"分配"直觉，并非真实训练权重。</div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section id="family">
+      <div class="sec-head"><span class="sec-num">05</span><h2>三大模型家族</h2></div>
+      <p class="sec-sub">同一个 Transformer 模块，取用不同部分，演化出三类截然不同的模型。</p>
+      <div class="grid g3">
+        <div class="card">
+          <span class="pill p-indigo">Encoder-only</span>
+          <h3 style="margin-top:12px">BERT 系</h3>
+          <p style="font-size:13.5px;color:var(--ink-2)">只用编码器，双向可见全部上下文。擅<strong>理解</strong>：文本分类、命名实体识别、问答抽取。</p>
+          <div class="mini-note">代表：BERT · RoBERTa · DeBERTa</div>
+        </div>
+        <div class="card">
+          <span class="pill p-rose">Decoder-only</span>
+          <h3 style="margin-top:12px">GPT 系</h3>
+          <p style="font-size:13.5px;color:var(--ink-2)">只用解码器，带因果掩码单向生成。擅<strong>生成</strong>：续写、对话、代码。当今大模型主流形态。</p>
+          <div class="mini-note">代表：GPT · LLaMA · Claude · Qwen</div>
+        </div>
+        <div class="card">
+          <span class="pill p-violet">Encoder–Decoder</span>
+          <h3 style="margin-top:12px">T5 / BART 系</h3>
+          <p style="font-size:13.5px;color:var(--ink-2)">完整双塔结构。擅<strong>序列到序列转换</strong>：翻译、摘要、改写等输入输出长度不同的任务。</p>
+          <div class="mini-note">代表：T5 · BART · mT5</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section id="others">
+      <div class="sec-head"><span class="sec-num">06</span><h2>其他架构全景</h2></div>
+      <p class="sec-sub">Transformer 之外，深度学习还有多条并行演进的路线。它们并未消失，而是在各自擅长的领域持续发挥作用。</p>
+      <div class="grid g2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>RNN / LSTM / GRU</h3><span class="pill p-amber">序列</span></div>
+          <p style="font-size:13.5px;color:var(--ink-2)">循环网络按时间步传递隐状态；LSTM 用输入/遗忘/输出三门控控制信息流，GRU 简化为两门。适合流式、短序列与时序建模。</p>
+          <div class="mini-note">现状：在长序列上被 Transformer 取代，仍在语音、时序预测、嵌入式场景使用。</div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>CNN 卷积神经网络</h3><span class="pill p-cyan">视觉</span></div>
+          <p style="font-size:13.5px;color:var(--ink-2)">用卷积核的局部感受野、权值共享与平移等变性提取层级特征。从 LeNet 到 ResNet、EfficientNet，长期是计算机视觉基石。</p>
+          <div class="mini-note">现状：ViT 兴起后，CNN 与 Transformer 混合架构（如 ConvNeXt）成为主流方向之一。</div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>GAN 生成对抗网络</h3><span class="pill p-rose">生成</span></div>
+          <p style="font-size:13.5px;color:var(--ink-2)">生成器与判别器博弈：前者造伪样本，后者辨真假，交替训练直至难以分辨。图像生成曾由它主导。</p>
+          <div class="mini-note">现状：训练不稳定、模式崩塌问题突出，很多生成任务已被扩散模型超越。</div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>VAE 变分自编码器</h3><span class="pill p-violet">生成</span></div>
+          <p style="font-size:13.5px;color:var(--ink-2)">把输入编码为隐变量的概率分布，通过重参数化采样再解码重建。生成过程连续、可插值。</p>
+          <div class="mini-note">现状：生成质量通常不及 GAN/扩散，但在表征学习、概率建模中仍有价值。</div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>扩散模型 Diffusion</h3><span class="pill p-green">生成</span></div>
+          <p style="font-size:13.5px;color:var(--ink-2)">先逐步加噪把数据变为高斯噪声，再训练网络学习反向去噪过程。生成质量与多样性目前领先。</p>
+          <div class="mini-note">代表：DDPM · Stable Diffusion · Midjourney · Sora 类视频模型</div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>MoE 混合专家</h3><span class="pill p-indigo">大模型</span></div>
+          <p style="font-size:13.5px;color:var(--ink-2)">把大网络拆为多个"专家"子网络，路由器按 token 稀疏激活少数专家。参数量巨大但单次计算量可控。</p>
+          <div class="mini-note">代表：Switch Transformer · Mixtral · DeepSeek-MoE · GPT-4（据公开推测）</div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>Mamba / SSM</h3><span class="pill p-cyan">新挑战者</span></div>
+          <p style="font-size:13.5px;color:var(--ink-2)">结构化状态空间模型配合输入相关的选择机制，实现<strong>线性复杂度 O(n)</strong> 的序列建模，长上下文效率显著优于注意力。</p>
+          <div class="mini-note">代表：Mamba · Mamba-2 · Jamba（与 Transformer 混合）</div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>GNN 图神经网络</h3><span class="pill p-amber">图结构</span></div>
+          <p style="font-size:13.5px;color:var(--ink-2)">为节点、边、图建模，通过邻居聚合传递信息。适用于分子、社交网络、推荐系统中的关系推理。</p>
+          <div class="mini-note">代表：GCN · GAT · GraphSAGE</div>
+        </div>
+      </div>
+      <div class="note" style="margin-top:18px">🔎 趋势判断：当前并非"一种架构取代所有"，而是<strong>按模态与任务组合</strong>——LLM 以 Transformer/MoE 为主，视觉向 ViT 收敛，生成侧扩散模型领先，长序列出现 Mamba 等高效替代。</div>
+    </section>
+
+    <!-- 07 -->
+    <section id="compare">
+      <div class="sec-head"><span class="sec-num">07</span><h2>横向对比表</h2></div>
+      <p class="sec-sub">从核心机制、优势、局限到典型用途，一表纵览。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>架构</th><th>核心机制</th><th>主要优势</th><th>关键局限</th><th>典型场景</th><th>代表模型</th></tr></thead>
+          <tbody>
+            <tr><td>Transformer</td><td>自注意力，全连接位置</td><td>并行高效、长距离依赖强</td><td>O(n²) 开销，需位置编码</td><td>NLP、多模态 backbone</td><td>BERT / GPT / ViT</td></tr>
+            <tr><td>RNN / LSTM</td><td>循环隐状态 + 门控</td><td>适合流式、参数复用</td><td>难并行，长序列梯度衰减</td><td>时序预测、语音</td><td>LSTM / GRU</td></tr>
+            <tr><td>CNN</td><td>局部卷积 + 权值共享</td><td>平移不变、计算高效</td><td>依赖局部性，全局建模弱</td><td>图像分类、检测</td><td>ResNet / ConvNeXt</td></tr>
+            <tr><td>GAN</td><td>生成器—判别器对抗</td><td>生成锐利、推理快</td><td>训练不稳定、模式崩塌</td><td>图像生成、超分</td><td>StyleGAN</td></tr>
+            <tr><td>VAE</td><td>概率编码 + 重参数化</td><td>连续隐空间、可插值</td><td>生成偏模糊</td><td>表征学习、生成</td><td>β-VAE</td></tr>
+            <tr><td>Diffusion</td><td>逐步加噪 / 反向去噪</td><td>生成质量与多样性领先</td><td>采样步数多、推理较慢</td><td>图像 / 视频生成</td><td>DDPM / SD</td></tr>
+            <tr><td>MoE</td><td>稀疏路由的专家网络</td><td>大参数、低单次计算</td><td>训练与负载均衡复杂</td><td>超大规模 LLM</td><td>Mixtral / DeepSeek</td></tr>
+            <tr><td>Mamba / SSM</td><td>选择性状态空间扫描</td><td>O(n) 复杂度，长文本省显存</td><td>生态与工具链较新</td><td>超长序列建模</td><td>Mamba / Jamba</td></tr>
+            <tr><td>GNN</td><td>邻居消息传递</td><td>显式建模关系结构</td><td>深层过平滑、规模化难</td><td>分子、社交、推荐</td><td>GAT / GraphSAGE</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section id="timeline">
+      <div class="sec-head"><span class="sec-num">08</span><h2>架构演进时间线</h2></div>
+      <p class="sec-sub">从循环网络到注意力时代，再到稀疏与状态空间的新探索。</p>
+      <div class="grid g2">
+        <div class="card">
+          <div class="timeline">
+            <div class="tl-item"><span class="tl-year">1980s–1997</span><h4>RNN → LSTM</h4><p>Hochreiter & Schmidhuber 提出 LSTM，用门控缓解长序列梯度问题。</p></div>
+            <div class="tl-item"><span class="tl-year">1998 / 2012</span><h4>LeNet → AlexNet</h4><p>卷积网络在 ImageNet 上大放异彩，深度学习进入视觉主流。</p></div>
+            <div class="tl-item"><span class="tl-year">2014</span><h4>Seq2Seq + Attention / GAN</h4><p>注意力机制首次用于机器翻译；GAN 开启对抗生成路线。</p></div>
+            <div class="tl-item"><span class="tl-year">2017</span><h4>Transformer 诞生</h4><p>《Attention Is All You Need》提出纯注意力架构，奠定后续大模型基础。</p></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="timeline">
+            <div class="tl-item"><span class="tl-year">2018–2020</span><h4>BERT / GPT / ViT</h4><p>预训练范式确立；视觉 Transformer 把架构带到图像领域。</p></div>
+            <div class="tl-item"><span class="tl-year">2020–2022</span><h4>扩散模型爆发</h4><p>DDPM、CLIP、Stable Diffusion 推动高质量图像生成走向大众。</p></div>
+            <div class="tl-item"><span class="tl-year">2023–2024</span><h4>MoE 与 Mamba</h4><p>大模型转向稀疏专家以扩规模；状态空间模型挑战注意力的复杂度天花板。</p></div>
+            <div class="tl-item"><span class="tl-year">至今</span><h4>多模态与混合架构</h4><p>文本、图像、视频统一建模；Transformer + CNN/SSM 的组合成为工程常态。</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section id="quiz">
+      <div class="sec-head"><span class="sec-num">09</span><h2>自测巩固</h2></div>
+      <p class="sec-sub">点击选项即时反馈，检验是否真正理解。</p>
+      <div class="quiz">
+        <div class="q" data-ans="1">
+          <div class="qq">1 · 自注意力中，决定"从各处取多少信息"的是哪一步？</div>
+          <div class="opts"><button data-i="0">Q 与 V 的点积</button><button data-i="1">Q 与 K 的点积经 Softmax</button><button data-i="2">V 与位置编码相加</button></div>
+          <div class="fb"></div>
+        </div>
+        <div class="q" data-ans="2">
+          <div class="qq">2 · 为什么注意力公式要除以 √dₖ？</div>
+          <div class="opts"><button data-i="0">加快矩阵乘法</button><button data-i="1">增加模型参数</button><button data-i="2">防止点积过大导致 Softmax 梯度变小</button></div>
+          <div class="fb"></div>
+        </div>
+        <div class="q" data-ans="0">
+          <div class="qq">3 · 下列哪种模型属于 Decoder-only 架构？</div>
+          <div class="opts"><button data-i="0">GPT</button><button data-i="1">BERT</button><button data-i="2">T5</button></div>
+          <div class="fb"></div>
+        </div>
+        <div class="q" data-ans="1">
+          <div class="qq">4 · Mamba 相比标准注意力的主要优势是？</div>
+          <div class="opts"><button data-i="0">生成图像质量更高</button><button data-i="1">序列建模复杂度降为线性 O(n)</button><button data-i="2">完全不需要训练</button></div>
+          <div class="fb"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">Transformer 架构学习手册 · 内容用于学习参考，示意数值不代表真实训练权重 · 建议配合《Attention Is All You Need》原论文食用</div>
+</footer>
+
+<button class="toTop" id="toTop" title="回到顶部">↑</button>
+
+<script>
+(function(){
+  // ---------- Attention demo data ----------
+  const tokens = ["我","爱","学","习","AI"];
+  // 每个 head 一个 5x5 权重矩阵，行和为 1
+  const matrices = [
+    // Head 1: 语法/主谓关系
+    [
+      [.10,.55,.10,.10,.15],
+      [.08,.12,.40,.30,.10],
+      [.05,.10,.12,.58,.15],
+      [.05,.08,.20,.12,.55],
+      [.30,.15,.20,.20,.15]
+    ],
+    // Head 2: 语义相关（"学习"与"AI"强关联）
+    [
+      [.30,.10,.15,.15,.30],
+      [.10,.25,.20,.20,.25],
+      [.10,.10,.15,.25,.40],
+      [.10,.10,.25,.15,.40],
+      [.35,.10,.25,.25,.05]
+    ],
+    // Head 3: 相邻位置
+    [
+      [.55,.30,.08,.05,.02],
+      [.30,.35,.25,.07,.03],
+      [.08,.25,.35,.25,.07],
+      [.04,.08,.25,.35,.28],
+      [.02,.04,.10,.34,.50]
+    ]
+  ];
+  const notes = [
+    "Head 1 倾向捕捉句法关系：如“我”关注“爱”（主谓），动词关注其宾语。",
+    "Head 2 更关注语义相关：“学习”“习”与“AI”之间权重更高，体现主题关联。",
+    "Head 3 呈现局部性：权重集中在相邻 token 上，类似卷积的局部感受野。"
+  ];
+
+  let curHead = 0, curTok = 0;
+  const heat = document.getElementById('heat');
+  const explain = document.getElementById('explain');
+  const tBtns = document.getElementById('tokBtns');
+  const hTabs = document.getElementById('headTabs');
+
+  tokens.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.className='tok-btn'+(i===0?' on':''); b.textContent=t; b.dataset.i=i;
+    b.onclick=()=>{curTok=i;update();};
+    tBtns.appendChild(b);
+  });
+  Array.from(hTabs.querySelectorAll('button')).forEach(btn=>{
+    btn.onclick=()=>{
+      curHead=+btn.dataset.h;
+      Array.from(hTabs.querySelectorAll('button')).forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on'); update();
+    };
+  });
+
+  function color(w){
+    // 从浅到深 indigo，w 约 0~0.6
+    const t=Math.min(1,w/0.6);
+    const r=Math.round(238+(79-238)*t), g=Math.round(240+(70-240)*t), b=Math.round(255+(229-255)*t);
+    return `rgb(${r},${g},${b})`;
+  }
+  function update(){
+    const M=matrices[curHead];
+    // 清空
+    heat.innerHTML='';
+    // 表头
+    heat.appendChild(cell('','lbl'));
+    tokens.forEach(t=>heat.appendChild(cell(t,'lbl')));
+    tokens.forEach((rowTok,i)=>{
+      heat.appendChild(cell(rowTok,'lbl'));
+      M[i].forEach((w,j)=>{
+        const c=cell(w.toFixed(2),'cell');
+        c.style.background=color(w);
+        c.style.color = w>0.3 ? '#fff' : '#312e81';
+        if(i===curTok){ c.style.outline='2px solid #4f46e5'; c.style.outlineOffset='-2px'; }
+        heat.appendChild(c);
+      });
+    });
+    const row=M[curTok];
+    const maxIdx=row.indexOf(Math.max.apply(null,row));
+    explain.innerHTML=`<strong>Query「${tokens[curTok]}」</strong> 的注意力分布：最关注「<strong>${tokens[maxIdx]}</strong>」（权重 ${row[maxIdx].toFixed(2)}）。${notes[curHead]}`;
+    Array.from(tBtns.children).forEach((b,i)=>b.classList.toggle('on',i===curTok));
+  }
+  function cell(txt,cls){const d=document.createElement('div');d.className=cls;d.textContent=txt;return d;}
+  update();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.q').forEach(q=>{
+    const ans=+q.dataset.ans, fb=q.querySelector('.fb');
+    q.querySelectorAll('.opts button').forEach(b=>{
+      b.onclick=()=>{
+        const i=+b.dataset.i;
+        q.querySelectorAll('.opts button').forEach(x=>x.classList.remove('right','wrong'));
+        if(i===ans){ b.classList.add('right'); fb.textContent='✅ 正确'; fb.style.color='#047857'; }
+        else{ b.classList.add('wrong'); fb.textContent='❌ 不正确，再想想'; fb.style.color='#be123c'; }
+      };
+    });
+  });
+
+  // ---------- Scroll spy + to top ----------
+  const links=Array.from(document.querySelectorAll('aside a'));
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const toTop=document.getElementById('toTop');
+  window.addEventListener('scroll',()=>{
+    let cur='';
+    secs.forEach(s=>{ if(s.getBoundingClientRect().top<=100) cur=s.id; });
+    links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+    toTop.classList.toggle('show',window.scrollY>400);
+  });
+  toTop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+})();
+</script>
+</body>
+</html>

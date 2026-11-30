@@ -50,6 +50,14 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }).format(date);
 }
 
+function normalizeDate(value) {
+  if (!value) return '';
+  if (Object.prototype.toString.call(value) === '[object Date]') {
+    return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+  }
+  return String(value).slice(0, 10);
+}
+
 function plainText(markdown) {
   return markdown
     .replace(/```[\s\S]*?```/g, ' ')
@@ -89,8 +97,8 @@ function collect() {
         typeLabel: TYPE_LABEL[type],
         slug,
         title: data.title,
-        date: String(data.date).slice(0, 10),
-        updated: data.updated ? String(data.updated).slice(0, 10) : '',
+        date: normalizeDate(data.date),
+        updated: data.updated ? normalizeDate(data.updated) : '',
         tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
         summary: data.summary || plainText(content).slice(0, 120),
         body,
@@ -170,7 +178,7 @@ function collectHtml() {
         || path.basename(entry.name, '.html');
       const published = metaContent(content, ['date', 'article:published_time']).slice(0, 10);
       const fileDate = entry.name.match(/^(\d{4}-\d{2}-\d{2})/);
-      const date = (data.date && String(data.date).slice(0, 10)) || published || (fileDate ? fileDate[1] : '') || today;
+      const date = normalizeDate(data.date) || published || (fileDate ? fileDate[1] : '') || today;
       const keywordMeta = metaContent(content, ['keywords']);
       const tags = Array.isArray(data.tags)
         ? data.tags.map(String)
@@ -193,7 +201,7 @@ function collectHtml() {
         slug: rel,
         title,
         date,
-        updated: data.updated ? String(data.updated).slice(0, 10) : '',
+        updated: data.updated ? normalizeDate(data.updated) : '',
         tags,
         summary,
         toc: [],
