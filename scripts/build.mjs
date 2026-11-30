@@ -217,6 +217,30 @@ function collectHtml() {
   return docs;
 }
 
+// 复制 HTML 页面旁的非 HTML 资源（zip、图片、数据文件等），
+// 保持相对目录结构，避免页面里的下载链接 / 资源引用在发布后 404。
+function copyHtmlAssets() {
+  if (!fs.existsSync(HTML_DIR)) return 0;
+  let count = 0;
+  function walk(dir, parts) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full, [...parts, entry.name]);
+        continue;
+      }
+      if (entry.name.toLowerCase().endsWith('.html')) continue;
+      const rel = [...parts, entry.name].join('/');
+      const target = path.join(OUT, 'html', rel);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.copyFileSync(full, target);
+      count += 1;
+    }
+  }
+  walk(HTML_DIR, []);
+  return count;
+}
+
 function writePage(relPath, html) {
   const target = path.join(OUT, relPath);
   fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -328,6 +352,7 @@ function build() {
   fs.cpSync(ASSETS, path.join(OUT, 'assets'), { recursive: true });
 
   htmlDocs.forEach((doc) => writePage(doc.url, doc.output));
+  const assetCount = copyHtmlAssets();
 
   const tags = new Map();
   docs.forEach((doc) => doc.tags.forEach((tag) => tags.set(tag, [...(tags.get(tag) || []), doc])));
@@ -384,7 +409,7 @@ function build() {
   const urls = [SITE_URL, ...docs.map((doc) => doc.absoluteUrl)];
   writePage('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
 
-  console.log(`构建完成：${markdownDocs.length} 篇 Markdown、${htmlDocs.length} 个 HTML 页面、${tags.size} 个标签、${totalPages} 个列表页，输出目录 site/`);
+  console.log(`构建完成：${markdownDocs.length} 篇 Markdown、${htmlDocs.length} 个 HTML 页面、${assetCount} 个附带资源、${tags.size} 个标签、${totalPages} 个列表页，输出目录 site/`);
 }
 
 build();
