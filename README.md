@@ -55,6 +55,8 @@ draft: false
 
 把 HTML 文件放进 `content/html/`（支持子目录）即可，**无需改写**。构建时原样复制到 `site/html/<原路径>`，例如 `content/html/reports/q1.html` → `html/reports/q1.html`，URL 与文件路径保持一致。
 
+HTML 旁边的附带资源（zip、图片、PDF、数据文件等）会被一并复制到站点对应路径。例如 `content/html/agent-harness/index.html` 中引用 `harness-source.zip`，只要两个文件放在同一目录，发布后下载链接即可正常使用。
+
 元数据按以下优先级自动提取，全部可省略：
 
 | 字段 | 来源顺序 |
@@ -111,7 +113,7 @@ npm run dev       # 构建并启动本地预览 http://localhost:4173
 ## 后续扩展
 
 1. **规模增长**：文章超过 200 篇时，搜索索引应拆分为按年份分片，避免单次加载过大。
-2. **图片资源**：建议放在 `src/assets/images/`，由构建脚本复制；大图使用外部图床或对象存储，避免触碰 1 GB 站点上限。
+2. **图片资源**：HTML 页面的图片可与 HTML 放在同一目录，构建时自动复制；大图使用外部图床或对象存储，避免触碰 1 GB 站点上限。
 3. **阅读体验**：可接入阅读时长估算、文章内锚点高亮、代码高亮（highlight.js 本地化引入）。
 4. **访问质量**：面向国内读者时绑定自定义域名并接入 CDN；`github.io` 直连稳定性存在波动。
 5. **内容回溯**：需要版本化展示时，可用 `$schema` 字段扩展 frontmatter，构建脚本按 schema 渲染不同模板。
