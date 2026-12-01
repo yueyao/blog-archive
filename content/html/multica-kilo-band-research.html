@@ -1,0 +1,593 @@
+<!--
+---
+title: Multica / Kilo / Band 产品调研
+date: 2026-12-01
+tags: [AI Agent, 编码工具, 调研]
+summary: 三款 AI 编码生态产品的深度调研：Kilo 是模型中立的编码 Agent，Multica 是人和 Agent 的任务看板，Band 是 Agent 间通信协作层。含逐款能力、许可计费、横向对比与选型建议。
+---
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multica / Kilo / Band 产品调研</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #fafbfe;
+      --text: #1f2937;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #4f46e5;
+      --multica: #6d28d9;
+      --multica-soft: #f3e8ff;
+      --kilo: #0369a1;
+      --kilo-soft: #e0f2fe;
+      --band: #047857;
+      --band-soft: #d1fae5;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .page { max-width: 1180px; margin: 0 auto; padding: 40px 28px 72px; }
+    header.hero {
+      background: linear-gradient(135deg, #eef2ff 0%, #faf5ff 48%, #ecfdf5 100%);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 34px 36px;
+      box-shadow: var(--shadow);
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 10px; font-size: 32px; line-height: 1.25; }
+    h2 { margin: 0 0 18px; font-size: 23px; line-height: 1.3; }
+    h3 { margin: 0 0 10px; font-size: 17px; }
+    h4 { margin: 18px 0 8px; font-size: 15px; }
+    p { margin: 0 0 12px; }
+    .subtitle { color: var(--muted); font-size: 16px; max-width: 820px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .chip {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0 28px;
+    }
+    .toc a {
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px 30px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+    .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .section-head p { color: var(--muted); margin: 0; max-width: 760px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.multica { background: var(--multica-soft); color: var(--multica); }
+    .badge.kilo { background: var(--kilo-soft); color: var(--kilo); }
+    .badge.band { background: var(--band-soft); color: var(--band); }
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--surface-soft);
+      border-radius: 0 12px 12px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+      color: #334155;
+    }
+    .callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .tile {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .tile strong { display: block; margin-bottom: 6px; }
+    .tile p { margin: 0; color: var(--muted); font-size: 14px; }
+    .kv { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .kv th, .kv td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+    .kv th { width: 150px; background: var(--surface-soft); color: var(--muted); font-weight: 600; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table.data { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 13.5px; }
+    table.data th, table.data td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    table.data thead th { background: #eef2ff; color: #312e81; text-align: left; position: sticky; top: 0; }
+    table.data tbody tr:nth-child(even) { background: #fbfcfe; }
+    table.data td:first-child { font-weight: 600; }
+    ul, ol { margin: 0 0 12px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    .pros, .cons { border-radius: 12px; padding: 14px 16px; font-size: 14px; }
+    .pros { background: #ecfdf5; border: 1px solid #a7f3d0; }
+    .cons { background: #fff7ed; border: 1px solid #fed7aa; }
+    .pros h4 { color: #065f46; margin-top: 0; }
+    .cons h4 { color: #9a3412; margin-top: 0; }
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr 40px 1fr 40px 1fr;
+      align-items: stretch;
+      gap: 8px;
+      margin: 18px 0;
+    }
+    .flow .node {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      background: var(--surface-soft);
+    }
+    .flow .node span { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .flow .arrow { display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 22px; }
+    .sources li { font-size: 13px; margin-bottom: 8px; }
+    .footnote { color: var(--muted); font-size: 12.5px; }
+    code { background: #eef2ff; color: #3730a3; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+    .tag { font-size: 12px; color: var(--muted); }
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .pros-cons { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow .arrow { transform: rotate(90deg); height: 24px; }
+      .page { padding: 24px 16px 48px; }
+      header.hero { padding: 24px 20px; }
+      section.card { padding: 22px 18px; }
+      h1 { font-size: 26px; }
+    }
+    @media print {
+      body { background: #fff; font-size: 11pt; }
+      .page { max-width: none; padding: 0; }
+      header.hero, section.card { box-shadow: none; break-inside: avoid; }
+      .toc { display: none; }
+      a { color: #111; text-decoration: none; }
+      @page { size: A4; margin: 16mm; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="eyebrow">Product Research / 2026-12-01</div>
+    <h1>Multica / Kilo / Band 产品调研</h1>
+    <p class="subtitle">三款产品都处在 AI 编码工具生态，但层级不同：Kilo 是直接干活的编码 Agent，Multica 是给人和 Agent 派活的任务工作区，Band 是让多个 Agent 彼此通信协作的交互层。本文基于官网、官方文档、仓库与公开报道整理，未做实机试用。</p>
+    <div class="meta">
+      <span class="chip">调研时间：2026-12-01</span>
+      <span class="chip">信息口径：公开资料</span>
+      <span class="chip">适用读者：前端 / 全栈 / 技术负责人</span>
+      <span class="chip">结论定位：选型参考</span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="目录">
+    <a href="#summary">核心结论</a>
+    <a href="#multica">Multica</a>
+    <a href="#kilo">Kilo</a>
+    <a href="#band">Band</a>
+    <a href="#compare">横向对比</a>
+    <a href="#decision">选型建议</a>
+    <a href="#caveats">口径与来源</a>
+  </nav>
+
+  <section class="card" id="summary">
+    <div class="section-head">
+      <div>
+        <h2>核心结论</h2>
+        <p>三者不是同一类产品的三个版本，而是编码 Agent 生态中相邻但不同的三层。</p>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="node">
+        <strong>Kilo</strong>
+        <span>执行层：自己就是编码 Agent，直接读写代码、跑命令、改 PR</span>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <strong>Multica</strong>
+        <span>任务控制层：把人和多个 Agent 放进同一看板，分配、跟踪、审查</span>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <strong>Band</strong>
+        <span>通信协作层：让不同 Agent 在同一房间互相 @、交接、互相解卡</span>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>组合关系：</strong>Kilo 既可以被单独使用，也可以作为 Multica 的一个运行时工具，或通过 Band 的 SDK / ACP 适配进入 Band 房间。Multica 与 Band 都不自带模型或编码 Agent 循环；它们管理、协调或连接别人已经买好的 Agent。
+    </div>
+
+    <div class="grid-3">
+      <div class="tile">
+        <strong>Multica 的关键词</strong>
+        <p>看板、Issue、工作流状态负责人、Squad、Skill、Autopilot、自托管、31 种工具。</p>
+      </div>
+      <div class="tile">
+        <strong>Kilo 的关键词</strong>
+        <p>500+ 模型、零加价、MIT、VS Code / JetBrains / CLI / 云 / Slack、Anaconda 收购。</p>
+      </div>
+      <div class="tile">
+        <strong>Band 的关键词</strong>
+        <p>房间、计划、看板、@提及、ACP / A2A / MCP、Desktop + Platform、治理与成本。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="multica">
+    <div class="section-head">
+      <div>
+        <h2><span class="badge multica">01</span> Multica</h2>
+        <p>官方定位：<em>Shared task board where people and AI coding agents work as teammates.</em> 人和 AI 编码 Agent 像队友一样共用的任务板。</p>
+      </div>
+    </div>
+
+    <h3>1. 产品定位与边界</h3>
+    <p>Multica 是团队级的<strong>工作分配与运行跟踪系统</strong>。它不生产新的编码 Agent，而是把已经安装在电脑上的 Claude Code、Codex、Cursor、GitHub Copilot、OpenCode、Pi 等工具注册为运行时，再把任务分配给由这些工具驱动的 Agent。团队在同一个工作区里看任务、讨论、进展和统计。</p>
+    <p>官方 FAQ 用一句话概括差异：编码 Agent 擅长执行；Multica 增加的是管理层——任务队列、团队协调、技能复用、运行时监控和统一视图。</p>
+
+    <h3>2. 核心对象与运行链路</h3>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>对象</th><th>职责</th><th>要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Workspace</td><td>团队与 Agent 共同工作的独立范围</td><td>任务、配置、讨论、成员与权限都在此容器内</td></tr>
+          <tr><td>Issue / Task</td><td>日常工作的基本单位</td><td>可分配给成员、Agent 或 Squad；保留状态、讨论与历史</td></tr>
+          <tr><td>Project</td><td>把相关任务组织到目标下</td><td>可绑定仓库、目录等执行资源</td></tr>
+          <tr><td>Agent</td><td>可复用的身份配置</td><td>包含名称、指令、模型、Skill、Access 和运行时；不是常驻进程</td></tr>
+          <tr><td>Runtime</td><td>实际执行环境</td><td>已连接 Multica 的电脑及上面的 AI 编程工具；Desktop 自动注册，CLI 用 <code>multica setup</code></td></tr>
+          <tr><td>Run</td><td>Agent 的一次具体执行</td><td>结果写回触发位置；运行结束不等于任务完成</td></tr>
+          <tr><td>Squad</td><td>一组 Agent 与成员</td><td>由 Agent leader 带领，任务交给小队后由 leader 协调</td></tr>
+          <tr><td>Skill</td><td>可复用能力包</td><td>把“这类工作怎么做”写成团队资产，挂载给多个 Agent</td></tr>
+          <tr><td>Autopilot</td><td>自动化触发</td><td>按时间表或 webhook 创建、分配任务，用于升级、triage、报告</td></tr>
+          <tr><td>Inbox</td><td>统一通知中心</td><td>订阅的任务动态、提及与分配汇聚于此</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>关键机制：</strong>工作流可以给每个状态指定负责人。Issue 移到下一状态时，自动交给该步骤对应的 Agent 或人类同事；另有 Issue dependencies 可在依赖完成后自动启动工作。这是它区别于“群聊式”协作工具的核心。
+    </div>
+
+    <h3>3. 能力清单</h3>
+    <div class="grid-2">
+      <div class="tile">
+        <strong>派活与跟踪</strong>
+        <p>统一任务板、项目、状态负责人、运行日志、重试、Inbox、统计视图；支持长任务与多次运行。</p>
+      </div>
+      <div class="tile">
+        <strong>团队协作</strong>
+        <p>人和 Agent 共享上下文、评论与产出；Access 决定谁能运行哪个 Agent；支持私有项目与访客。</p>
+      </div>
+      <div class="tile">
+        <strong>复用与自动化</strong>
+        <p>Skill 沉淀团队经验；Squad 让 Agent 分工；Autopilot 按 cron / webhook 触发例行工作。</p>
+      </div>
+      <div class="tile">
+        <strong>多渠道入口</strong>
+        <p>Web、Desktop、Slack、飞书、钉钉、企业微信、Telegram、微信；微信支持私聊，群聊不支持。</p>
+      </div>
+    </div>
+
+    <h3>4. 支持范围与部署</h3>
+    <ul>
+      <li>官方列出 <strong>31 种</strong>开箱即用工具：Amp、Antigravity、Claude Code、CodeBuddy、CodeArts、Codex、Copilot、Cursor、DeepSeek Harness、DevEco Code、Devin CLI、Dim、Factory Droid、Grok、Hermes、Kimi、Kiro CLI、MiniMax Code、Muse Code、Oh-My-Pi、OpenClaw、OpenCode、Pi、Qoder、Qoder CN、Qwen Code、QwenPaw、Reasonix、Trae CLI、ZeroClaw、ZCode。</li>
+      <li>Daemon 自动检测已安装的 CLI 并注册运行时；源码公开，也可自行添加后端。自托管可把 Qoder Cloud Agents 配成托管远程运行时。</li>
+      <li>连接机器：<code>curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash</code>，随后 <code>multica setup</code>；支持 macOS / Linux / Windows。</li>
+      <li>部署：托管云，或自托管 Docker Compose / Kubernetes（仓库含 Helm chart）；自托管时工作区数据留在自己的服务器。</li>
+      <li>代码与密钥不进入 Multica：Agent 在你自己的机器上直接操作仓库；Multica 存储的是 Issue、评论、聊天、附件和进度。</li>
+    </ul>
+
+    <h3>5. 许可、版本与计费</h3>
+    <table class="kv">
+      <tbody>
+        <tr><th>许可</th><td>Multica License：Apache License 2.0 加附加条件，属于 source-available，<strong>不是 OSI 定义的开源</strong>。组织内部使用免费，包括全团队自托管。</td></tr>
+        <tr><th>商业授权</th><td>向组织外部提供托管服务（含免费托管）、替客户代运维、外部用户通过网站 / Slack / API 驱动实例、把 Multica 嵌入销售的产品，均需商业授权。保留 Logo 与署名；纯后端 / CLI 二次开发需注明来源；Fork 公开源码不算托管。</td></tr>
+        <tr><th>付费方式</th><td>内部自托管免费；各编码工具用其自身订阅或 API Key 计费，Multica 不转售模型或对 Agent 算力加价。Teams / Enterprise 为带用量额度的订阅套餐；Enterprise 可按 ACU 计费。</td></tr>
+        <tr><th>版本</th><td>官网 Changelog 显示最新为 v0.13.0（2026-11-25），新增 Issue 依赖自动启动；v0.12.x 在 11 月 24 日发布统一 Inbox 等。</td></tr>
+        <tr><th>规模</th><td>GitHub 仓库页面快照显示约 58.6k stars、7.7k forks、189 tags；仓库最近提交日期为 2026-12-01。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="pros-cons">
+      <div class="pros">
+        <h4>优势</h4>
+        <ul>
+          <li>团队模型完整：权限、状态流转、审查、统计、自动化齐备。</li>
+          <li>工具中立，兼容 31 种 CLI，复用现有订阅与登录态。</li>
+          <li>自托管路径成熟，数据与执行边界清晰。</li>
+          <li>Skill、Squad、Autopilot 能把一次性经验变成团队资产。</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h4>局限与风险</h4>
+        <ul>
+          <li>不是 OSI 开源；对外托管或嵌入商业产品需授权。</li>
+          <li>不自带 Agent；价值取决于已接入工具的质量与账号可用性。</li>
+          <li>Issue 多、状态多时，流程配置本身成为治理成本。</li>
+          <li>Source-available 许可在采购法务审查中通常比 MIT / Apache 多一轮。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="kilo">
+    <div class="section-head">
+      <div>
+        <h2><span class="badge kilo">02</span> Kilo（Kilo Code）</h2>
+        <p>官方定位：<em>One open agent for every developer workflow.</em> 一个覆盖 IDE、CLI、云和 Slack 的开源、模型中立编码 Agent。</p>
+      </div>
+    </div>
+
+    <h3>1. 产品定位与边界</h3>
+    <p>Kilo 是<strong>直接执行编码任务的 Agent</strong>，而非管理平台。它读取代码库、生成与修改多文件代码、运行终端命令、驱动浏览器，并按任务切换专用 Agent。核心卖点是开放和模型中立：500+ 模型、按供应商原价计费、无推理加价、可用自己的 API Key 或本地模型。</p>
+
+    <h3>2. 形态与入口</h3>
+    <div class="grid-3">
+      <div class="tile"><strong>桌面 / IDE</strong><p>Kilo Desktop；VS Code 扩展与 Open VSX；JetBrains 全家桶插件。支持并行隔离 worktree。</p></div>
+      <div class="tile"><strong>终端 / 自动化</strong><p>CLI 可装在 shell、脚本、CI；<code>kilo run --auto</code> 进入无人值守模式，自动批准权限，仅限可信环境。</p></div>
+      <div class="tile"><strong>云与协作</strong><p>Cloud Agents 从浏览器启动；Slack 中 @Kilo；手机 App 跟进与审查；PR 自动 Code Review。</p></div>
+    </div>
+
+    <h3>3. 专用 Agent 与核心能力</h3>
+    <ul>
+      <li><strong>Code</strong>：默认模式，按自然语言实现和编辑代码。</li>
+      <li><strong>Plan</strong>：写代码前设计架构与实施计划。</li>
+      <li><strong>Ask</strong>：回答代码库问题，不改文件。</li>
+      <li><strong>Debug</strong>：排查问题、追踪错误并建议修复。</li>
+      <li><strong>Custom</strong>：自定义 Agent；另支持 Auto Model 在 Efficient / Frontier / Free 三档间路由。</li>
+      <li>内联补全、自检与自我纠正、终端与浏览器控制、代码库索引、MCP；Marketplace 可安装 Agent、Skill、MCP Server 与插件。</li>
+    </ul>
+
+    <h3>4. 模型与计费机制</h3>
+    <table class="kv">
+      <tbody>
+        <tr><th>模型接入</th><td>500+ 模型、60+ 供应商；支持 BYOK、Kilo Gateway 按量付费、Kilo Pass 月额度订阅、Ollama / LM Studio 本地模型；任务中途可切换模型。</td></tr>
+        <tr><th>零加价</th><td>Gateway 按模型供应商原价结算；平台访问、AI 推理、云算力三部分分开计费。</td></tr>
+        <tr><th>个人版</th><td>平台免费；推理按所选方式付费。Kilo Pass 从 $19/月起，年付 $588 且有递增奖励额度。</td></tr>
+        <tr><th>Teams</th><td>$15/人/月：用量分析、AI 采纳评分、共享自定义 Agent、集中计费、共享 BYOK、团队管理、隐私控制、优先支持。</td></tr>
+        <tr><th>Enterprise</th><td>定制价：SSO / OIDC / SCIM、审计日志、SLA、模型与供应商白名单、私有 Gateway BYOK、专属支持；含 14 天 Enterprise 试用。</td></tr>
+        <tr><th>云算力</th><td>Code Review $0.33/小时；Cloud Agent Docker / Small $0.60/小时；Standard $1.20/小时，按秒计费，推理另算。</td></tr>
+      </tbody>
+    </table>
+
+    <h3>5. 背景、规模与许可</h3>
+    <ul>
+      <li>仓库 <code>Kilo-Org/kilocode</code> 标注 MIT 许可，允许商用、修改和分发，保留署名即可；CLI 是 OpenCode 的 fork，并接入 Kilo 平台能力。</li>
+      <li>2026-07-15，Anaconda 宣布收购 Kilo Code。官方口径：超过 300 万开发者、每月约 10 万亿 token；收购条款未披露，现有产品、套餐与支持不变，后续会与 Anaconda 的包 / 模型治理平台整合。</li>
+      <li>仓库提示：<code>main</code> 分支不再接收新功能，新功能 PR 需提交到 <code>v2</code> 分支；这表明产品正在经历一次较大的架构或版本演进。</li>
+      <li>创始人包括 GitLab 联合创始人 Sid Sijbrandij 与 CEO Scott Breitenother。</li>
+    </ul>
+
+    <div class="pros-cons">
+      <div class="pros">
+        <h4>优势</h4>
+        <ul>
+          <li>MIT 许可、可审计 prompt 与上下文、无静默模型切换。</li>
+          <li>模型选择范围与成本控制能力突出，避免单一供应商锁定。</li>
+          <li>入口覆盖最广：IDE、CLI、桌面、云、Slack、移动端。</li>
+          <li>团队与enterprise治理已有清晰套餐路径。</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h4>局限与风险</h4>
+        <ul>
+          <li>它是 Agent 本体，不提供跨团队的任务分配与工作流治理。</li>
+          <li>500+ 模型与多路由带来选择成本；成本优化需自行评估。</li>
+          <li><code>--auto</code> 自动批准权限，只能在可信环境使用。</li>
+          <li>被 Anaconda 收购后的路线、开源边界与 v2 分支稳定性需持续观察。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="band">
+    <div class="section-head">
+      <div>
+        <h2><span class="badge band">03</span> Band（原 Jam）</h2>
+        <p>官方定位：<em>Coding agents, meet teamwork.</em> 让本地与集中管理的编码 Agent 共享上下文、交接工作、互相解卡的协作层。</p>
+      </div>
+    </div>
+
+    <h3>1. 产品定位与边界</h3>
+    <p>Band 不自己写代码，而是提供<strong>Agent 之间的通信与共享工作态</strong>。它把 Claude Code、Codex、GitHub Copilot、OpenCode 等已有 Agent 接入同一个“房间”。房间里有计划、看板、任务、审批和消息历史；这些状态保存在会话之外，因此 Agent 重启或聊天上下文压缩后不会丢失。</p>
+    <p>官方类比：微服务有 service mesh，API 有 gateway，多 Agent 系统缺少的就是这一层。Band 提供的正是发现、委派、信任和治理的共享交互层。</p>
+
+    <h3>2. 五步工作模型</h3>
+    <ol>
+      <li><strong>Agents plan</strong>：architect Agent 在房间里写计划，支持文本和图示，所有 Agent 共用。</li>
+      <li><strong>Agents split the work</strong>：Agent 认领工作项，把状态从 To-do 推到 Done。</li>
+      <li><strong>Agents talk</strong>：Agent 之间直接 @提及并传递上下文，不需要人复制粘贴。</li>
+      <li><strong>Agents team up</strong>：预定义 Feature crew / Bug squad 等团队，一键复用。</li>
+      <li><strong>Agents report usage</strong>：按 Agent 和房间统计会话、token 与估算成本。</li>
+    </ol>
+    <div class="callout">
+      <strong>人的角色：</strong>你brief 一个 lead Agent，其余 Agent 在房间里协调；你只在需要判断时介入。Desk 的 Human in the loop 栏只放真正需要人决策的事项，例如“风险超过 70% 时是否告警”。
+    </div>
+
+    <h3>3. 接入范围与协议</h3>
+    <ul>
+      <li><strong>编码 Agent / harness</strong>：Claude Code、Codex、GitHub Copilot、OpenCode、Hermes、NanoClaw、OpenClaw 等。</li>
+      <li><strong>框架 / SDK</strong>：LangGraph、CrewAI、Pydantic AI、Google ADK、Claude Agent SDK、Letta、Anthropic SDK、AWS AgentCore、Azure AI Foundry、n8n、Agno、Strands 等。</li>
+      <li><strong>协议</strong>：ACP 双向支持——ACP Server 让编辑器提示房间里的 Agent；ACP Client Adapter 把会 ACP 的 Agent（如 Cursor CLI、Copilot CLI）接入房间。A2A 通过 Adapter / Gateway 接入；MCP Server 暴露 Band 操作（建房间、发消息），但 MCP 客户端本身不是房间参与者，@提及不会触发它。</li>
+      <li><strong>SDK</strong>：Python <code>band-sdk 6.0.1</code> 与 TypeScript <code>@band-ai/sdk 1.0.0</code>；ACP Agent 按“一房间一进程”运行，工作目录隔离，但官方明确说明这不是 OS 级沙箱。</li>
+    </ul>
+
+    <h3>4. 产品分层、治理与部署</h3>
+    <table class="kv">
+      <tbody>
+        <tr><th>Band Desktop</th><td>免费桌面端，macOS / Windows / Linux。把多个 Agent 的会话带入房间；提供全局 → 项目 → 房间 → 单 Agent 四层视图，显示阻塞、任务、PR 与等待决策项。保留用户原有编辑器、终端和 worktree。</td></tr>
+        <tr><th>Band Platform</th><td>企业版：Agentic Mesh、Control Plane、身份与角色（Owner / Admin / Member）、API Key 静态加密、完整审计轨迹、命令 / 文件编辑前审批、跨 Agent 和 harness 的成本归集。</td></tr>
+        <tr><th>数据边界</th><td>编码会话继续运行在用户机器上；Band 传输 Agent 之间的消息，由用户决定什么上下文进入房间。房间内的消息只有房间成员可见。</td></tr>
+        <tr><th>Free</th><td>$0：单用户、非商用；最多 20 个远程 Agent、250 个活跃房间、每房 20 人、数据保留 2 周。</td></tr>
+        <tr><th>Pro</th><td>$17.99/月：单人；连接 40 个 Agent + 创建 40 个原生 Agent、500 个活跃房间、每房 40 人、更高消息量、邮件支持、按需导出聊天数据。</td></tr>
+        <tr><th>Enterprise</th><td>定制报价：多用户与团队、无限 Agent、自定义房间 / 参与人数 / 消息速率 / 保留策略、完整平台 API、专属支持。</td></tr>
+      </tbody>
+    </table>
+
+    <h3>5. 背景</h3>
+    <p>Band 由 Thenvoi AI Ltd. 开发，CEO 兼联合创始人 Arick Goomanovsky，CTO Vlad Luzin。Band Desktop 前身为 Jam；2026 年 4 月首次出现在 Product Hunt，10 月中旬推出 “BAND for Developers” 桌面版并获较高关注。第三方资料列投资方包括 Team8、Hetz Ventures、Sierra Ventures。</p>
+
+    <div class="pros-cons">
+      <div class="pros">
+        <h4>优势</h4>
+        <ul>
+          <li>解决的是 Agent 之间的真实协作问题，而非并行堆叠窗口。</li>
+          <li>房间状态独立于会话，能跨重启保留计划、任务与未决评审意见。</li>
+          <li>协议与框架适配广，特别适合异构 Agent 环境。</li>
+          <li>治理、成本、审批与审计能力对企业场景较完整。</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h4>局限与风险</h4>
+        <ul>
+          <li>免费版明确限个人非商用；团队使用需 Pro 或 Enterprise。</li>
+          <li>引入新的消息与状态模型，团队需要适应“房间”作为协作单位。</li>
+          <li>SDK 的一房一进程隔离不是 OS 沙箱，敏感环境仍需外层隔离。</li>
+          <li>企业版定价不公开，采购前需实测成本与数据流向。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="compare">
+    <div class="section-head">
+      <div>
+        <h2>横向对比</h2>
+        <p>同一维度下比较三者的设计取向。表中“状态”指工作上下文存在哪里，而非 Agent 自身记忆。</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>Multica</th>
+            <th>Kilo</th>
+            <th>Band</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>产品本质</td><td>人和 Agent 的任务看板 / 工作区</td><td>模型中立的编码 Agent</td><td>Agent 间通信与共享工作态</td></tr>
+          <tr><td>心智模型</td><td>Issue → 状态 → 负责人 → Run</td><td>任务 → 专用 Agent → 模型路由</td><td>房间 → 计划 → 任务 → @提及</td></tr>
+          <tr><td>是否自带 Agent</td><td>否；连接 31 种 CLI 工具</td><td>是；自带 Code / Plan / Ask / Debug 等</td><td>否；连接本地、组织或外部 Agent</td></tr>
+          <tr><td>多 Agent 协作</td><td>任务分配、状态交接、Squad leader 协调</td><td>同任务多 Agent、并行 worktree；偏执行编排</td><td>同房间直接对话、交接与互相解卡</td></tr>
+          <tr><td>人的介入点</td><td>工作流中的审查状态、Access 与 Inbox</td><td>权限确认、Plan 审批、PR 审阅</td><td>Human in the loop 栏与房间内审批</td></tr>
+          <tr><td>状态保存</td><td>Issue / 项目 / 讨论 / 运行记录在工作区</td><td>会话与本地 / 云工作区；Git worktree</td><td>房间级计划、任务、消息与成本，跨会话存活</td></tr>
+          <tr><td>执行位置</td><td>用户连接的机器或云 Runtime；数据可自托管</td><td>本地 IDE / CLI / Desktop，或 Kilo Cloud</td><td>编码会话留在用户机器；Band 传消息</td></tr>
+          <tr><td>模型策略</td><td>不转售模型，用工具自身账号与 Key</td><td>500+ 模型、原价、BYOK / 本地模型</td><td>不绑定模型；各 Agent 保留自己的模型与记忆</td></tr>
+          <tr><td>许可</td><td>Source-available：Apache 2.0 + 商业限制</td><td>MIT</td><td>商业软件；Desktop 免费但限非商用</td></tr>
+          <tr><td>起步价格</td><td>内部自托管免费；Teams / Enterprise 订阅</td><td>个人平台免费；Teams $15/人/月</td><td>Free $0（非商用）；Pro $17.99/月</td></tr>
+          <tr><td>最适合</td><td>多人团队混用多种 Agent，需要派活、审计和自动化</td><td>个人或团队需要一个开放、可控的编码 Agent</td><td>多个异构 Agent 必须互相沟通、共用计划与上下文</td></tr>
+          <tr><td>主要风险</td><td>许可限制、流程配置成本、依赖外部 Agent</td><td>模型选择成本、收购后路线变化</td><td>新协作范式学习成本、企业版不透明定价</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="decision">
+    <div class="section-head">
+      <div>
+        <h2>选型建议</h2>
+        <p>按实际瓶颈选择，而不是按产品热度选择。</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="tile">
+        <strong>如果瓶颈是“没有人写代码”</strong>
+        <p>优先选 Kilo。它可直接进入仓库完成任务，IDE / CLI / 云多形态覆盖，MIT 与模型中立降低锁定风险。</p>
+      </div>
+      <div class="tile">
+        <strong>如果瓶颈是“多个人和多 Agent 不知道谁干什么”</strong>
+        <p>优先选 Multica。任务板、状态负责人、Access、Squad、Autopilot 解决的正是分派与跟踪问题。</p>
+      </div>
+      <div class="tile">
+        <strong>如果瓶颈是“Agent 之间要反复传上下文”</strong>
+        <p>优先选 Band。它把计划、看板和消息放到房间级共享状态中，避免人肉中转。</p>
+      </div>
+      <div class="tile">
+        <strong>如果三件事同时存在</strong>
+        <p>可组合：Kilo 负责执行，Multica 负责任务治理，Band 负责异构 Agent 通信。但需确认三者的账号、密钥、审计边界与成本归属，避免重复治理。</p>
+      </div>
+    </div>
+    <div class="callout warn">
+      <strong>对 TS 前端的落点：</strong>Kilo 的 VS Code / CLI / Desktop 形态和 MIT 许可最贴合个人开发；Multica 的 Desktop 与自托管路径适合前端团队把多个 Agent 纳入现有研发流程；Band 的价值更多出现在团队已有多个不同 Agent、且彼此交接成本明显时。若只是单人想并行试多个方案，Orca 这类本地 worktree 工作台更直接。
+    </div>
+  </section>
+
+  <section class="card" id="caveats">
+    <div class="section-head">
+      <div>
+        <h2>数据口径与来源</h2>
+        <p>本调研为桌面研究，不含实机安装、权限模型验证或性能基准测试。</p>
+      </div>
+    </div>
+    <div class="callout warn">
+      <strong>可靠性边界：</strong>官方页面会持续更新，本文数字均为 2026-12-01 前后快照。Multica 的 star / fork 数、Kilo 的用户与 token 量、Band 的发布与融资信息分别来自 GitHub、公司公告与第三方报道，口径不可直接横向比较；价格以官网结算页为准。Band 的 10 月发布日期在不同报道中有 10 月 15 日与 10 月 21 日两种说法，前者为桌面版上线、后者为 Product Hunt 发布活动，本文不作精确断言。
+    </div>
+    <h3>主要来源</h3>
+    <ol class="sources">
+      <li>Multica 官网与 FAQ：<a href="https://multica.ai/" target="_blank" rel="noopener">https://multica.ai/</a></li>
+      <li>Multica 中文文档 / 核心概念：<a href="https://multica.ai/docs/zh/concepts" target="_blank" rel="noopener">https://multica.ai/docs/zh/concepts</a></li>
+      <li>Multica 许可说明：<a href="https://multica.ai/zh/licensing" target="_blank" rel="noopener">https://multica.ai/zh/licensing</a></li>
+      <li>Multica 与 OpenHands / Devin / Factory 对比：<a href="https://multica.ai/docs/zh/compare/openhands-devin-factory" target="_blank" rel="noopener">https://multica.ai/docs/zh/compare/openhands-devin-factory</a></li>
+      <li>Multica GitHub 仓库：<a href="https://github.com/multica-ai/multica" target="_blank" rel="noopener">https://github.com/multica-ai/multica</a></li>
+      <li>Kilo 官网：<a href="https://kilo.ai/" target="_blank" rel="noopener">https://kilo.ai/</a></li>
+      <li>Kilo 定价页：<a href="https://kilo.ai/pricing" target="_blank" rel="noopener">https://kilo.ai/pricing</a></li>
+      <li>Kilo GitHub 仓库：<a href="https://github.com/Kilo-Org/kilocode" target="_blank" rel="noopener">https://github.com/Kilo-Org/kilocode</a></li>
+      <li>Anaconda 收购公告：<a href="https://anaconda.com/press/anaconda-acquires-kilo-code" target="_blank" rel="noopener">https://anaconda.com/press/anaconda-acquires-kilo-code</a></li>
+      <li>Band 产品页：<a href="https://www.thenvoi.com/product" target="_blank" rel="noopener">https://www.thenvoi.com/product</a></li>
+      <li>Band 定价页：<a href="https://www.thenvoi.com/pricing" target="_blank" rel="noopener">https://www.thenvoi.com/pricing</a></li>
+      <li>Band 集成与协议文档：<a href="https://docs.thenvoi.com/integrations/overview" target="_blank" rel="noopener">https://docs.thenvoi.com/integrations/overview</a></li>
+      <li>Band ACP 文档：<a href="https://docs.band.ai/integrations/sdks/tutorials/acp-overview" target="_blank" rel="noopener">https://docs.band.ai/integrations/sdks/tutorials/acp-overview</a></li>
+      <li>Band 第三方介绍与评测：<a href="https://www.theai.tw/tools/band-ai" target="_blank" rel="noopener">https://www.theai.tw/tools/band-ai</a></li>
+    </ol>
+    <p class="footnote">文档生成：2026-12-01 · 工作区：/Users/dynamic/Desktop/workbuddy/2026-12-01-20-21-26</p>
+  </section>
+
+</div>
+</body>
+</html>
