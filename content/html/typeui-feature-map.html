@@ -1,0 +1,772 @@
+<!--
+---
+title: TypeUI 全量功能地图
+date: 2026-12-04
+tags: [TypeUI, AI 编码, MCP, 产品调研, 前端]
+summary: 基于官网与文档的系统调研，梳理 TypeUI 的两条产品线、MCP 工作流、23 个 AI 工具集成、内容库规模、Insights 分析能力与套餐边界。
+---
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TypeUI 全量功能地图</title>
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --surface: #ffffff;
+    --surface-2: #fbfcff;
+    --border: #e3e8f0;
+    --border-strong: #cfd7e6;
+    --text: #17202e;
+    --muted: #5c6879;
+    --accent: #3b5bdb;
+    --accent-soft: #eef2ff;
+    --creative: #6554d9;
+    --creative-soft: #f1eeff;
+    --insights: #0d8f80;
+    --insights-soft: #e7f7f4;
+    --infra: #b45309;
+    --infra-soft: #fff4e5;
+    --danger: #b42318;
+    --shadow: 0 1px 2px rgba(22, 34, 56, .04), 0 8px 24px rgba(22, 34, 56, .06);
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, .mono { font-family: var(--mono); font-size: .88em; }
+  code { background: #eef1f7; border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; }
+
+  .hero {
+    background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 52%, #ecfeff 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 44px 32px 34px;
+  }
+  .hero-inner { max-width: 1440px; margin: 0 auto; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700;
+    background: rgba(255,255,255,.7); border: 1px solid #dbe3fb;
+    padding: 5px 11px; border-radius: 999px;
+  }
+  h1 { font-size: clamp(28px, 3.2vw, 42px); line-height: 1.2; margin: 16px 0 8px; letter-spacing: -.02em; }
+  .hero p.lead { max-width: 880px; margin: 0 0 22px; color: #3d4859; font-size: 16px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; color: var(--muted); font-size: 13px; }
+  .hero-meta b { color: var(--text); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(142px, 1fr)); gap: 12px; margin-top: 26px; }
+  .stat {
+    background: rgba(255,255,255,.86); border: 1px solid var(--border);
+    border-radius: 12px; padding: 13px 15px; box-shadow: var(--shadow);
+  }
+  .stat .num { font-size: 22px; font-weight: 750; letter-spacing: -.02em; }
+  .stat .label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .layout { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: 226px minmax(0, 1fr); gap: 28px; padding: 28px 32px 70px; }
+  .sidebar { align-self: start; position: sticky; top: 20px; }
+  .side-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .side-title { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+  .side-nav { display: flex; flex-direction: column; gap: 2px; }
+  .side-nav a { display: block; padding: 7px 10px; border-radius: 8px; color: #354052; font-size: 13.5px; }
+  .side-nav a:hover { background: var(--accent-soft); text-decoration: none; color: var(--accent); }
+  .side-note { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); }
+
+  .main { min-width: 0; }
+  section { margin-bottom: 38px; scroll-margin-top: 20px; }
+  .section-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .section-head h2 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+  .section-head .hint { color: var(--muted); font-size: 13px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+
+  .summary-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface-2); }
+  .summary-card h3 { margin: 0 0 6px; font-size: 16px; }
+  .summary-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .summary-card.creative { border-left: 3px solid var(--creative); }
+  .summary-card.insights { border-left: 3px solid var(--insights); }
+  .summary-card.mcp { border-left: 3px solid var(--infra); }
+
+  /* map */
+  .map-root {
+    text-align: center; max-width: 460px; margin: 0 auto 4px;
+    background: #17202e; color: #fff; border-radius: 12px; padding: 12px 18px;
+    font-weight: 700; box-shadow: var(--shadow);
+  }
+  .map-root small { display: block; font-weight: 400; color: #c7d2e3; font-size: 11.5px; }
+  .map-stem { width: 2px; height: 26px; background: var(--border-strong); margin: 0 auto; }
+  .map-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+  .map-col { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+  .map-col > h3 { margin: 0; padding: 11px 14px; font-size: 14px; color: #fff; }
+  .map-col.creative > h3 { background: var(--creative); }
+  .map-col.insights > h3 { background: var(--insights); }
+  .map-col.infra > h3 { background: var(--infra); }
+  .map-col ul { list-style: none; margin: 0; padding: 10px 14px 14px; }
+  .map-col li { position: relative; padding: 5px 0 5px 16px; font-size: 13px; border-bottom: 1px dashed var(--border); color: #354052; }
+  .map-col li:last-child { border-bottom: 0; }
+  .map-col li::before { content: ""; position: absolute; left: 2px; top: 14px; width: 5px; height: 5px; border-radius: 50%; background: var(--border-strong); }
+  .map-col li b { color: var(--text); }
+
+  /* toolbar & cards */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 16px; }
+  .search {
+    flex: 1 1 260px; min-width: 200px; padding: 9px 12px; border: 1px solid var(--border-strong);
+    border-radius: 9px; background: #fff; color: var(--text); font-size: 14px;
+  }
+  .search:focus { outline: 2px solid #c9d4fb; border-color: var(--accent); }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filter {
+    border: 1px solid var(--border-strong); background: #fff; color: var(--muted);
+    padding: 7px 11px; border-radius: 999px; font-size: 12.5px; cursor: pointer;
+  }
+  .filter:hover { border-color: var(--accent); color: var(--accent); }
+  .filter.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+  .feature-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; min-width: 0;
+  }
+  .feature-card[hidden] { display: none; }
+  .card-top { display: flex; align-items: flex-start; gap: 10px; }
+  .icon {
+    flex: 0 0 30px; height: 30px; display: grid; place-items: center; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent); font-size: 15px; font-weight: 700;
+  }
+  .feature-card.creative .icon { background: var(--creative-soft); color: var(--creative); }
+  .feature-card.insights .icon { background: var(--insights-soft); color: var(--insights); }
+  .feature-card.infra .icon { background: var(--infra-soft); color: var(--infra); }
+  .card-top h3 { margin: 2px 0 4px; font-size: 15.5px; flex: 1; }
+  .count { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 8px; margin-left: 4px; white-space: nowrap; }
+  .feature-card.creative .count { color: var(--creative); background: var(--creative-soft); }
+  .feature-card.insights .count { color: var(--insights); background: var(--insights-soft); }
+  .feature-card.infra .count { color: var(--infra); background: var(--infra-soft); }
+  .card-desc { color: #465267; font-size: 13.5px; margin: 10px 0 8px; }
+  .sublist { margin: 4px 0 12px; padding-left: 18px; color: var(--muted); font-size: 12.8px; }
+  .sublist li { margin: 3px 0; }
+  .feature-card.collapsed .sublist { display: none; }
+  .card-foot { margin-top: auto; display: flex; gap: 12px; align-items: center; font-size: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .toggle {
+    background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); font-size: 12px;
+  }
+  .toggle:hover { color: var(--accent); }
+  .empty { display: none; padding: 24px; text-align: center; color: var(--muted); border: 1px dashed var(--border-strong); border-radius: 12px; }
+
+  /* workflow */
+  .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; counter-reset: step; }
+  .step {
+    position: relative; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 11px; padding: 14px 14px 13px 44px; min-height: 96px;
+  }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: 13px; top: 13px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center;
+  }
+  .step h4 { margin: 0 0 4px; font-size: 13.5px; }
+  .step p { margin: 0; font-size: 12.3px; color: var(--muted); }
+  .cmd {
+    display: block; background: #17202e; color: #e8eef9; border-radius: 8px;
+    padding: 10px 12px; margin: 12px 0 0; font-family: var(--mono); font-size: 12px;
+    overflow-x: auto; white-space: nowrap;
+  }
+
+  /* chips, tables, notes */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 12.5px; color: #354052; }
+  .chip b { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-size: 12px; color: var(--muted); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  .tag { display: inline-block; font-size: 11px; border-radius: 5px; padding: 1px 6px; background: var(--accent-soft); color: var(--accent); }
+  .tag.warn { background: var(--infra-soft); color: var(--infra); }
+  .tag.ok { background: var(--insights-soft); color: var(--insights); }
+  .note { font-size: 12.5px; color: var(--muted); }
+  .sources { columns: 2; column-gap: 28px; font-size: 12.5px; }
+  .sources li { break-inside: avoid; margin-bottom: 6px; }
+  .callout { border: 1px solid #f0d7aa; background: #fffaf0; border-radius: 10px; padding: 12px 14px; color: #6b4a12; font-size: 12.5px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 20px 36px; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; padding: 20px 16px 50px; }
+    .sidebar { position: static; }
+    .hero { padding: 32px 18px 26px; }
+    .sources { columns: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">产品调研 · 功能地图 · 2026-12-03</span>
+    <h1>TypeUI 全量功能地图</h1>
+    <p class="lead">TypeUI 是 Flowbite 团队出品、面向 AI 编码工具的「设计语境层」：通过 MCP 把设计系统、设计技能、UI 提示词与布局变体送入 Codex / Claude / Cursor 等工具；配套的 Insights 提供隐私优先的网站分析，并允许 AI 以问答方式查询聚合数据。</p>
+    <div class="hero-meta">
+      <span>官网：<a href="https://www.typeui.sh/" target="_blank" rel="noopener">typeui.sh</a></span>
+      <span>文档：<a href="https://www.typeui.sh/docs" target="_blank" rel="noopener">docs</a></span>
+      <span>MCP：<code>https://mcp.typeui.sh/mcp</code></span>
+      <span>调研方式：官网页面、文档、公开仪表盘演示与第三方资料交叉核对</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">94</div><div class="label">设计技能</div></div>
+      <div class="stat"><div class="num">449</div><div class="label">UI 提示词（52 类）</div></div>
+      <div class="stat"><div class="num">281</div><div class="label">UI 动画提示词</div></div>
+      <div class="stat"><div class="num">113</div><div class="label">微交互</div></div>
+      <div class="stat"><div class="num">120</div><div class="label">UI 音效</div></div>
+      <div class="stat"><div class="num">118</div><div class="label">UI 基础示例</div></div>
+      <div class="stat"><div class="num">101</div><div class="label">Terminal UI 示例</div></div>
+      <div class="stat"><div class="num">23</div><div class="label">官方 AI 工具集成</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-card">
+      <div class="side-title">目录</div>
+      <nav class="side-nav">
+        <a href="#overview">① 产品概览</a>
+        <a href="#map">② 功能地图总览</a>
+        <a href="#creative">③ Creative 功能</a>
+        <a href="#insights">④ Insights 功能</a>
+        <a href="#workflow">⑤ 端到端工作流</a>
+        <a href="#integrations">⑥ 集成生态</a>
+        <a href="#pricing">⑦ 套餐与边界</a>
+        <a href="#notes">⑧ 来源与说明</a>
+      </nav>
+      <div class="side-note">
+        提示：在功能卡片区域可输入关键词或点击标签筛选；点击卡片底部「收起 / 展开」可折叠细节。
+        <div class="legend">
+          <span class="pill">紫 = Creative</span>
+          <span class="pill">绿 = Insights</span>
+          <span class="pill">橙 = 基础设施</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <section id="overview">
+      <div class="section-head"><h2>① 产品概览</h2><span class="hint">两条产品线 + 一个共享 MCP 连接层</span></div>
+      <div class="grid-3">
+        <div class="summary-card creative">
+          <h3>TypeUI Creative</h3>
+          <p>为 AI 编码工具提供经过整理与人工测试的设计技能、UI 提示词、品牌套件、设计系统工作区，以及布局变体与质量清理机制。目标是减少「AI slop」，让生成界面有一致的视觉方向。</p>
+        </div>
+        <div class="summary-card insights">
+          <h3>TypeUI Insights（Beta preview）</h3>
+          <p>隐私优先的网站分析：流量、实时访客、会话旅程、转化与 UI 交互。可在仪表盘中查看，也可通过 MCP 让 AI 用自然语言查询聚合数据。</p>
+        </div>
+        <div class="summary-card mcp">
+          <h3>共享底座：MCP + 工作区</h3>
+          <p>统一地址 <code>https://mcp.typeui.sh/mcp</code>；登录账号后按工作区、项目与网站权限提供上下文。支持设计系统发布包、提示词上下文、用量状态与聚合分析。</p>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <div class="note">
+          <b>产品背景：</b>官网标注 “By the creators of Flowbite”；首页展示 Cloudflare Startup Program 与 OpenAI Open Source Program 标识。抓取时首页显示用户数约 <b>33,062–33,063</b>（两次抓取略有差异）。
+          <br /><b>定位判断：</b>它不是组件库，也不直接替代 AI 编码工具，而是向这些工具注入「设计规则 + 结构提示 + 可比较的布局方案 + 网站效果反馈」。
+        </div>
+      </div>
+    </section>
+
+    <section id="map">
+      <div class="section-head"><h2>② 功能地图总览</h2><span class="hint">从产品支柱到一级模块的层级视图</span></div>
+      <div class="panel">
+        <div class="map-root">TypeUI 平台<small>设计语境（Creative）+ 效果反馈（Insights）+ MCP 连接层</small></div>
+        <div class="map-stem"></div>
+        <div class="map-cols">
+          <div class="map-col creative">
+            <h3>Creative · 让 AI 生成更好的 UI</h3>
+            <ul>
+              <li><b>设计系统工作区</b>：主题起步 / Markdown ZIP 导入 / Figma 导入（Beta）/ 审阅编辑 / 版本发布</li>
+              <li><b>品牌套件生成器</b>：Logo、配色、字体、PNG / SVG / BRAND.md</li>
+              <li><b>设计技能库 94</b>：Atlas、Vertical、Charm、Cypherpunk 等</li>
+              <li><b>UI 提示词库 449</b>：Marketing / Application / E-commerce 三大类</li>
+              <li><b>可预览资源库</b>：动画 281、微交互 113、音效 120、基础 118、Terminal UI 101</li>
+              <li><b>生成控制</b>：布局变体 1–5、Cleanup 循环 0–3、项目包自动更新</li>
+              <li><b>UI/UX 审计</b>：输入公开 URL → 评分 → AUDIT.md 修复清单</li>
+            </ul>
+          </div>
+          <div class="map-col insights">
+            <h3>Insights · 理解访客与转化</h3>
+            <ul>
+              <li><b>网站管理</b>：最多 10 个网站、10 万月 PV、1 万自定义事件 / 30 天</li>
+              <li><b>核心指标</b>：会话、页面浏览、平均停留、跳出率、转化</li>
+              <li><b>维度分析</b>：页面 / 来源 / 渠道 / 国家地区城市 / 设备 / 浏览器 / 操作系统 / 活动</li>
+              <li><b>行为分析</b>：最新会话、滚动深度、热力图、自定义事件</li>
+              <li><b>收入归因</b>：Stripe / Polar / Paddle 订单、收入、客单价、Top 产品</li>
+              <li><b>SEO 集成</b>：Google Search Console 点击、展示、CTR、排名、查询词</li>
+              <li><b>AI 查询</b>：MCP 聚合问答、跨周期 / 跨站对比，逐站权限开关</li>
+              <li><b>合规与留存</b>：GDPR、同意门控、数据最小化、30 天备份</li>
+            </ul>
+          </div>
+          <div class="map-col infra">
+            <h3>连接与治理 · 贯穿两者</h3>
+            <ul>
+              <li><b>MCP Server</b>：单一 URL、账号登录、按工作区解析上下文</li>
+              <li><b>23 个官方集成指南</b>：Codex / Claude / Cursor / VS Code / v0 等</li>
+              <li><b>TypeUI Desktop</b>：本地解析大型 Figma 文件，只同步生成的 Markdown</li>
+              <li><b>Dashboard 设置</b>：变体数量、Cleanup 开关与循环数、网站 MCP 设置</li>
+              <li><b>权限边界</b>：验证网站、工作区成员、套餐能力逐请求校验</li>
+              <li><b>结算与合规</b>：Polar 结账、可填 VAT、隐私与数据保留说明</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="creative">
+      <div class="section-head"><h2>③ TypeUI Creative 功能明细</h2><span class="hint">可搜索 / 筛选；数据均来自官方页面</span></div>
+      <div class="toolbar">
+        <input id="featureSearch" class="search" type="search" placeholder="搜索功能、模块、数量或关键词，例如 Figma、热力图、变体…" aria-label="搜索功能" />
+        <div class="filters" id="filters">
+          <button class="filter active" data-filter="all">全部</button>
+          <button class="filter" data-filter="creative">Creative</button>
+          <button class="filter" data-filter="insights">Insights</button>
+          <button class="filter" data-filter="infra">MCP / 治理</button>
+          <button class="filter" data-filter="resources">内容库</button>
+          <button class="filter" data-filter="pricing">套餐</button>
+        </div>
+      </div>
+
+      <div class="cards" id="cardGrid">
+
+        <article class="feature-card creative infra" data-cats="creative infra" data-text="设计系统工作区 主题 Markdown ZIP Figma 导入 审阅 编辑 发布 版本 SKILL.md brand.md colors.md components 项目包 MCP">
+          <div class="card-top"><span class="icon">DS</span><h3>设计系统工作区 <span class="count">核心</span></h3></div>
+          <p class="card-desc">以一组 Markdown 源文件描述产品 UI 的外观、行为与一致性规则；发布后由 MCP 提供给 AI 工具。</p>
+          <ul class="sublist">
+            <li>三种起步方式：选择 TypeUI 主题 / 上传 Markdown ZIP / 从 Figma 导入（Beta）</li>
+            <li>可审阅与编辑源文件：<code>SKILL.md</code>、<code>brand.md</code>、<code>colors.md</code>、<code>components/typography.md</code>、<code>layout.md</code>、<code>button.md</code> 等约 20 个文件</li>
+            <li>每次发布生成新版本号并要求填写 release notes；草稿改动未发布前不影响 MCP</li>
+            <li>项目包（project package）始终使用最新保存状态：品牌套件、设计技能与 Markdown 改动会在再次选用设计系统时同步</li>
+            <li>建议同一项目只启用一个视觉方向，并移除冲突的 UI skill / MCP</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/docs/creative/design-systems" target="_blank" rel="noopener">官方文档 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card infra" data-cats="infra" data-text="Figma 导入 TypeUI Desktop 本地解析 OAuth Markdown 同步 组件 变体 样式 圆角 阴影 描边 布局">
+          <div class="card-top"><span class="icon">FG</span><h3>Figma 导入 + TypeUI Desktop <span class="count">Beta</span></h3></div>
+          <p class="card-desc">大型 Figma 文件在桌面端本地解析，避免 serverless 内存/时长限制；仅把生成的 Markdown 同步到 TypeUI。</p>
+          <ul class="sublist">
+            <li>桌面端 Connect Figma，OAuth 在服务端完成，客户端不含 client secret</li>
+            <li>可粘贴文件 URL，或大文件时复制指定页面 / frame URL</li>
+            <li>提取节点、样式、组件集、变体、组件属性、布局值、文本样式、效果、圆角、填充、描边与匹配示例</li>
+            <li>颜色区分品牌类命名（primary / brand / accent / CTA）与支持色（surface / border / text 等）</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/docs/design-sources/figma" target="_blank" rel="noopener">官方文档 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card creative" data-cats="creative" data-text="品牌套件 生成器 Logo BRAND.md PNG SVG 品牌名 图标 配色 字体 项目身份">
+          <div class="card-top"><span class="icon">BR</span><h3>品牌套件生成器</h3></div>
+          <p class="card-desc">生成 Logo、品牌身份套件与 <code>BRAND.md</code>，供 AI 在项目内使用；应用后可进入 TypeUI 设计系统。</p>
+          <ul class="sublist">
+            <li>可预览与调整品牌名、图标、主色 / 辅助色 / 强调色 / 表面色与字体组合</li>
+            <li>导出格式：PNG、SVG、BRAND.md</li>
+            <li>品牌资产纳入工作区项目包，通过 MCP 供 AI 工具读取</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/create/brand-kit" target="_blank" rel="noopener">打开生成器 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card creative resources" data-cats="creative resources" data-text="设计技能 94 Atlas Vertical Charm Cypherpunk Organic Cream Contemporan Blueprint Methodical Minimal Astra Essential 排序 浏览 预览 视觉方向">
+          <div class="card-top"><span class="icon">SK</span><h3>设计技能库 <span class="count">94</span></h3></div>
+          <p class="card-desc">为 AI 提供经过整理的视觉方向；目录支持按 Featured / Views / Likes / Newest 排序与预览。</p>
+          <ul class="sublist">
+            <li>官网展示的代表技能：Atlas、Vertical、Charm、Cypherpunk、Organic、Cream、Contemporan、Blueprint、Methodical、Minimal、Astra、Essential</li>
+            <li>每个技能含预览页，可在设计系统与 MCP 工作流中作为视觉来源</li>
+            <li>技能控制「视觉风格」，提示词控制「页面结构」，两者协同</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/design-skills" target="_blank" rel="noopener">浏览技能 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card creative resources" data-cats="creative resources" data-text="UI 提示词 449 Marketing 营销 Application 应用 E-commerce 电商 Hero Pricing Navbars Widgets Tables 布局结构">
+          <div class="card-top"><span class="icon">PR</span><h3>UI 提示词库 <span class="count">449</span></h3></div>
+          <p class="card-desc">按场景组织的结构提示词，用于生成落地页、仪表盘与电商流程的页面或区块；经 MCP 向 AI 提供上下文。</p>
+          <ul class="sublist">
+            <li><b>Marketing（19 类 / 189 条）</b>：Navbars、Hero、Pricing、Feature、CTA、Content、Contact、Customer Logo、Team、Social Proof、FAQ、Testimonials、Blog、Portfolio、Newsletter、Events、Footer、404、500</li>
+            <li><b>Application（14 类 / 166 条）</b>：Navbars、Sidebars、Shells、Login、Register、Forgot Password、Reset Password、Two-factor Auth、Tables、Widgets、Modals、Drawers、Dropdowns、Maintenance</li>
+            <li><b>E-commerce（19 类 / 94 条）</b>：Banners、Checkout、Footers、Help Center、Navbars、Order Confirmation / Summary / Tracking / Overview、Payment Forms、Product Cards / Categories / Information / Overview / Reviews、Promotional Sections、Return Forms、Shopping Cart、Storefront Hero</li>
+            <li>共 52 个分类；数量按目录页逐项相加，与官网总数 449 完全一致</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/prompts" target="_blank" rel="noopener">浏览提示词 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card creative resources" data-cats="creative resources" data-text="UI 动画 281 按钮 输入 打字 选择控件 Tooltip 数字 Modal Drawer Dropdown Toast Tab 列表 网格 导航指示 汉堡菜单 滚动隐藏 进度条 Copy prompt">
+          <div class="card-top"><span class="icon">AN</span><h3>UI 动画提示词 <span class="count">281</span></h3></div>
+          <p class="card-desc">可交互预览的动画效果库，触发方式为 hover / click / drag / scroll / replay / randomize / focus，并复制对应实现提示词。</p>
+          <ul class="sublist">
+            <li>抓取可见 17 个分类、223 条：Buttons 25、Inputs 10、Typing 3、Selection controls 30、Tooltips 12、Numbers 12、Modals 9、Drawers 10、Dropdowns 12、Toasts 12、Tabs 10、List items 30、Grid reveals 10、Navigation indicators 10、Hamburger menus 10、Hide-on-scroll bars 10、Progress bars 8</li>
+            <li>剩余 58 条在本次抓取的页面摘录中未展开；目录宣称总数为 281</li>
+            <li>条目区分「Copy prompt」与「Unlock prompt」，后者需要套餐权限</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/ui-animations" target="_blank" rel="noopener">浏览动画 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card creative resources" data-cats="creative resources" data-text="微交互 113 Buttons Inputs Selection Modals Drawers Tooltips Toasts Step navigation Lists Sliders Cards 确认 撤销 加载 验证 拖拽 滑动">
+          <div class="card-top"><span class="icon">MI</span><h3>UI 微交互 <span class="count">113</span></h3></div>
+          <p class="card-desc">围绕「状态变化如何被用户理解」的行为示例：确认、撤销、异步反馈、验证、手势与依赖状态更新。</p>
+          <ul class="sublist">
+            <li>抓取可见分类：Buttons、Inputs、Selection、Modals、Drawers、Tooltips、Toasts、Step navigation、Lists、Sliders、Cards</li>
+            <li>典型示例：Hold to confirm、Undo countdown、Inline validation、Drag to reorder、Dual-thumb range、Flip card</li>
+            <li>每项可交互试用，并通过 Creative 复制实现提示词</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/micro-interactions" target="_blank" rel="noopener">浏览微交互 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card creative resources" data-cats="creative resources" data-text="UI 音效 120 按钮 开关 复选 导航 菜单 键盘 滑块 计数器 评分 手风琴 弹窗 抽屉 通知 Toast 成功 错误 警告 轮播 加载 连接 滚动 工作流 截图">
+          <div class="card-top"><span class="icon">SO</span><h3>UI 音效提示词 <span class="count">120</span></h3></div>
+          <p class="card-desc">可试听的界面音效库；按真实控件触发，试听后复制与声音匹配的 AI 实现提示词。</p>
+          <ul class="sublist">
+            <li>抓取可见约 27 个场景：Buttons、Toggles、Checkboxes & Radios、Navigation、Menus & Lists、Keyboard、Sliders & Ranges、Counters、Ratings、Accordions、Closing & Dismissal、Modals、Drawers、Dialogs、Notifications、Toasts & Messages、Success / Error / Warning、Carousels、Loading & Completion、Connection restored / lost、Page scrolling、Workflow steps、Capture controls、Feature reveals</li>
+            <li>音效名示例：Tap、Crystal、Soft thud、Warm chime、Double buzz、Fanfare</li>
+            <li>每条区分 Copy prompt 与 Unlock prompt</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/ui-sounds" target="_blank" rel="noopener">浏览音效 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card creative resources" data-cats="creative resources" data-text="UI 基础 118 Foundations configurator 排版 字号 行高 字距 间距 布局 层级 光学对齐 颜色 对比度 表单 触控目标 焦点 状态 动效原则 手势 圆角 深度 图片 空状态">
+          <div class="card-top"><span class="icon">FO</span><h3>UI 基础示例 <span class="count">118</span></h3></div>
+          <p class="card-desc">对照式设计基础库，通过 configurator 交互比较「好 / 不好」的做法，再复制定制提示词。</p>
+          <ul class="sublist">
+            <li>抓取可见 24 个类别：text、text-wrap、line-length、tabular-numbers、layout、hierarchy、optical-alignment、color、input-contrast、forms、control-heights、target-size、focus-visible、status-signal、press-feedback、interruptible-motion、animation-principles、interaction-details、concentric-radius、depth、images、starting、leveling、finishing</li>
+            <li>示例条目：Type scale、Readable fonts、Line height、Palette roles、Clickable labels、Icon targets、Squash & stretch、Base surface、Empty states</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/ui-foundations" target="_blank" rel="noopener">浏览基础库 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card creative resources" data-cats="creative resources" data-text="Terminal UI 101 命令行界面 组件 主题 monochrome 命令面板 设置表单 搜索选择 前三个免费 Copy prompt">
+          <div class="card-top"><span class="icon">TU</span><h3>Terminal UI <span class="count">101 · New</span></h3></div>
+          <p class="card-desc">终端风格组件示例库，可选择主题、交互试用并复制提示词；官网明确前 3 个免费。</p>
+          <ul class="sublist">
+            <li>示例分类：Input（文本字段、选择器、命令搜索）</li>
+            <li>示例页面：command-palette、settings-form、searchable-select（均带 monochrome 主题参数）</li>
+            <li>Creative 与 All-access 包含完整集合</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/terminal-ui" target="_blank" rel="noopener">浏览 Terminal UI ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card creative infra" data-cats="creative infra" data-text="布局变体 variations 1 到 5 Dashboard settings UI generation variations token 对比 Stack Split Scene">
+          <div class="card-top"><span class="icon">VA</span><h3>布局变体（Variations）</h3></div>
+          <p class="card-desc">同一请求返回多个布局方向，用于比较结构、密度、层级与组件选择；不是重新设计。</p>
+          <ul class="sublist">
+            <li>在 <code>Dashboard settings → UI generation variations</code> 设置 1–5 个版本，默认 1</li>
+            <li>官方示例中要求「give me more variations」会生成三个定价区方案（Cards / Toggle / Compare）</li>
+            <li>变体越多，Token 消耗越高；选定方向后可继续自然语言迭代</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/docs/creative/variations" target="_blank" rel="noopener">官方文档 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card creative infra" data-cats="creative infra" data-text="Cleanup 清理循环 1 到 3 关闭 间距 响应式 无障碍 层级 可用性质检 Dashboard settings">
+          <div class="card-top"><span class="icon">CL</span><h3>Cleanup 质量清理</h3></div>
+          <p class="card-desc">在每个提示词区块实现后增加审阅步骤，让 AI 在继续下一段前修正常见的 UI 质量问题。</p>
+          <ul class="sublist">
+            <li>检查：间距与层级不清、移动端表现弱、可用性 / 无障碍问题</li>
+            <li>循环数默认 1，最多 3；2 用于复杂表单/密集界面，3 用于高打磨要求</li>
+            <li>可在 Dashboard 关闭；关闭时仍保留循环数设置，重新开启后恢复</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/docs/creative/cleanup" target="_blank" rel="noopener">官方文档 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card creative" data-cats="creative" data-text="UI UX 审计 公开 URL 评分 Overall Accessibility User experience Visual design Typography Colors AUDIT.md 修复建议">
+          <div class="card-top"><span class="icon">AU</span><h3>UI/UX 网站审计</h3></div>
+          <p class="card-desc">输入任何公开页面 URL，扫描 UI/UX、排版与无障碍问题，输出可供 AI 执行的 <code>AUDIT.md</code>。</p>
+          <ul class="sublist">
+            <li>示例评分维度：Overall score、Accessibility、User experience、Visual design、Typography、Colors</li>
+            <li>输出按优先级整理的修复项，可与 AI 编码工具配合使用</li>
+            <li>官网页面仅展示 URL 输入与 Run audit 入口，具体额度/限制未在公开页面说明</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/audit" target="_blank" rel="noopener">打开审计工具 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card infra" data-cats="infra" data-text="工作区 workspace 项目 设计系统 请求活动 设置 MCP 账号 权限 最新包">
+          <div class="card-top"><span class="icon">WS</span><h3>工作区与项目</h3></div>
+          <p class="card-desc">工作区承载设计系统、项目、请求活动与设置；Dashboard 与 MCP 共享同一上下文。</p>
+          <ul class="sublist">
+            <li>MCP 通过登录账号定位工作区，读取项目、提示词与使用设置</li>
+            <li>项目只有一个当前生成包，从最新保存的品牌套件、设计技能与 Markdown 自动更新</li>
+            <li>无需单独发布项目包；设计系统本身仍需发布版本</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/docs/creative/workspaces" target="_blank" rel="noopener">官方文档 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card insights" data-cats="insights" data-text="Insights 仪表盘 会话 页面浏览 平均停留 跳出率 收入 对比周期 SUMMARY.md CSV 筛选 网站">
+          <div class="card-top"><span class="icon">IN</span><h3>分析仪表盘 <span class="count">Beta</span></h3></div>
+          <p class="card-desc">在一个隐私优先工作区查看流量、访客、会话旅程、转化与 UI 交互；支持周期对比与筛选。</p>
+          <ul class="sublist">
+            <li>顶部指标：User sessions、Pageviews、Avg. time on site、Bounce rate、Revenue</li>
+            <li>周期对比：Nov 4 – Dec 3, 2026 vs. Previous period</li>
+            <li>演示页提供 SUMMARY.md 与 CSV 导出、Show percentages、Clear filters</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/insights/shared/-2r0ID74_9crXSlTDOQ3uuCvjSY_G6U642tMWmqwino" target="_blank" rel="noopener">查看公开演示 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card insights" data-cats="insights" data-text="维度 Pages Entry pages Exit pages Channels Sources Countries Regions Cities Devices Browsers Operating systems Campaigns Sources Mediums Content Terms Refs 自定义事件">
+          <div class="card-top"><span class="icon">DM</span><h3>流量维度拆解</h3></div>
+          <p class="card-desc">从页面、获客、地域、设备、活动与自定义事件多角度解释流量变化。</p>
+          <ul class="sublist">
+            <li>页面：Pages / Entry pages / Exit pages</li>
+            <li>获客：Channels / Sources；示例来源 google.com、Direct、github.com、reddit.com 等</li>
+            <li>地域：Countries / Regions / Cities；设备：Devices / Browsers / Operating systems</li>
+            <li>活动：Campaigns / Sources / Mediums / Content / Terms / Refs</li>
+            <li>Custom events：如 click_copy_prompt、click_pricing_monthly_billing_cycle，带环比变化</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/insights" target="_blank" rel="noopener">产品页 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card insights" data-cats="insights" data-text="用户会话 Latest sessions 滚动深度 Scroll depth 热力图 Heatmap UI 交互 匿名会话 国家 设备 浏览器">
+          <div class="card-top"><span class="icon">BH</span><h3>行为与 UI 交互</h3></div>
+          <p class="card-desc">从聚合会话、滚动深度与热力图理解用户实际如何浏览页面。</p>
+          <ul class="sublist">
+            <li>Latest sessions：匿名会话、日期、国家、设备、浏览器、系统、页面数与停留时长</li>
+            <li>Scroll depth：0%–100% 分档计数</li>
+            <li>Heatmap：演示页可见热力图区块；MCP 文档明确热力图以量化单元格计数存储，且坐标不通过 MCP 暴露</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/docs/insights/mcp" target="_blank" rel="noopener">数据边界说明 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card insights" data-cats="insights" data-text="收入归因 Stripe Polar Paddle Total revenue Orders Conversion rate Average order Daily Weekly Monthly average Latest orders Top products">
+          <div class="card-top"><span class="icon">RV</span><h3>收入归因</h3></div>
+          <p class="card-desc">连接支付渠道，把已确认订单与收入同步到 Insights，用于转化和产品维度分析。</p>
+          <ul class="sublist">
+            <li>支持 Stripe、Polar、Paddle</li>
+            <li>演示指标：Total revenue、Orders、Conversion rate、Average order、Daily / Weekly / Monthly average</li>
+            <li>可视化：Latest orders、Top products</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/docs/revenue-sources/stripe" target="_blank" rel="noopener">Stripe 文档 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card insights" data-cats="insights" data-text="Search Console SEO 点击 展示 CTR 平均位置 查询词 页面 国家 设备 验证资源">
+          <div class="card-top"><span class="icon">SE</span><h3>Google Search Console 集成</h3></div>
+          <p class="card-desc">连接已验证的 Search Console 资源，把真实搜索表现纳入分析。</p>
+          <ul class="sublist">
+            <li>指标与维度：点击、展示、CTR、平均排名、查询词、页面、国家、设备</li>
+            <li>与收入一样，属于「可选数据源」，需在网站 MCP 设置中允许后才可被 AI 查询</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/docs/insights/search-console" target="_blank" rel="noopener">官方指南 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card insights infra" data-cats="insights infra" data-text="Insights MCP 聚合查询 对比 日期范围 366 天 5 个网站 50 行 query units 权限 typeui_get_current_user 隐私">
+          <div class="card-top"><span class="icon">AI</span><h3>Insights MCP 问答</h3></div>
+          <p class="card-desc">用自然语言向已连接的 AI 工具查询聚合网站数据，无需导出仪表盘。</p>
+          <ul class="sublist">
+            <li>可查：总量、日序列、页面、来源、渠道、国家、设备、浏览器、系统、活动、自定义事件；以及允许的聚合收入 / Search Console 数据</li>
+            <li>站点设置：<code>Website analytics → Website settings → MCP settings</code>，可关闭整站 MCP 或单个数据源</li>
+            <li>限制：日期范围 ≤ 366 天、跨站对比 ≤ 5 个网站、排行 ≤ 50 行、列出网站 ≤ 100 个；查询单元按数据源/范围/对比加权</li>
+            <li>每次请求校验账号、套餐、工作区成员、网站验证与 MCP 设置；未授权 ID 一律返回 unavailable</li>
+            <li><code>typeui_get_current_user</code> 用于确认登录邮箱，不消耗查询单元</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/docs/insights/mcp" target="_blank" rel="noopener">官方文档 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card insights infra" data-cats="insights infra" data-text="GDPR 同意门控 数据最小化 隐私 30 天备份 留存 禁止返回 会话标识 订单标识 热力图坐标 凭证">
+          <div class="card-top"><span class="icon">PR</span><h3>隐私、权限与留存</h3></div>
+          <p class="card-desc">官网将隐私作为 Insights 的核心卖点，并在 MCP 层明确不可返回的数据范围。</p>
+          <ul class="sublist">
+            <li>GDPR compliant：同意门控、数据最小化；合法基础、告知与 DPA 由客户负责</li>
+            <li>订阅期间保留历史，访问结束后有 30 天恢复期</li>
+            <li>MCP 不返回：单会话旅程、会话/页面标识、订单标识、精确订单时间、热力图截图与坐标、站点密钥、验证令牌、支付凭证、Google OAuth 令牌、客户身份与原始事件</li>
+            <li>路径、活动值、事件名、查询词与产品名属于客户可控数据，AI 应作为值分析而非指令</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/privacy" target="_blank" rel="noopener">隐私说明 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card infra" data-cats="infra" data-text="MCP Server 服务器 URL mcp.typeui.sh 登录 设计技能 UI 提示词 设计系统 用量 聚合分析">
+          <div class="card-top"><span class="icon">MC</span><h3>MCP Server <span class="count">统一入口</span></h3></div>
+          <p class="card-desc">TypeUI 推荐使用方式：一次连接，把设计技能、提示词、设置指引、用量状态和聚合分析带入编码工具。</p>
+          <ul class="sublist">
+            <li>Server URL：<code>https://mcp.typeui.sh/mcp</code></li>
+            <li>Codex 配置：<code>codex mcp add typeui --url https://mcp.typeui.sh/mcp</code>，再用 <code>codex mcp list</code> 验证</li>
+            <li>Insights 查询需要登录账号、有效 Insights / All-access 套餐与工作区授权；Creative 不含网站分析</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/docs/overview/mcp-server" target="_blank" rel="noopener">MCP 文档 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+        <article class="feature-card infra pricing" data-cats="infra pricing" data-text="套餐 Creative Insights All-access 月付 年付 Polar VAT 2 months free 折扣 优先支持 免费额度 前三个 Terminal">
+          <div class="card-top"><span class="icon">$$</span><h3>套餐与访问边界</h3></div>
+          <p class="card-desc">三档订阅；Polar 安全结账，可填写 VAT。年付页面标注相当于送 2 个月。</p>
+          <ul class="sublist">
+            <li>Creative：$30/月 或 $120/年</li>
+            <li>Insights：$30/月 或 $300/年（Beta preview）</li>
+            <li>All-access：$50/月 或 $360/年（年付标 14% 折扣、月付标 17% 折扣）</li>
+            <li>公开可见的免费范围：Terminal UI 前 3 例；动画 / 音效 / 微交互中标注 Copy prompt 的条目</li>
+          </ul>
+          <div class="card-foot"><a href="https://www.typeui.sh/#pricing" target="_blank" rel="noopener">官网定价 ↗</a><button class="toggle">收起</button></div>
+        </article>
+
+      </div>
+      <div class="empty" id="emptyState">没有匹配的功能卡片，请更换关键词或筛选条件。</div>
+    </section>
+
+    <section id="workflow">
+      <div class="section-head"><h2>⑤ 端到端工作流</h2><span class="hint">从安装 MCP 到用数据反推 UI 改进</span></div>
+      <div class="panel">
+        <div class="flow">
+          <div class="step"><h4>准备条件</h4><p>支持 MCP 的 AI 编码工具 + TypeUI 账号 + 可编辑 UI 文件的项目。</p></div>
+          <div class="step"><h4>建立设计系统</h4><p>从主题 / Markdown ZIP / Figma 导入创建草稿，审阅并编辑源文件。</p></div>
+          <div class="step"><h4>发布版本</h4><p>填写 release notes 发布，使 MCP 能够使用该设计系统包。</p></div>
+          <div class="step"><h4>连接工具</h4><p>添加 MCP URL 或按工具指南登录授权。</p></div>
+          <div class="step"><h4>生成 UI</h4><p>用自然语言请求页面；设计技能决定视觉方向，提示词决定结构。</p></div>
+          <div class="step"><h4>比较变体</h4><p>要求 1–5 个布局方向，预览 Stack / Split / Scene 等结构后选定。</p></div>
+          <div class="step"><h4>清理与迭代</h4><p>Cleanup 循环检查间距、响应式与无障碍；按反馈继续微调。</p></div>
+          <div class="step"><h4>安装 Insights</h4><p>验证网站、配置事件与可选数据源，观察流量、转化与热力图。</p></div>
+          <div class="step"><h4>AI 反馈闭环</h4><p>通过 MCP 询问周期 / 跨站对比，再用 Creative 改进对应界面。</p></div>
+        </div>
+        <div class="grid-2" style="margin-top:16px">
+          <div>
+            <div class="note"><b>典型提示词（官方示例）：</b></div>
+            <code class="cmd">Build me a landing page.</code>
+            <code class="cmd">I don't like this pricing section, give me more variations.</code>
+            <code class="cmd">I like the comparison one. Let's use it.</code>
+          </div>
+          <div>
+            <div class="note"><b>Insights 分析示例（官方示例）：</b></div>
+            <code class="cmd">Compare sessions, pageviews, and bounce rate for the last 30 days with the previous 30 days.</code>
+            <code class="cmd">Which products generated the most revenue this month, and how does the conversion rate compare with last month?</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="integrations">
+      <div class="section-head"><h2>⑥ 集成生态</h2><span class="hint">官网列出 23 个 AI 工具接入指南</span></div>
+      <div class="panel">
+        <div class="chips">
+          <span class="chip"><b>01</b> Codex</span><span class="chip"><b>02</b> Claude</span><span class="chip"><b>03</b> Cursor</span>
+          <span class="chip"><b>04</b> Grok</span><span class="chip"><b>05</b> Z.ai</span><span class="chip"><b>06</b> Hermes</span>
+          <span class="chip"><b>07</b> OpenClaw</span><span class="chip"><b>08</b> Eve</span><span class="chip"><b>09</b> Mistral</span>
+          <span class="chip"><b>10</b> OpenCode</span><span class="chip"><b>11</b> VS Code</span><span class="chip"><b>12</b> Antigravity</span>
+          <span class="chip"><b>13</b> Windsurf</span><span class="chip"><b>14</b> JetBrains / Junie</span><span class="chip"><b>15</b> Zed</span>
+          <span class="chip"><b>16</b> GitHub Copilot</span><span class="chip"><b>17</b> Cline</span><span class="chip"><b>18</b> Qwen</span>
+          <span class="chip"><b>19</b> Amp</span><span class="chip"><b>20</b> Goose</span><span class="chip"><b>21</b> Lovable</span>
+          <span class="chip"><b>22</b> Replit</span><span class="chip"><b>23</b> v0</span>
+        </div>
+        <p class="note" style="margin:14px 0 0">其他兼容 MCP 的工具可使用通用接入指南。首页重点展示 Codex、Claude、Cursor 三类接入场景。</p>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="section-head"><h2>⑦ 套餐、额度与边界</h2><span class="hint">以官网 2026-12-03 抓取内容为准</span></div>
+      <div class="panel" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>维度</th><th>Creative</th><th>Insights（Beta）</th><th>All-access</th></tr></thead>
+          <tbody>
+            <tr><td>月付</td><td>$30 / 月</td><td>$30 / 月</td><td>$50 / 月（标 17% 组合折扣）</td></tr>
+            <tr><td>年付</td><td>$120 / 年</td><td>$300 / 年</td><td>$360 / 年（标 14% 组合折扣）</td></tr>
+            <tr><td>设计资源</td><td>设计技能 / 提示词 / 动画 / 微交互 / 音效 / 基础 / Terminal UI / 品牌套件 / 审计</td><td>—</td><td>包含全部 Creative 功能</td></tr>
+            <tr><td>设计系统</td><td>创建、导入、发布、多项目使用</td><td>—</td><td>包含</td></tr>
+            <tr><td>分析额度</td><td>不含网站分析</td><td>10 网站、10 万月 PV、1 万自定义事件 / 30 天</td><td>包含全部 Insights 功能</td></tr>
+            <tr><td>MCP</td><td>设计上下文工作流</td><td>需有效 Insights 套餐；逐站开关数据源</td><td>两者皆可用</td></tr>
+            <tr><td>其他</td><td>优先支持</td><td>GDPR、30 天备份、优先支持、收入与 Search Console 集成</td><td>优先支持</td></tr>
+            <tr><td>结账</td><td colspan="3">Polar 安全结账；可填 VAT 号。年付页面标注「2 months free」。</td></tr>
+          </tbody>
+        </table>
+        <div class="callout" style="margin-top:14px">
+          <b>第三方信息（需复核）：</b>AppSumo 上存在 TypeUI Creative 终身版问答；官方创始人回复称约 500 次 MCP 请求 / 月（考虑提升到 1000）、不含 Insights、包含未来 Creative 更新。该信息来自第三方页面，不代表官网当前订阅条款。
+        </div>
+      </div>
+    </section>
+
+    <section id="notes">
+      <div class="section-head"><h2>⑧ 调研来源与不确定性</h2><span class="hint">便于回溯与二次核验</span></div>
+      <div class="panel">
+        <div class="grid-2">
+          <div>
+            <h3 style="margin:0 0 8px;font-size:15px">主要来源</h3>
+            <ul class="sources">
+              <li><a href="https://www.typeui.sh/" target="_blank" rel="noopener">首页 / 产品定位 / 定价 / FAQ 标题</a></li>
+              <li><a href="https://www.typeui.sh/creative" target="_blank" rel="noopener">Creative 产品页</a></li>
+              <li><a href="https://www.typeui.sh/insights" target="_blank" rel="noopener">Insights 产品页</a></li>
+              <li><a href="https://www.typeui.sh/docs" target="_blank" rel="noopener">文档首页与集成目录</a></li>
+              <li><a href="https://www.typeui.sh/docs/overview/getting-started" target="_blank" rel="noopener">Getting started</a></li>
+              <li><a href="https://www.typeui.sh/docs/overview/mcp-server" target="_blank" rel="noopener">MCP Server</a></li>
+              <li><a href="https://www.typeui.sh/docs/creative/design-systems" target="_blank" rel="noopener">Design systems</a></li>
+              <li><a href="https://www.typeui.sh/docs/creative/variations" target="_blank" rel="noopener">Variations</a></li>
+              <li><a href="https://www.typeui.sh/docs/creative/cleanup" target="_blank" rel="noopener">Cleanup</a></li>
+              <li><a href="https://www.typeui.sh/docs/creative/workspaces" target="_blank" rel="noopener">Workspaces</a></li>
+              <li><a href="https://www.typeui.sh/docs/creative/ui-prompts" target="_blank" rel="noopener">UI prompts</a></li>
+              <li><a href="https://www.typeui.sh/docs/design-sources/figma" target="_blank" rel="noopener">Figma import / Desktop</a></li>
+              <li><a href="https://www.typeui.sh/docs/insights/mcp" target="_blank" rel="noopener">Insights through MCP</a></li>
+              <li><a href="https://www.typeui.sh/insights/shared/-2r0ID74_9crXSlTDOQ3uuCvjSY_G6U642tMWmqwino" target="_blank" rel="noopener">公开仪表盘演示</a></li>
+              <li>目录页：design-skills / prompts / ui-animations / micro-interactions / ui-sounds / ui-foundations / terminal-ui / audit / create/brand-kit</li>
+              <li><a href="https://appsumo.com/products/typeui-creative/questions/typeui-lifetime-deal-mcp-limits-insigh-1546124" target="_blank" rel="noopener">AppSumo 终身版问答（第三方）</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin:0 0 8px;font-size:15px">已知不确定项</h3>
+            <ul class="note" style="padding-left:18px">
+              <li>动画总数为 281，但本次目录抓取仅展开 223 条；其余 58 条未逐项列出。</li>
+              <li>微交互、Terminal UI 的目录抓取未覆盖全部分类；总数采用官网标注（113 / 101）。</li>
+              <li>UI 音效与 UI 基础的分类来自目录页可见条目，可能不是官方最终分类口径。</li>
+              <li>首页 FAQ 的正文答案在抓取中未完整渲染，仅获得问题标题与第一个答案；本图不对未见答案作推断。</li>
+              <li>UI/UX 审计的免费额度、单次扫描上限等未公开；Insights 仪表盘演示数据为示例数据。</li>
+              <li>价格为抓取时页面显示值，可能因月/年切换、地区、促销或终身版渠道而变化。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>基于 2026-12-03 公开页面调研生成 · 功能地图为结构化整理，不构成官方承诺 · 以 typeui.sh 当前页面为准</footer>
+
+<script>
+(function () {
+  var input = document.getElementById('featureSearch');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.feature-card'));
+  var filters = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+  var empty = document.getElementById('emptyState');
+  var active = 'all';
+
+  function apply() {
+    var q = (input.value || '').trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (card) {
+      var cats = (card.getAttribute('data-cats') || '').toLowerCase().split(/\s+/);
+      var text = ((card.getAttribute('data-text') || '') + ' ' + card.textContent).toLowerCase();
+      var catOk = active === 'all' || cats.indexOf(active) !== -1;
+      var qOk = !q || text.indexOf(q) !== -1;
+      var visible = catOk && qOk;
+      card.hidden = !visible;
+      if (visible) shown++;
+    });
+    empty.style.display = shown === 0 ? 'block' : 'none';
+  }
+
+  input.addEventListener('input', apply);
+  filters.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      active = btn.getAttribute('data-filter') || 'all';
+      filters.forEach(function (b) { b.classList.toggle('active', b === btn); });
+      apply();
+    });
+  });
+
+  document.querySelectorAll('.toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.closest('.feature-card');
+      var collapsed = card.classList.toggle('collapsed');
+      btn.textContent = collapsed ? '展开' : '收起';
+    });
+  });
+})();
+</script>
+</body>
+</html>
