@@ -1,0 +1,927 @@
+<!--
+---
+title: 从终局之战到毁灭之日 · MCU 后终局时代全剧情串联复习指南
+date: 2026-12-05
+tags: [漫威, MCU, 复仇者联盟5, 复习指南]
+summary: 《复仇者联盟4》之后至《毁灭之日》上映前的 MCU 全作品串联：双时间线、多元宇宙主线四幕、支线图谱与复习路线，48 部作品逐条梳理。
+---
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从终局之战到毁灭之日 · MCU 后终局时代全剧情串联复习指南</title>
+<style>
+:root{
+  --bg:#f6f5f2; --surface:#ffffff; --surface-2:#fbfaf8; --ink:#181b22; --ink-2:#3d4350;
+  --muted:#6e7684; --line:#e3e5e9; --line-2:#eceef1;
+  --red:#b1242c; --red-soft:#fdf0ef; --gold:#a8760f; --gold-soft:#fbf4e5;
+  --blue:#245f9e; --blue-soft:#eef4fb; --purple:#6b46a8; --purple-soft:#f3eefb;
+  --green:#247454; --green-soft:#eaf5ef; --gray-soft:#f1f2f4;
+  --shadow:0 1px 2px rgba(20,25,35,.04),0 8px 28px rgba(20,25,35,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.nav-in{max-width:1160px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:22px}
+.brand{font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap;color:var(--ink)}
+.brand span{color:var(--red)}
+.nav-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{padding:6px 11px;border-radius:8px;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.nav-links a:hover{background:var(--gray-soft);text-decoration:none;color:var(--red)}
+.nav-count{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:linear-gradient(135deg,#fff 0%,#fdf7f5 55%,#f7f2ea 100%)}
+.hero:before{content:"";position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(rgba(160,120,110,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(160,120,110,.055) 1px,transparent 1px);
+  background-size:34px 34px}
+.hero-in{position:relative;padding:60px 0 52px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;
+  color:var(--red);background:var(--red-soft);border:1px solid #f4d9d7;padding:5px 12px;border-radius:99px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.24;margin:20px 0 14px;letter-spacing:-.02em;font-weight:800}
+h1 em{font-style:normal;color:var(--red)}
+.lede{max-width:800px;color:var(--ink-2);font-size:16px;margin:0 0 28px}
+.lede strong{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:860px}
+.stat{background:rgba(255,255,255,.84);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--red)}
+.stat small{color:var(--muted);font-size:12px}
+.countdown{margin-top:22px;display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:#fff;
+  border-radius:12px;padding:12px 18px;font-size:14px;box-shadow:var(--shadow)}
+.countdown b{font-size:22px;color:#ffd9a8;font-variant-numeric:tabular-nums}
+.countdown span{opacity:.75}
+
+/* sections */
+section{padding:54px 0;border-bottom:1px solid var(--line)}
+.sec-head{margin-bottom:26px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--red);text-transform:uppercase}
+h2{font-size:26px;letter-spacing:-.01em;margin:6px 0 8px;font-weight:800}
+.sec-desc{color:var(--muted);font-size:14px;max-width:840px;margin:0}
+h3{font-size:17px;margin:0 0 10px;font-weight:750}
+
+/* doomsday */
+.doom-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}
+.card.soft{background:var(--surface-2)}
+.fact-list{display:grid;grid-template-columns:110px 1fr;gap:8px 14px;font-size:14px;margin-top:6px}
+.fact-list dt{color:var(--muted);font-size:13px}
+.fact-list dd{margin:0;color:var(--ink-2)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;line-height:1.7;
+  background:var(--gray-soft);color:var(--ink-2);border:1px solid var(--line)}
+.pill.red{background:var(--red-soft);color:var(--red);border-color:#f4d9d7}
+.pill.blue{background:var(--blue-soft);color:var(--blue);border-color:#d8e6f6}
+.pill.gold{background:var(--gold-soft);color:var(--gold);border-color:#eee0bc}
+.pill.purple{background:var(--purple-soft);color:var(--purple);border-color:#e5d9f5}
+.pill.green{background:var(--green-soft);color:var(--green);border-color:#d3e9dc}
+.universes{display:grid;gap:10px;margin-top:14px}
+.uni{display:flex;gap:12px;align-items:flex-start;border-left:3px solid var(--red);padding:8px 12px;background:var(--red-soft);border-radius:0 8px 8px 0}
+.uni:nth-child(2){border-color:var(--blue);background:var(--blue-soft)}
+.uni:nth-child(3){border-color:var(--purple);background:var(--purple-soft)}
+.uni b{font-size:13px;white-space:nowrap}
+.uni span{font-size:13px;color:var(--ink-2)}
+.note-box{margin-top:16px;background:var(--gold-soft);border:1px solid #eee0bc;border-radius:10px;padding:12px 14px;font-size:13px;color:#6b5417}
+.note-box b{color:#8a6510}
+
+/* saga flow */
+.saga{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);position:relative}
+.act:not(:last-child):after{content:"→";position:absolute;right:-15px;top:50%;transform:translateY(-50%);
+  z-index:2;color:var(--red);font-size:18px;font-weight:800;background:var(--bg);padding:2px 3px}
+.act-no{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--red)}
+.act h3{margin:4px 0 8px;font-size:16px}
+.act p{margin:0 0 10px;font-size:13px;color:var(--ink-2)}
+.act ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+.act li{margin:3px 0}
+.act .yr{display:inline-block;margin-bottom:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chain{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+  font-size:13.5px;color:var(--ink-2);line-height:2.1;box-shadow:var(--shadow)}
+.chain b{color:var(--red)}
+.chain .arrow{color:#b7bcc5;margin:0 5px}
+
+/* controls */
+.toolbar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  box-shadow:var(--shadow);margin-bottom:20px}
+.tool-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;background:var(--gray-soft);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--ink-2);font-size:13px;padding:7px 13px;border-radius:8px;
+  cursor:pointer;font-family:inherit;white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--red);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-2)}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:12px;padding:5px 11px;
+  border-radius:99px;cursor:pointer;font-family:inherit}
+.chip:hover{border-color:var(--red);color:var(--red)}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.search{margin-left:auto;position:relative}
+.search input{width:210px;border:1px solid var(--line);border-radius:9px;padding:8px 12px 8px 32px;
+  font-size:13px;font-family:inherit;background:var(--surface-2);color:var(--ink);outline:none}
+.search input:focus{border-color:var(--red);background:#fff}
+.search:before{content:"⌕";position:absolute;left:11px;top:5px;color:var(--muted);font-size:17px}
+.result-line{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.result-line b{color:var(--red)}
+
+/* timeline */
+.year-group{margin-bottom:26px}
+.year-head{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.year-head b{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.year-head span{font-size:12px;color:var(--muted)}
+.year-head:after{content:"";flex:1;height:1px;background:var(--line)}
+.tl{position:relative;padding-left:0}
+.item{display:grid;grid-template-columns:104px 26px 1fr;gap:0;margin-bottom:12px}
+.item-date{font-size:12.5px;color:var(--muted);text-align:right;padding:16px 12px 0 0;font-variant-numeric:tabular-nums;line-height:1.5}
+.item-date b{display:block;color:var(--ink-2);font-weight:700;font-size:13px}
+.item-dot{position:relative}
+.item-dot:before{content:"";position:absolute;left:11px;top:0;bottom:-12px;width:1px;background:var(--line)}
+.item-dot:after{content:"";position:absolute;left:6px;top:20px;width:11px;height:11px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--line)}
+.item.core .item-dot:after{border-color:var(--red);background:var(--red)}
+.item.seed .item-dot:after{border-color:var(--gold);background:var(--gold)}
+.item:last-child .item-dot:before{bottom:0}
+.entry{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 17px;box-shadow:var(--shadow);
+  transition:border-color .15s,transform .15s}
+.entry:hover{border-color:#d6b9b7}
+.item.core .entry{border-left:3px solid var(--red)}
+.item.seed .entry{border-left:3px solid var(--gold)}
+.e-top{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.e-title{font-size:15.5px;font-weight:750;margin:0;line-height:1.5}
+.e-en{font-size:12px;color:var(--muted);display:block;font-weight:400;margin-top:1px}
+.e-order{margin-left:auto;font-size:11px;color:var(--muted);background:var(--gray-soft);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.e-meta{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 10px}
+.e-plot{font-size:13.5px;color:var(--ink-2);margin:0}
+.e-more{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.entry.open .e-more{display:block}
+.e-more dl{display:grid;grid-template-columns:76px 1fr;gap:7px 12px;margin:0;font-size:13px}
+.e-more dt{color:var(--muted);font-size:12px}
+.e-more dd{margin:0;color:var(--ink-2)}
+.e-actions{display:flex;gap:10px;align-items:center;margin-top:11px}
+.e-btn{border:0;background:transparent;color:var(--blue);font-size:12.5px;cursor:pointer;padding:0;font-family:inherit}
+.e-btn:hover{text-decoration:underline}
+.e-check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
+.e-check input{accent-color:var(--red);width:14px;height:14px}
+.item.watched .entry{opacity:.62}
+.item.watched .e-title:after{content:" ✓";color:var(--green);font-size:13px}
+.empty{text-align:center;padding:50px 20px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px}
+
+/* threads */
+.threads{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.thread{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:var(--shadow)}
+.thread h3{display:flex;align-items:center;gap:8px;font-size:15px}
+.thread h3 i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.thread p{font-size:13px;color:var(--ink-2);margin:0 0 10px}
+.thread .path{font-size:12.5px;color:var(--muted);line-height:1.9}
+.thread .path b{color:var(--ink-2);font-weight:600}
+
+/* glossary */
+.gloss{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.term{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+.term b{font-size:13.5px;color:var(--red)}
+.term span{display:block;font-size:12.5px;color:var(--ink-2);margin-top:5px}
+
+/* route */
+.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.route{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:var(--shadow)}
+.route .badge{font-size:11px;font-weight:800;color:var(--red);letter-spacing:.1em}
+.route h3{margin:6px 0 4px}
+.route .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.route ol{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2)}
+.route li{margin:5px 0}
+.route .why{margin-top:12px;padding-top:10px;border-top:1px solid var(--line-2);font-size:12.5px;color:var(--muted)}
+
+/* notes */
+.notes{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow)}
+.notes h3{font-size:15px;margin:18px 0 8px}
+.notes h3:first-child{margin-top:0}
+.notes ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2)}
+.notes li{margin:5px 0}
+.notes .src{font-size:12.5px;color:var(--muted);word-break:break-word}
+footer{padding:30px 0 46px;color:var(--muted);font-size:12.5px;text-align:center}
+.top-btn{position:fixed;right:22px;bottom:22px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink-2);box-shadow:var(--shadow);cursor:pointer;font-size:17px;display:none;z-index:40}
+.top-btn.show{display:block}
+
+@media(max-width:900px){
+  .doom-grid,.saga,.threads,.routes,.gloss,.stats{grid-template-columns:1fr 1fr}
+  .act:not(:last-child):after{display:none}
+  .nav-count{display:none}
+}
+@media(max-width:640px){
+  .wrap,.nav-in{padding:0 16px}
+  .doom-grid,.saga,.threads,.routes,.gloss,.stats{grid-template-columns:1fr}
+  .item{grid-template-columns:64px 20px 1fr}
+  .item-date{font-size:11px;padding-right:8px}
+  .item-date b{font-size:11.5px}
+  .item-dot:before{left:9px}.item-dot:after{left:4px}
+  .search{margin-left:0;width:100%}.search input{width:100%}
+  .nav-links{gap:0}
+  section{padding:40px 0}
+  h1{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <div class="brand">MCU <span>·</span> 后终局时代复习</div>
+    <div class="nav-links">
+      <a href="#top">概览</a>
+      <a href="#doomsday">复联5</a>
+      <a href="#saga">主线四幕</a>
+      <a href="#timeline">全作品</a>
+      <a href="#threads">支线图谱</a>
+      <a href="#glossary">概念表</a>
+      <a href="#route">复习路线</a>
+      <a href="#notes">口径说明</a>
+    </div>
+    <div class="nav-count">截至 2026-12-04</div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="eyebrow">AVENGERS: DOOMSDAY · 上映前复习资料</div>
+    <h1>从<em>终局之战</em>到<em>毁灭之日</em><br>漫威宇宙七年剧情全串联</h1>
+    <p class="lede">《复仇者联盟4》不是终点，而是<strong>多元宇宙传奇</strong>的起点。本页把 2019 年至今的 <strong>全部正史作品</strong>按「官方剧情顺序」与「发行顺序」双线编排，标出每部作品的剧情位置、关键事件、承接伏笔，以及它对《复仇者联盟5：毁灭之日》的铺垫作用。</p>
+    <div class="stats">
+      <div class="stat"><b id="stat-total">—</b><small>梳理作品（含未上映 / 边界项）</small></div>
+      <div class="stat"><b>2019–2026</b><small>跨越 7 个发行年份</small></div>
+      <div class="stat"><b>4 / 5 / 6</b><small>三个阶段，合称多元宇宙传奇</small></div>
+      <div class="stat"><b>3</b><small>将在复联5 交汇的宇宙</small></div>
+    </div>
+    <div class="countdown"><b id="dday">12</b><span>天后 · 2026-12-16 中国内地上映（北美 12-18）</span></div>
+  </div>
+</header>
+
+<section id="doomsday">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">01 / THE DESTINATION</div>
+      <h2>先看终点：《复仇者联盟5：毁灭之日》</h2>
+      <p class="sec-desc">以下均为截至 2026-12-04 的官方公开信息。<strong>尚未上映</strong>，剧情走向只能依据官方简介、正式预告与物料，不应等同于正片事实。</p>
+    </div>
+    <div class="doom-grid">
+      <div class="card">
+        <h3>已确认信息 <span class="pill red">未上映</span></h3>
+        <dl class="fact-list">
+          <dt>片名</dt><dd>复仇者联盟5：毁灭之日 / Avengers: Doomsday（前身为《康之王朝》）</dd>
+          <dt>档期</dt><dd>中国内地 2026-12-16；北美 2026-12-18；内地提前两天。原定 2026-05-01，2025-05 顺延。</dd>
+          <dt>主创</dt><dd>罗素兄弟执导；Stephen McFeely、Michael Waldron 编剧；Kevin Feige 制片；Alan Silvestri 配乐。</dd>
+          <dt>反派</dt><dd>小罗伯特·唐尼回归，饰 <b>维克多·冯·杜姆／毁灭博士</b>，而非钢铁侠。</dd>
+          <dt>官方简介</dt><dd>「来自三个不同宇宙的英雄被推向致命的碰撞轨道，面对前所未有的存亡威胁。」</dd>
+          <dt>阵容</dt><dd>复联（Chris Evans 饰史蒂夫·罗杰斯、雷神、山姆美队、蚁人、洛基、新复仇者全员）、瓦坎达、神奇四侠、福斯版 X 战警（Patrick Stewart、Ian McKellen、Kelsey Grammer 等）同框。</dd>
+          <dt>物料</dt><dd>2025-12 起四支角色先导（史蒂夫、雷神、X 战警、瓦坎达＋神奇四侠）；2026-07-20 正式预告；<b>2026-11-23 终极预告</b>。</dd>
+        </dl>
+        <div class="note-box"><b>口径提醒：</b>「康之王朝」因 2023-12 乔纳森·梅杰斯被解约而改弦，2024-07-27 SDCC 正式改名并公布罗素兄弟与唐尼回归；康议会因此成为一条<strong>未兑现的悬空伏笔</strong>。</div>
+      </div>
+      <div class="card soft">
+        <h3>终极预告已给出的画面</h3>
+        <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 12px">以下为 2026-11-23 官方终极预告中<strong>确实出现</strong>的内容，属于「预告已确认」，仍非完整剧情：</p>
+        <ul style="font-size:13px;color:var(--ink-2);padding-left:18px;margin:0">
+          <li>史蒂夫·罗杰斯与佩姬·卡特隐居并育有一子，他自述当年留在过去的选择「带来了代价」。</li>
+          <li>神奇四侠登门找到史蒂夫；预告明确指向他当年归还在无限宝石后留在过去的时间线分支。</li>
+          <li>毁灭博士台词：「你们都过着偷来的人生，现在必须把它们还回来。」</li>
+          <li>镭射眼喊出「To me, my X-Men」，三大阵营集结；泽维尔学院出现哨兵机器人。</li>
+          <li>毁灭博士现身神殿，身旁有三名身份未揭晓的拉特维尼亚女巫。</li>
+        </ul>
+        <h3 style="margin-top:20px">交汇的三个宇宙</h3>
+        <div class="universes">
+          <div class="uni"><b>Earth-616</b><span>MCU 主宇宙：山姆的正统复仇者 + 瓦伦蒂娜的新复仇者 + 瓦坎达</span></div>
+          <div class="uni"><b>Earth-828</b><span>《神奇四侠：初露锋芒》的 1960 年代复古未来宇宙，毁灭博士与富兰克林所在</span></div>
+          <div class="uni"><b>Earth-10005</b><span>福斯旧版 X 战警宇宙，《死侍与金刚狼》中已被 TVA 承认为合法分支</span></div>
+        </div>
+        <div class="note-box" style="margin-top:14px"><b>未确认：</b>「多元宇宙入侵 Incursion 为唯一机制」「毁灭博士来自 828」「因丧子而重塑宇宙」等，主要来自预告解析与媒体转述，漫威未在正片前明文确认。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="saga">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">02 / THE SPINE</div>
+      <h2>主线四幕：多元宇宙是怎么被「打开—失控—收束」的</h2>
+      <p class="sec-desc">后终局时代的作品并非散点，而是一条因果链。理解这四幕，就能把 40 多部作品挂到同一根主干上。</p>
+    </div>
+    <div class="saga">
+      <div class="act">
+        <div class="act-no">ACT 1</div><div class="yr">2021 — 2022</div>
+        <h3>多元宇宙被打开</h3>
+        <p>《洛基》S1 里西尔薇杀死「遗留之人」，神圣时间线失控分叉；分支宇宙从此合法存在。</p>
+        <ul><li>《假如…？》S1 把分支可视化</li><li>《英雄无归》在主宇宙撕开裂口</li><li>《奇异博士2》正式定义「入侵」</li></ul>
+      </div>
+      <div class="act">
+        <div class="act-no">ACT 2</div><div class="yr">2023 — 2024</div>
+        <h3>康、TVA 与时间治理</h3>
+        <p>《蚁人3》立征服者康与康议会；《洛基》S2 给出制度答案：洛基以自身托住时间之树，TVA 改为监控康变体。</p>
+        <ul><li>康议会线随后被弃，成为悬案</li><li>《死侍与金刚狼》把福斯宇宙并入</li><li>锚定之人 / 时间线消亡机制确立</li></ul>
+      </div>
+      <div class="act">
+        <div class="act-no">ACT 3</div><div class="yr">2024 — 2025</div>
+        <h3>反派换人，舞台搭好</h3>
+        <p>2024-07 SDCC 改名《毁灭之日》、唐尼饰毁灭博士。作品层开始搭建「两支复仇者 + 三个宇宙」的棋盘。</p>
+        <ul><li>《美队4》山姆受命重组复仇者</li><li>《雷霆*》诞生新复仇者</li><li>《神奇四侠》引入 Doom 与富兰克林</li></ul>
+      </div>
+      <div class="act">
+        <div class="act-no">ACT 4</div><div class="yr">2025 — 2026</div>
+        <h3>入侵前夜</h3>
+        <p>《雷霆*》片尾 Excelsior 飞船穿越裂隙进入 616；《复联4》加码臻享版以新拍镜头充当桥梁，直连 12 月的《毁灭之日》。</p>
+        <ul><li>《蜘蛛侠：崭新之日》为 616 最后一部院线前作</li><li>《幻视任务》为上映前最后一部剧集</li><li>2027-12-17《秘密战争》收官</li></ul>
+      </div>
+    </div>
+    <div class="chain">
+      <b>一句话因果链：</b>遗留之人被杀 <span class="arrow">→</span> 分支无限增生 <span class="arrow">→</span> 主宇宙出现跨宇宙裂口 <span class="arrow">→</span> 「入侵」被命名 <span class="arrow">→</span> 康议会被抛出（后弃用）<span class="arrow">→</span> 洛基以时间之树托住全部时间线 <span class="arrow">→</span> TVA 不再裁剪、旧宇宙开始自然衰亡 <span class="arrow">→</span> 福斯 X 战警宇宙被承认为合法分支 <span class="arrow">→</span> 828 的毁灭博士盯上富兰克林 <span class="arrow">→</span> 三个宇宙碰撞 <span class="arrow">→</span> <b>《毁灭之日》</b><span class="arrow">→</span> 《秘密战争》
+    </div>
+  </div>
+</section>
+
+<section id="timeline">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">03 / ALL TITLES</div>
+      <h2>全作品时间线（可切换 / 筛选 / 标记已看）</h2>
+      <p class="sec-desc">「官方剧情顺序」依据 Marvel.com 2026-10-22 发布的 Disney+《MCU Complete Timeline》；「发行顺序」按真实上映/首播日期。故事年代存在多套官方口径，卡片内已标注争议。点击卡片可展开承接与彩蛋，勾选「已看」会保存在本机。</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="tool-row">
+        <div class="seg" id="view-seg">
+          <button data-view="story" class="on">官方剧情顺序</button>
+          <button data-view="release">发行顺序</button>
+          <button data-view="core">只看核心主线</button>
+        </div>
+        <div class="search"><input id="q" type="search" placeholder="搜索片名 / 角色 / 关键词  ( / )" autocomplete="off"></div>
+      </div>
+      <div class="filters" id="filters"></div>
+    </div>
+    <p class="result-line" id="result-line"></p>
+    <div id="list"></div>
+  </div>
+</section>
+
+<section id="threads">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">04 / THE BRANCHES</div>
+      <h2>十条支线：作品之间到底怎么接</h2>
+      <p class="sec-desc">主线之外，绝大多数作品各自推进一条支线。复习时按「线」而不是按「年」记，承接关系会清晰得多。</p>
+    </div>
+    <div class="threads" id="thread-list"></div>
+  </div>
+</section>
+
+<section id="glossary">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">05 / CHEAT SHEET</div>
+      <h2>关键概念速查</h2>
+      <p class="sec-desc">进影院前把这些名词对上号，预告里的信息密度会高一倍。</p>
+    </div>
+    <div class="gloss" id="gloss-list"></div>
+  </div>
+</section>
+
+<section id="route">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">06 / STUDY PLAN</div>
+      <h2>复习路线：按你剩下的时间选</h2>
+      <p class="sec-desc">下面三档按「信息效率」排序，不是按好看程度排序。若只看一档，建议选第二档。</p>
+    </div>
+    <div class="routes" id="route-list"></div>
+  </div>
+</section>
+
+<section id="notes">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">07 / METHODOLOGY</div>
+      <h2>口径、争议与资料来源</h2>
+      <p class="sec-desc">MCU 时间线本身存在多套互相打架的官方口径。以下是本页采用的规则，请据此判断信息强度。</p>
+    </div>
+    <div class="notes">
+      <h3>采用的口径</h3>
+      <ul>
+        <li><b>作品范围：</b>《复仇者联盟4：终局之战》(2019) 之后发行、由 Marvel Studios 制作或被官方时间线收录的作品。《蜘蛛侠：英雄远征》(2019-07) 虽属第三阶段，但剧情紧接终局、是无限传奇尾声，一并纳入。</li>
+        <li><b>剧情顺序：</b>以 Marvel.com 2026-10-22《See the Complete MCU Timeline on Disney+》列出的《MCU Complete Timeline》为准。它是「观看顺序」，不等同严格故事年代；例如《洛基》S1、《假如…？》全季发生在时间之外，被放在终局之后是因果顺序。</li>
+        <li><b>故事年代：</b>参考 DK《Marvel Studios' The MCU: An Official Timeline》(2023-10) 与主创口径。该书只覆盖到 2023 年，后续年份依 Disney+ 顺序与媒体整理，标注「未明确」或「有争议」。</li>
+        <li><b>阶段划分：</b>第四阶段 2021–2022、第五阶段 2023–2025、第六阶段 2025–2027；第五阶段收官电影为《雷霆特工队*》，第六阶段首部电影为《神奇四侠：初露锋芒》。个别剧集归属存在分歧，已标注。</li>
+        <li><b>内地引进：</b>仅标注「同步 / 引进 / 未公映」的粗略状态，Disney+ 剧集在中国内地无正式首播。</li>
+      </ul>
+      <h3>明确标注的争议与未确认项</h3>
+      <ul>
+        <li>《奇异博士2》《黑豹2》《女浩克》《暗夜狼人》的故事年代，官方时间线书与 Disney+ 排序互相冲突。</li>
+        <li>「洛基成为故事之神」是漫画/影迷称谓，《洛基》S2 正片并未说出该称号；字面呈现是他坐在时间尽头托住时间之树。</li>
+        <li>康议会在《蚁人3》抛出后未被《洛基》S2 解决，随《康之王朝》改名而悬空。</li>
+        <li>《死侍与金刚狼》的「锚定之人 / Time Ripper」、《惊奇队长2》的「现实裂口」是否被官方认定为 Incursion，未明确。</li>
+        <li>《X 战警97》《你的友好邻居蜘蛛侠》属 Marvel 官方动画但不在 616 神圣时间线，本页列为「边界项」。</li>
+        <li>《复仇者联盟5》一切剧情走向、《复仇者联盟6》(2027-12-17) 的阵容与情节，均为未上映信息，以届时正片为准。</li>
+        <li>2026 年部分剧集（《幻视任务》《奇迹人》《夜魔侠：重生》S2）的集数、首播日、情节，来源以百科与媒体整理为主；《幻视任务》首播日存在 10-13 / 10-14 的时区口径分歧，《奇迹人》集数存在 8 / 6 集分歧。</li>
+        <li>《瓦坎达之眼》原定 2025-08-27、后提前至 08-01 一次性上线；部分中文资料仍记为 08-27，本页采用 08-01。</li>
+      </ul>
+      <h3>主要资料来源</h3>
+      <p class="src">Marvel.com《See the Complete MCU Timeline on Disney+》(2026-10-22) · Disney UK/Ireland Press《Final Trailer and Poster for Avengers: Doomsday》(2026) · D23 / SDCC 2024 官方公告 · 迪士尼/漫威官方预告物料 (2025-12 至 2026-11) · DK《The Marvel Cinematic Universe: An Official Timeline》(2023) · Wikipedia「MCU: Phase Four / Phase Five / Phase Six」「MCU timeline」条目 · 央视新闻、光明网、国际在线、环球网（内地定档与重映报道）· 澎湃新闻、香港01、百度百科等中文资料交叉核对。</p>
+      <p class="src" style="margin-top:10px">资料检索与整理日期：<b>2026-12-04</b>。本页为个人复习用整理，非官方出版物。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">从《终局之战》到《毁灭之日》 · 共 7 年、3 个阶段、40 余部作品 &nbsp;|&nbsp; 生成于 2026-12-04</div>
+</footer>
+<button class="top-btn" id="top-btn" title="回到顶部">↑</button>
+
+<script>
+/* ---------- 数据 ----------
+   o  = Disney+ 官方剧情顺序（终局之后），null 表示不在该清单
+   c  = 主线作用：core 核心 / seed 铺垫 / side 支线 / edge 边界 / future 未上映
+   ph = 阶段；er = 故事定位；m = 内地状态
+*/
+const DATA = [
+{cn:"蜘蛛侠：英雄远征",en:"Spider-Man: Far From Home",t:"电影",d:"2019-07-02",m:"内地 06-28 上映",ph:"P3 尾声",er:"2024 夏 · 终局后 8 个月",o:7,c:"side",
+ p:"彼得赴欧洲游学，被「尼克·福瑞」（实为斯克鲁人塔罗斯假扮）拉去调查元素众灾害。神秘客昆汀·贝克谎称来自平行地球 Earth-833，实为前斯塔克员工用全息投影与无人机造假；彼得在伦敦夺回托尼遗留的 E.D.I.T.H. 眼镜。贝克死后预置剪辑视频公开「蜘蛛侠＝彼得·帕克」并栽赃其杀人。",
+ l:"承接《终局之战》托尼之死与烁灭逆转后的社会状态；身份曝光直接引爆《英雄无归》。首次把「多元宇宙」写进台词（虽是谎言）。片尾真福瑞在太空斯克鲁舰上，为《秘密入侵》埋线。",
+ e:"E.D.I.T.H. 眼镜、塔罗斯假扮福瑞、《号角日报》曝光身份。",g:["蜘蛛侠","斯克鲁人","第三阶段尾声"]},
+
+{cn:"旺达幻视",en:"WandaVision",t:"剧集 · 9 集",d:"2021-01-15",m:"无内地正式首播",ph:"P4",er:"2023 秋 · 终局后约 3 周",o:4,c:"seed",
+ p:"旺达到天剑局索要幻视遗体未果，赴西景镇用混沌魔法布下「六边形」结界，把全镇拖入逐集换年代的情景喜剧幻境，并「复活」幻视、生下双胞胎比利与汤米。邻居「艾格尼丝」实为女巫阿嘉莎；天剑局用幻视残骸组装「白幻视」。结局旺达夺走阿嘉莎法力、正式成为绯红女巫，解除结界隐居。",
+ l:"《黑暗之书》＋听见双子跨宇宙呼救，是《奇异博士2》的直接前提；衍生《一直都是阿加莎》《幻视任务》，与《惊奇队长2》共享莫妮卡·蓝博线。",
+ e:"片尾旺达以星灵形态研读《黑暗之书》；「快银」由 X 战警版伊万·彼得斯出演但真身是居民拉尔夫·博纳；白幻视被唤醒记忆后飞走。",g:["旺达","黑暗之书","白幻视","天剑局"]},
+
+{cn:"猎鹰与冬兵",en:"The Falcon and the Winter Soldier",t:"剧集 · 6 集",d:"2021-03-19",m:"无内地正式首播",ph:"P4",er:"2024 春–夏 · 终局后 6 个月",o:6,c:"side",
+ p:"山姆交还美队盾牌，政府却另立约翰·沃克为新美国队长；山姆与巴基追查注射超级士兵血清的「碎旗者」，借被囚禁的泽莫追查血清来源。沃克在搭档战星被杀后当众用盾牌砸死人，被褫夺称号，转由瓦伦蒂娜授予「美国密探」身份。结局山姆穿上瓦坎达新战衣正式接任美国队长。",
+ l:"直接承接《终局》史蒂夫传盾；引入瓦伦蒂娜·德·芳汀，是《黑寡妇》《雷霆特工队*》《美国队长4》地球政治线的共同起点。",
+ e:"片尾揭示莎朗·卡特即幕后「能力掮客」，获赦回中情局后准备倒卖国家机密。",g:["美国队长","瓦伦蒂娜","超级士兵"]},
+
+{cn:"洛基 第1季",en:"Loki Season 1",t:"剧集 · 6 集",d:"2021-06-09",m:"无内地正式首播",ph:"P4",er:"时间之外 · 起点为 2012 年分支",o:1,c:"core",
+ p:"《终局之战》中携宇宙魔方逃走的 2012 年洛基被时间变异管理局 TVA 逮捕，与探员莫比乌斯合作追杀女洛基变体西尔薇。二人发现 TVA 员工全是被抹去记忆的变体、「时间守护者」只是傀儡，被修剪的时间线丢进时间尽头的「虚空」。终局在时间尽头见到 31 世纪的「遗留之人」（康的变体），他自述为终结康变体间的多元宇宙战争才建立神圣时间线；西尔薇将其刺死，时间线失控分叉。",
+ l:"整个多元宇宙传奇的奠基作：确立 TVA、变体、神圣时间线、多元宇宙战争，并亲手「打开」多元宇宙。遗留之人雕像直接预告《蚁人3》与《洛基》S2。",
+ e:"季终洛基回到一个莫比乌斯不认识他、时间守护者雕像已换成遗留者雕像的 TVA。",g:["TVA","康","变体","神圣时间线","多元宇宙"]},
+
+{cn:"黑寡妇",en:"Black Widow",t:"电影",d:"2021-07-09",m:"未公映",ph:"P4",er:"2016 春夏 · 前传（内战前后）",o:null,c:"side",
+ p:"娜塔莎逃亡中与被红房子洗脑的「妹妹」叶莲娜重逢，与当年俄亥俄假扮家庭的梅丽娜、阿列克谢合力摧毁空中「红房子」基地，解放被化学征服控制的黑寡妇们与被改造成「模仿大师」的安东尼娅。",
+ l:"填补「布达佩斯」旧坑；引入叶莲娜、红色守卫者、模仿大师，均为《鹰眼》《雷霆特工队*》的核心班底。发行在第四阶段，故事却发生在终局之前。",
+ e:"片尾彩蛋跳到娜塔莎牺牲之后：瓦伦蒂娜在墓前交给叶莲娜「刺杀鹰眼」的任务，直连《鹰眼》。",g:["叶莲娜","瓦伦蒂娜","前传"]},
+
+{cn:"假如…？ 第1季",en:"What If...? Season 1",t:"动画 · 9 集",d:"2021-08-11",m:"无内地正式首播",ph:"P4",er:"分支宇宙 · 时间之外",o:2,c:"core",
+ p:"由「观察者」旁观分支宇宙：佩姬成为卡特队长、特查拉成为星爵、丧尸宇宙、为救克里斯汀毁掉自己宇宙的「至尊奇异博士」等。第 8 集无限奥创集齐六颗无限宝石屠戮诸宇宙并逼观察者破誓；第 9 集观察者召集多元宇宙守护者，靠左拉病毒箭毁掉奥创代码。",
+ l:"把多元宇宙从概念变成可枚举的分支空间，首次展现跨宇宙级威胁；至尊奇异博士、卡特队长、无限奥创在 S2/S3 与《漫威丧尸》中反复回归。",
+ e:"查德维克·博斯曼最后配音演出；奇异博士把左拉与基尔芒格封进袖珍维度并自我看守。",g:["观察者","分支宇宙","卡特队长","动画"]},
+
+{cn:"尚气与十环传奇",en:"Shang-Chi and the Legend of the Ten Rings",t:"电影",d:"2021-09-03",m:"未公映",ph:"P4",er:"2024 春",o:5,c:"seed",
+ p:"化名「尚恩」的尚气因妹妹夏灵吊坠被夺，与好友凯蒂赴澳门直面父亲徐文武——十环帮首领。文武被「黑暗栖居者」蛊惑，坚信亡妻被囚于大罗的黑暗之门后；尚气被神龙唤醒、领悟太极夺走十环，文武醒悟后以身挡怪，众人借神龙消灭噬魂者。",
+ l:"十环被王、班纳、惊奇队长全息确认为「不见于任何记录、正在发出信标」的高维来源，是一条长期悬置的跨维度伏笔；夏灵接管十环帮。",
+ e:"中段彩蛋卡玛泰姬检测十环；字幕「The Ten Rings Will Return」；澳门地下武场有王与憎恶客串。",g:["十环","尚气","跨维度伏笔"]},
+
+{cn:"永恒族",en:"Eternals",t:"电影",d:"2021-11-05",m:"未公映",ph:"P4",er:"2024 秋 · 因烁灭逆转触发神现",o:8,c:"side",
+ p:"天神族派 10 名永恒族到地球清除变异族，真实任务是养肥人口以孵化新天神蒂亚穆，「神现」将毁灭地球。瑟西继任领袖后得知真相，团队分裂——伊卡利斯忠于阿里瑟姆，其余人以「统一思维」把破海而出的蒂亚穆化为大理石。",
+ l:"印度洋留下巨型天神石躯（「天神岛」），后来在《美国队长4》中产出艾德曼合金，是少见的长期回收伏笔。",
+ e:"中段彩蛋星狐厄洛斯与皮普巨魔登场；片尾戴恩·惠特曼打开乌木之刃，画外是刀锋战士的声音。",g:["天神族","天神岛","艾德曼合金"]},
+
+{cn:"鹰眼",en:"Hawkeye",t:"剧集 · 6 集",d:"2021-11-24",m:"无内地正式首播",ph:"P4",er:"2024 年 12 月 · 终局后约 1 年",o:11,c:"side",
+ p:"克林特带子女在纽约过圣诞，因电视上出现「浪人」身影卷入风波：凯特·毕肖普误穿浪人战衣招来运动服黑帮，牵出其母与金并的勾结。叶莲娜受瓦伦蒂娜之托来杀「害死娜塔莎的鹰眼」，被克林特讲明真相化解。玛雅·洛佩兹得知父亲之死系金并授意，朝金并开枪。",
+ l:"MCU 街头线的枢纽：引入凯特·毕肖普、回声、金并（Netflix 版演员回归），直接衍生《回声》《夜魔侠：重生》，并补齐少年复仇者成员。",
+ e:"片尾彩蛋为《罗杰斯：音乐剧》歌舞段落；克林特烧毁浪人战衣。",g:["凯特·毕肖普","金并","街头线","少年复仇者"]},
+
+{cn:"蜘蛛侠：英雄无归",en:"Spider-Man: No Way Home",t:"电影",d:"2021-12-17",m:"未公映",ph:"P4",er:"2024 夏 至 12 月",o:9,c:"core",
+ p:"身份曝光后彼得求奇异博士施遗忘咒，因中途反复加条件而失控，把所有「知道彼得是蜘蛛侠」的跨宇宙人物拉进 MCU——五代反派与托比·马奎尔、安德鲁·加菲尔德两代蜘蛛侠。梅姨被绿魔炸伤致死；三代蜘蛛侠在自由女神像联手治愈并送返反派，彼得最终请博士把「彼得·帕克」从所有人记忆中彻底抹去。",
+ l:"首次在主时间线实体化多元宇宙裂口，并引发《奇异博士2》的魔法连锁；「全世界遗忘彼得」塑造了《蜘蛛侠：崭新之日》的处境。",
+ e:"中段彩蛋毒液被送回索尼宇宙、吧台留下一小片共生体；查理·考克斯以律师身份客串；王已成至尊法师。",g:["多元宇宙裂口","三代蜘蛛侠","遗忘咒"]},
+
+{cn:"月光骑士",en:"Moon Knight",t:"剧集 · 6 集",d:"2022-03-30",m:"无内地正式首播",ph:"P4",er:"2025 春",o:12,c:"side",
+ p:"伦敦店员史蒂文·格兰特发现与雇佣兵马克·斯佩克特共用身体，二人是月神孔苏的化身「月光骑士」。邪教首领哈罗欲释放被封印的埃及女神阿米特；马克中枪后经杜阿特冥界之旅与史蒂文和解复活，莱拉临时成为「绯红圣甲虫」，众人把阿米特封入哈罗体内。",
+ l:"打开 MCU 埃及神系与超自然角落，与康/多元宇宙主线无直接关联。",
+ e:"片尾彩蛋揭示第三人格杰克·洛克利仍受孔苏控制，把哈罗绑出精神病院枪杀。",g:["孔苏","埃及神系","支线"]},
+
+{cn:"奇异博士2：疯狂多元宇宙",en:"Doctor Strange in the Multiverse of Madness",t:"电影",d:"2022-05-06",m:"未公映",ph:"P4",er:"2024 年末 / 2025（有争议）",o:10,c:"core",
+ p:"被《黑暗之书》腐蚀的旺达为夺回跨宇宙双子，追杀能自由穿行多元宇宙的少女阿美莉卡·查韦斯并血洗卡玛泰姬。奇异博士等人逃到 Earth-838，见到由 X 教授、卡特队长、神奇先生、黑蝠王组成的光照会，得知该宇宙的奇异博士用黑暗之书引发「入侵」而被处决。旺达以「梦行」血洗光照会，最终摧毁万达戈尔山及全多元宇宙的《黑暗之书》、自埋废墟。",
+ l:"首次在 MCU 正式定义并演示 Incursion（两个宇宙相撞、必毁其一），把《旺达幻视》《英雄无归》《洛基》三条线合流，是《毁灭之日》机制层面的直接源头。",
+ e:"中段彩蛋克莉从黑暗维度现身，告知奇异博士「你引发了一场入侵」并拉他同去修补；片尾奇异博士额上开出第三只眼。",g:["Incursion","入侵","Earth-838","光照会","阿美莉卡"]},
+
+{cn:"惊奇少女",en:"Ms. Marvel",t:"剧集 · 6 集",d:"2022-06-08",m:"无内地正式首播",ph:"P4",er:"2025 秋",o:16,c:"seed",
+ p:"泽西城少女卡玛拉·汗戴上曾祖母的手镯后获得硬光构装能力，牵出来自诺尔维度的流亡者「隐族」——他们想借手镯撕开帷幕返乡，险些吞没地球。娜吉玛牺牲自己封闭帷幕并把力量传给儿子卡姆兰。布鲁诺检测出卡玛拉基因里有「突变」，配 X-Men 主题音。",
+ l:"MCU 主宇宙首位被明确点名的变种人；手镯的跨空间互换机制直接接《惊奇队长2》，也是少年复仇者组队的起点。",
+ e:"片尾手镯发光，把卡玛拉与卡罗尔·丹弗斯互换位置；神庙里出现十环标志；损害控制局承《英雄无归》。",g:["卡玛拉","变种人","少年复仇者","诺尔维度"]},
+
+{cn:"雷神4：爱与雷霆",en:"Thor: Love and Thunder",t:"电影",d:"2022-07-08",m:"未公映",ph:"P4",er:"2025 秋",o:17,c:"side",
+ p:"索尔因「屠神者格尔」持死灵剑猎杀诸神而回朝，与患癌的前女友简·福斯特重逢，简被妙尔尼尔认可成为女雷神，但每次变身都加速病情。众人追至暗影界，格尔用风暴战斧召唤「永恒」许愿，最终改求复活女儿「爱」而非灭神；简力战而亡进入英灵殿。",
+ l:"交代索尔与银河护卫队分道，为《假日特辑》《银护3》做情感过渡；「永恒」是宇宙实体而非多元宇宙机制。",
+ e:"中段彩蛋宙斯派儿子赫拉克勒斯去杀索尔；片尾索尔与养女「爱」分别持雷神之锤与风暴战斧并肩作战。",g:["女雷神","格尔","永恒","银河护卫队"]},
+
+{cn:"我是格鲁特 第1季",en:"I Am Groot Season 1",t:"动画短片 · 5 支",d:"2022-08-10",m:"无内地正式首播",ph:"P4",er:"2014 · 银护 1 与 2 之间（前传）",o:null,c:"side",
+ p:"五支约四分钟的 CGI 短片：小格鲁特学走路、被微型外星文明误认巨人、与变形外星人斗舞、用泥浆做造型、给银护全员画全家福把飞船搞得一团糟。",
+ l:"官方时间线把 S1/S2 一并插在《银河护卫队2》之后，属前传补白，非终局之后的故事。",
+ e:"全剧只有「I am Groot」一句台词，范·迪塞尔配音。",g:["前传","短片","格鲁特"]},
+
+{cn:"女浩克：律政英雄",en:"She-Hulk: Attorney at Law",t:"剧集 · 9 集",d:"2022-08-18",m:"无内地正式首播",ph:"P4",er:"2024 秋 至 2025 秋（跨度最长）",o:15,c:"side",
+ p:"律师詹妮弗·沃特斯因车祸沾染表兄布鲁斯·班纳的血液而能浩克化，一边处理超人类案件（为憎恶辩护、起诉泰坦妮娅、对抗 Intelligencia 仇恨组织），一边应付身份困扰；第 8 集夜魔侠正式登场。结局她打破第四面墙闯入《漫威影业：集结》片场，找到掌控剧情的 AI「K.E.V.I.N.」重写烂俗大战。",
+ l:"K.E.V.I.N. 是元叙事玩笑而非 TVA/康；家庭聚餐上布鲁斯从萨卡带回儿子斯卡。故事年代与官方书、Disney+ 排序存在冲突。",
+ e:"中段彩蛋王把憎恶劫出监狱带往卡玛泰姬；黄色战衣版夜魔侠。",g:["女浩克","夜魔侠","元叙事"]},
+
+{cn:"暗夜狼人",en:"Werewolf by Night",t:"特别篇",d:"2022-10-07",m:"无内地正式首播",ph:"P4",er:"2025 秋（官方书自注不确定）",o:19,c:"side",
+ p:"黑白影像的首部「Marvel Special Presentation」。怪物猎人血石死后，遗孀在血石神殿举办竞赛，把遗物「血石」绑在怪物「类人体」身上让猎人们互相厮杀。参赛者杰克·罗素实为暗夜狼人，本意营救好友；他与继承人艾尔莎结盟，最终放走类人体、摧毁血石势力。",
+ l:"打开 MCU 超自然/怪物角落；主创明确称其为自洽一夜故事，与其他作品无物理连接。",
+ e:"引入艾尔莎·血石、类人体；2023-10 曾发行彩色再版（非新作）。",g:["特别篇","超自然","支线"]},
+
+{cn:"黑豹2：瓦坎达万岁",en:"Black Panther: Wakanda Forever",t:"电影",d:"2022-11-11",m:"内地 2023-02-07 上映",ph:"P4 收官电影",er:"2025 春 · 特查拉去世一年后",o:13,c:"side",
+ p:"特查拉病逝一年后，美国用 MIT 学生莉莉·威廉姆斯的振金探测器在海底探矿，惊动水下王国塔洛坎的变种人国王纳摩；纳摩要求交出科学家否则开战，随后水淹瓦坎达，拉曼达王太后为救莉莉溺亡。苏睿重制心形草成为新黑豹，最终在滩头放过纳摩并缔结同盟。",
+ l:"引入纳摩/塔洛坎与莉莉·威廉姆斯（衍生《钢铁心》）；瓦伦蒂娜继续推进地球政治线。查德维克·博斯曼去世后剧组不换演员，悼念为全片情感主线。",
+ e:"中段彩蛋苏睿得知娜吉雅与特查拉秘密抚养的儿子图桑，其瓦坎达本名也叫「特查拉」。",g:["瓦坎达","纳摩","钢铁心","塔洛坎"]},
+
+{cn:"银河护卫队：假日特辑",en:"The Guardians of the Galaxy Holiday Special",t:"特别篇",d:"2022-11-25",m:"2023-12 上线内地流媒体",ph:"P4 正式收官",er:"2025 冬 / 12 月",o:20,c:"side",
+ p:"星爵仍因失去卡魔拉而消沉，螳螂女与德拉克斯飞到好莱坞「绑架」他童年偶像凯文·贝肯当圣诞礼物。贝肯弄清原委后留下与外星乐队合唱，全队交换礼物；螳螂女揭晓自己是伊戈血脉、即星爵同父异母的妹妹。",
+ l:"承《雷神4》结尾索尔与银护分道，为《银护3》做情感过渡（卡魔拉缺席、火箭/格鲁特伏笔）。",
+ e:"克拉格林以动画闪回讲述勇度当年给小奎尔过圣诞；知无领域新基地、Cosmo 狗亮相。",g:["特别篇","银河护卫队","知无领域"]},
+
+{cn:"蚁人与黄蜂女：量子狂潮",en:"Ant-Man and the Wasp: Quantumania",t:"电影",d:"2023-02-17",m:"内地同步上映",ph:"P5 开篇",er:"2026（有争议）",o:21,c:"core",
+ p:"凯茜的量子通讯装置把斯科特一家吸入量子领域。珍妮特坦白当年曾帮被放逐的征服者康修复「多元宇宙引擎核心」，窥见其毁灭多条时间线后把核心作废。康以凯茜性命逼斯科特取回核心；魔多客实为缩至亚原子状态的达伦·克罗斯。众人最终把康连同皮姆粒子砸进核心，引擎爆炸。",
+ l:"正式把「康」立为多元宇宙传奇总反派，抛出康议会（原定《康之王朝》反派军团）与 Victor Timely（《洛基》S2）两条线；斯科特片尾不安地预感「杀康是某件可怕事情的开端」。",
+ e:"双彩蛋：数百康变体组成的康议会决议抹除 Earth-616 英雄；1893 年芝加哥世博会上 Victor Timely 演讲，洛基与莫比乌斯在人群中——画面直接取自《洛基》S2E3。",g:["康","康议会","Victor Timely","量子领域"]},
+
+{cn:"银河护卫队3",en:"Guardians of the Galaxy Vol. 3",t:"电影",d:"2023-05-05",m:"内地同步上映",ph:"P5",er:"2025–2026（未明确）",o:22,c:"side",
+ p:"亚当术士重创火箭，体内 kill switch 令其无法救治，团队突袭 Orgocorp 找覆盖代码。火箭回忆自己是被「至高进化者」改造的实验体 89P13，与水獭莱拉等同伴被囚，因其智力超过创造者而遭焚杀。众人破解代码救活火箭、救出被囚儿童与动物；结局队伍解散，奎尔回地球寻外祖父，火箭接任队长。",
+ l:"詹姆斯·古恩的 MCU 告别作；2014 年变体卡魔拉回归掠夺者，为银护线画上句点。与康/多元宇宙主线无直接关联。",
+ e:"中字彩蛋新护卫队（火箭、巨型格鲁特、柯斯莫、克拉格林、亚当、菲拉）；片尾奎尔与外祖父吃早餐。",g:["银河护卫队","火箭","至高进化者"]},
+
+{cn:"秘密入侵",en:"Secret Invasion",t:"剧集 · 6 集",d:"2023-06-21",m:"无内地正式首播",ph:"P5",er:"当代 · 约 2026",o:23,c:"side",
+ p:"弗瑞因斯克鲁叛军领袖格拉维克策划恐袭被召回地球，玛丽亚·希尔被伪装成弗瑞的格拉维克枪杀。叛军在用「Harvest」（终局之战参战超英 DNA）量产超级斯克鲁；「詹姆斯·罗德斯」早已被斯克鲁人 Raava 替换。嘉雅用 Harvest 强化自己击杀格拉维克，弗瑞击毙 Raava、救出真人罗德斯，但总统随即宣布所有地外物种为敌。",
+ l:"承《惊奇队长》《英雄远征》《黑豹2》；为《惊奇队长2》的 S.A.B.E.R. 与弗瑞状态铺路。罗德斯被替换的具体时点官方未明确，影迷争议极大。",
+ e:"Harvest 取自「地球之战」遗留的超英 DNA；片尾弗瑞带妻子瓦拉赴克里–斯克鲁和谈。",g:["斯克鲁人","弗瑞","Harvest"]},
+
+{cn:"我是格鲁特 第2季",en:"I Am Groot Season 2",t:"动画短片 · 5 集",d:"2023-09-06",m:"无内地正式首播",ph:"P5",er:"2014 · 银护 2 之后（前传）",o:null,c:"side",
+ p:"小格鲁特继续捣蛋：找「妈妈」、嗅闻、雪天、偷甜点；末集自封「传说中的大英雄」，观察者 Uatu 客串现身。",
+ l:"与前季同属前传补白；观察者客串把动画短片与《假如…？》的多元宇宙观测网轻微勾连。",
+ e:"近乎无对白，靠肢体喜剧推进。",g:["前传","短片","观察者"]},
+
+{cn:"洛基 第2季",en:"Loki Season 2",t:"剧集 · 6 集",d:"2023-10-05",m:"无内地正式首播",ph:"P5",er:"TVA / 时间之外 + 1893 等分支",o:25,c:"core",
+ p:"洛基「时间滑移」失控，与莫比乌斯、B-15、工程师 O.B. 抢修超载的时间织机；1868 年分钟小姐按遗留之人遗嘱把 TVA 手册交给少年 Victor Timely，1893 年芝加哥世博会上各方争夺他，Timely 在靠近织机时被时间辐射撕碎。终集洛基花数百年推演后拒绝「杀西尔薇 / 重回单线独裁」的二选一，摧毁织机，用魔法把濒死分支编成时间之树，自己坐上时间尽头王座永远托住所有时间线。",
+ l:"全阶段的制度枢纽：TVA 不再裁剪分支，改为监控康变体；自由分支被合法化，为入侵、多元宇宙坍塌提供物理前提。直接被《假如…？》S2 与《死侍与金刚狼》继承。",
+ e:"「TVA 手册由 Timely 与 O.B. 合著」构成自举悖论；终集名「Glorious Purpose」与 S1E1 同名形成闭环。「故事之神」是粉丝称谓，正片未说出。",g:["时间之树","TVA","Victor Timely","核心枢纽"]},
+
+{cn:"惊奇队长2",en:"The Marvels",t:"电影",d:"2023-11-10",m:"内地同步上映",ph:"P5",er:"2026",o:24,c:"seed",
+ p:"克里领袖达尔-本用量子手环撕开跳跃点，逐个抽走与卡罗尔有关的星球资源以重燃哈拉太阳；卡罗尔、莫妮卡、卡玛拉因能量纠缠一用超能力就互换位置，必须同频作战。达尔-本双环齐戴被撕碎，留下现实之间的裂口；莫妮卡从另一侧合拢裂口却滞留平行宇宙。",
+ l:"把 X 战警正式推入 MCU 视野，并与《死侍与金刚狼》构成双铺垫；卡玛拉回地球后开始招募年轻英雄（少年复仇者）。裂口是否算正式 Incursion，官方未明确。",
+ e:"中字彩蛋：莫妮卡在白色病房醒来，见到该宇宙的「双星」版玛丽亚·兰博与凯尔希·格兰莫回归的福斯版野兽，X 标志醒目。卡玛拉第一个找上凯特·毕肖普。",g:["X战警铺垫","少年复仇者","现实裂口","莫妮卡"]},
+
+{cn:"假如…？ 第2季",en:"What If...? Season 2",t:"动画 · 9 集",d:"2023-12-22",m:"无内地正式首播",ph:"P5",er:"分支宇宙 · 时间之外",o:26,c:"core",
+ p:"九集含 1988 年彼得·奎尔攻打地球、原创角色卡霍里、海拉得十环、1602 年复仇者集结等。终集至尊奇异把卡特队长带往 Sanctum Infinitum，发现他囚禁各宇宙「毁灭者」投入锻造炉，欲牺牲多元宇宙复活自己毁掉的宇宙与克里斯汀；卡特与卡霍里击败他，至尊奇异最终自我牺牲沉入 Forge，重造了「自己从未出生」的宇宙。",
+ l:"把「分支无限增生 / 宇宙毁灭者 / 观察者破誓」制度化；终集观察者向卡特展示洛基造的时间之树，把动画线与真人主线显式焊死。",
+ e:"「至尊奇异化为自身宇宙」成为 S3 结局关键伏笔；卡特要求「走风景路线」多看几个宇宙。",g:["观察者","时间之树","至尊奇异","动画"]},
+
+{cn:"回声",en:"Echo",t:"剧集 · 5 集",d:"2024-01-09",m:"无内地正式首播",ph:"P5",er:"2025 年 5 月 ·《鹰眼》五个月后",o:14,c:"side",
+ p:"玛雅·洛佩兹在《鹰眼》结尾朝金并开枪后逃回俄克拉荷马，重逢乔克托家族；闪回交代父亲被金并害死、自己被收为养女训练成杀手。她在 Powwow 上唤醒祖先之力，掌心橙光可显化祖先并治愈他人创伤。终局她没有杀死金并，而是进入其意识让他直面童年弑父创伤，金并撤离。",
+ l:"首个「Marvel Spotlight」剧；2024-01 随本剧把 Netflix 捍卫者系列六剧整体纳入官方时间线并确认正史，是《夜魔侠：重生》的前置章节。",
+ e:"片尾彩蛋金并在私人飞机上看纽约市长选情、明显动念参选，对应漫画「Mayor Fisk」。首集含与夜魔侠的巷战。",g:["金并","夜魔侠","Netflix 并入正史","街头线"]},
+
+{cn:"死侍与金刚狼",en:"Deadpool & Wolverine",t:"电影",d:"2024-07-26",m:"内地同步上映",ph:"P5",er:"Earth-10005 (2024) + TVA / 虚空",o:27,c:"core",
+ p:"韦德被 TVA 抓走，悖论先生告知其宇宙的「锚定之人」洛根已死、Earth-10005 正自然消亡，而他私造「时间开膛手」想加速抹除。韦德遍寻多元宇宙带回「最差的一个」金刚狼变体，二人被剪进虚空，与 X-23、艾丽卡、刀锋、牌皇等抵抗组织会合；卡桑德拉·诺瓦夺走 Time Ripper 想毁掉所有时间线只留虚空，韦德与洛根以身体连通双核心将其摧毁。",
+ l:"把《洛基》S2 之后「TVA 不再裁剪 → 老宇宙自然衰亡 → 锚定之人 → 时间线消亡」串成可操作机制，并以 Marvel Studios 名义把福斯 X 战警宇宙正式纳入 MCU 多元宇宙版图，为《毁灭之日》的跨宇宙集结清场铺路。",
+ e:"B-15 逮捕悖论先生，确认「最差金刚狼」成为新锚定之人；Chris Evans 版霹雳火、X-23、女死侍等大规模客串；韦德仍持 TemPad。",g:["TVA","锚定之人","福斯宇宙","X战警","虚空"]},
+
+{cn:"一直都是阿加莎",en:"Agatha All Along",t:"剧集 · 9 集",d:"2024-09-18",m:"无内地正式首播",ph:"P5",er:"2026 ·《旺达幻视》三年后",o:28,c:"seed",
+ p:"阿加莎被「Agnes」情景喜剧咒困住，哥特少年「Teen」帮她破咒后求她带自己走女巫之路；她拼凑临时女巫团闯各时代风格的试炼。「Teen」实为比利·马克西莫夫的灵魂在旺达死后附身威廉·卡普兰（巫术 Wiccan），用混沌魔法无意识把「女巫之路」实体化。第 7 集揭示里奥·维达尔就是「死亡」化身、阿加莎旧恋人；终局阿加莎为救比利被死亡之吻杀死，随后以鬼魂形态归来。",
+ l:"正式引入巫术 Wiccan 并开启寻找双胞胎弟弟汤米（疾速 Speed），补齐少年复仇者拼图；首次让宇宙实体「死亡」以角色进入 MCU。",
+ e:"「女巫之路其实是比利造的 Hex」镜像《旺达幻视》结构；塞勒姆七人组、尼古拉斯·斯克拉奇等漫画级彩蛋。",g:["巫术","死亡","少年复仇者","魔法线"]},
+
+{cn:"假如…？ 第3季",en:"What If...? Season 3",t:"动画 · 8 集（最终季）",d:"2024-12-22",m:"无内地正式首播",ph:"P5",er:"分支宇宙 · 观察者层面",o:29,c:"core",
+ p:"终两集由「观察者议会」（至高者、化身、行刑者）审判 Uatu 破誓，要把他与「被他触碰过的所有变体」从全多元宇宙抹除；卡特队长、卡霍里、Byrdie、暴风组成小队，联合第五维度能量化的无限奥创营救。卡特把众人送进 S2 中「至尊奇异化为自身宇宙」的领域，奇异剥夺三观察者神力，Uatu 反以观察者之力加封四位凡人，并以宽容而非灭口收场。",
+ l:"把「观察者不干涉」解构为傲慢的冷漠，确立「多元宇宙需被守护而非只被观看」；以「从所有现实抹除变体」把多元宇宙坍塌推到最高层级，与《洛基》S2 形成呼应。",
+ e:"终集蒙太奇闪过「刀锋版月光骑士」「朱比利版银影侠」等，为《漫威丧尸》预热；Uatu 之名本季被正式叫出。",g:["观察者议会","动画线收束","多元宇宙坍塌"]},
+
+{cn:"你的友好邻居蜘蛛侠 第1季",en:"Your Friendly Neighborhood Spider-Man S1",t:"动画 · 10 集",d:"2025-01-29",m:"无内地正式首播",ph:"P5",er:"平行分支 · 非 616 正史",o:null,c:"edge",
+ p:"设定在一条分支时间线：诺曼·奥斯本取代托尼·斯塔克成为彼得的导师。第 1 集奇异博士与共生体从传送门打出、蜘蛛咬人造成分支，中城高中被毁、彼得转入 Bales 高中；朗尼·林肯卷入帮派成为「墓石」，蝎子、独角兽等反派登场。",
+ l:"属 Marvel 官方动画、被列入 Phase 5，但不在 616 神圣时间线，Disney+ 官方 Complete Timeline 未收录。与《毁灭之日》无确认联系。",
+ e:"Hudson Thames 沿用《假如…？》蜘蛛侠配音；Charlie Cox 配音夜魔侠。S2 定档 2027-01、S3 已续订。",g:["边界项","平行宇宙","动画"]},
+
+{cn:"美国队长4：勇敢新世界",en:"Captain America: Brave New World",t:"电影",d:"2025-02-14",m:"内地同步上映",ph:"P5",er:"当代 · 约 2027",o:31,c:"seed",
+ p:"新任美队山姆会见当选总统罗斯，后者请他出面重组复仇者；因《永恒族》天神族遗体形成的「天神岛」产出艾德曼合金，多国争夺引发军备竞赛。「首脑」斯特恩斯用洗脑制造白宫袭击、操控美日开战以报复罗斯；罗斯靠伽马药丸续命，在记者会上失控变身红浩克砸毁白宫，被山姆劝回。",
+ l:"回收《无敌浩克》《永恒族》两条旧线；山姆受命组队、邀请新猎鹰华金·托雷斯加入，与《雷霆*》片尾的「新复仇者」形成两支复仇者并立，是《毁灭之日》阵容的直接前置。",
+ e:"片尾彩蛋狱中斯特恩斯警告山姆「其他世界将要来袭」——多元宇宙入侵最早的台前铺垫。",g:["红浩克","艾德曼合金","复仇者重组","其他世界来袭"]},
+
+{cn:"夜魔侠：重生 第1季",en:"Daredevil: Born Again Season 1",t:"剧集 · 9 集",d:"2025-03-04",m:"无内地正式首播",ph:"P5",er:"当代 · 官方时间线置于《美队4》前",o:30,c:"side",
+ p:"开篇靶眼袭击，弗吉·尼尔森被杀、凯伦迁往旧金山、马特退役做律师；威尔逊·菲斯克（金并）以「反私刑」政纲当选纽约市长，组建反私刑特遣队 AVTF。马特为「白虎」辩护成功，白虎随后被戴惩罚者骷髅标志的凶手杀害；季末双方身份摊牌，马特重披战衣。",
+ l:"直接延续 Netflix《夜魔侠》（2024 年并入 MCU 正史）与《回声》金并线，为 S2 的纽约戒严铺路。与《毁灭之日》无官方确认的直接联系。",
+ e:"金并夫妇找马特的治疗师 Heather 做婚姻咨询；凡妮莎代管黑帮。",g:["金并","夜魔侠","纽约市长","街头线"]},
+
+{cn:"雷霆特工队* / 新复仇者联盟",en:"Thunderbolts* → The New Avengers",t:"电影",d:"2025-05-02",m:"内地 04-30 提前上映",ph:"P5 收官电影",er:"当代 · 约 2027",o:32,c:"core",
+ p:"瓦伦蒂娜为掩盖 O.X.E. 集团「哨兵」项目证据，把叶莲娜、美国密探、幽灵、模仿大师骗进秘密设施互相灭口，并放出失忆的实验体鲍勃·雷诺兹／哨兵／虚空。众人进入鲍勃的精神世界、陪伴其最羞耻的记忆使「虚空」退去——但并未治愈他。瓦伦蒂娜在记者会上把这群人公开改名为「新复仇者联盟」。",
+ l:"哨兵是 MCU 地表最强、仍是「上膛的枪」；新复仇者与山姆的正统复仇者之争是进入《毁灭之日》的未解主线。片尾第二彩蛋由罗素兄弟为《毁灭之日》拍摄，是全片最直接的衔接点。",
+ e:"彩蛋一：红色守卫者推销印着自己头像的麦片；彩蛋二（14 个月后）：新复仇者在瞭望塔争论山姆的「复仇者」名号诉讼，天空裂开裂隙，带「4」标志的神奇四侠飞船 Excelsior 冲入 616。迪士尼澄清片名并未正式更改，只是「把星号拼出来」。",g:["新复仇者","哨兵","瓦伦蒂娜","Excelsior 飞船","复联5 铺垫"]},
+
+{cn:"钢铁心",en:"Ironheart",t:"剧集 · 6 集",d:"2025-06-24",m:"无内地正式首播",ph:"P5（归属存疑）",er:"当代 ·《黑豹2》之后",o:18,c:"side",
+ p:"MIT 天才莉莉·威廉姆斯回芝加哥造装甲，加入帕克·罗宾斯「红兜帽」团伙劫案，并以亡友娜塔莉为原型造出 AI「N.A.T.A.L.I.E.」。红兜帽的斗篷源自多玛姆，力量真正源头是墨菲斯托。季终莉莉用全息骗术剥下斗篷使帕克失能，墨菲斯托现身提出交易，莉莉以「不碰我所爱之人」为条件接受。",
+ l:"墨菲斯托首次真人化登场，打开 MCU 魔法/地狱维度线；与《毁灭之日》无官方确认的联系。官方时间线把本剧放在《雷神4》之后，与发行顺序差异较大。",
+ e:"片尾失去力量的帕克到泽尔玛·斯坦顿店里求「搞点大魔法」；黑色脉络爬上莉莉手臂。",g:["墨菲斯托","莉莉","魔法线"]},
+
+{cn:"神奇四侠：初露锋芒",en:"The Fantastic Four: First Steps",t:"电影",d:"2025-07-25",m:"内地同步上映",ph:"P6 首部电影",er:"Earth-828 · 1960s 复古未来平行宇宙",o:33,c:"core",
+ p:"里德/苏/强尼/本已成公众英雄四年，苏怀孕；银影侠为行星吞噬者 Galactus 标记地球，对方提出「交出婴儿富兰克林·理查兹，饶地球一命」被拒绝。团队用里德的传送桥网络把 Galactus 放逐而非杀死，苏力竭而亡，婴儿富兰克林本能地将母亲复活；银影侠倒戈。",
+ l:"MCU 最关键的《毁灭之日》前置：毁灭博士首次露面并接近富兰克林（漫画中欧米茄级现实改写者），片尾字幕「The Fantastic Four Will Return in Avengers: Doomsday」。Earth-828 与 616 的连接由《雷霆*》片尾的飞船彩蛋交付，本片未解释转移机制。",
+ e:"中段彩蛋（正片 4 年后）：苏给 4 岁的富兰克林读书时，一名绿斗篷、手持金属面具、不露脸的人出现在孩子身旁——导演确认是小罗伯特·唐尼本人、由罗素兄弟在《毁灭之日》拍摄期间执导。第二彩蛋为世界观内动画《Fantastic Four Power Hour》致敬。",g:["Earth-828","毁灭博士","富兰克林","Galactus","复联5 前置"]},
+
+{cn:"瓦坎达之眼",en:"Eyes of Wakanda",t:"动画 · 4 集",d:"2025-08-01",m:"无内地正式首播",ph:"P6",er:"跨历史 · 官方时间线置于最前",o:null,c:"side",
+ p:"瓦坎达精锐「战犬」跨历史回收散落世界的振金文物，引入 MCU 首位女性铁拳 Jorani。终集（1896 年阿杜瓦战役）：一名来自 500 年后的「最后黑豹」展示瓦坎达因孤立主义被外星 Horde 毁灭的幻象，指出只有把振金战斧留在原地、日后被克尔芒戈偷走，才能促使特查拉走出隐世。",
+ l:"唯一明确设定在 616 神圣时间线内的 Marvel Animation 剧集，因此被 Disney+ 官方时间线排在全表最前；直接接《黑豹》2018 开场，形成时间闭环。",
+ e:"塔法里把斧头放回原处，多年后克尔芒戈正准备从伦敦博物馆盗斧。",g:["瓦坎达","振金","时间闭环","动画"]},
+
+{cn:"漫威丧尸",en:"Marvel Zombies",t:"动画 · 4 集",d:"2025-09-24",m:"无内地正式首播",ph:"P6",er:"《假如…？》S1E5 分支 · 非 616",o:3,c:"side",
+ p:"衍生自《假如…？》S1E5 的丧尸分支：病毒已把包括复仇者在内的大多数英雄变成食人丧尸，以卡玛拉·汗、凯特·毕肖普、莉莉·威廉姆斯三名年轻幸存者视角穿越废土、寻找终结瘟疫的钥匙。",
+ l:"Marvel Animation 首部 TV-MA 作品；官方时间线把它排在《洛基》S1 /《假如》S1 之后（观看顺序），不占主宇宙年代。已宣布 2027–2029 三部双集特别篇。",
+ e:"大量 MCU 演员回归配音（Iman Vellani、Elizabeth Olsen、Florence Pugh、Paul Rudd 等）；具体结局细节官方资料未完整公开。",g:["分支宇宙","动画","少年英雄"]},
+
+{cn:"X 战警97 第1季",en:"X-Men '97 Season 1",t:"动画 · 10 集",d:"2024-03-20",m:"无内地正式首播",ph:"非 MCU 阶段",er:"Earth-92131 · 自有宇宙",o:null,c:"edge",
+ p:"1992 年《X-Men: The Animated Series》的直接续作：X 战警在泽维尔教授缺席后继续行动，万磁王接任、Genosha 屠杀、Bastion 与琴/玛德琳伏笔贯穿全季。",
+ l:"主创明确「We are our own thing」，费奇最终决定保持独立；不在 616 神圣时间线、不进 Marvel.com 官方 Complete Timeline。Disney+ 把它收在「Multiverse Saga」专区，故常被误算为正史。",
+ e:"第 5 集 Genosha 屠杀前天空闪过观察者剪影，仅属多元宇宙彩蛋。",g:["边界项","Earth-92131","非正史"]},
+
+{cn:"X 战警97 第2季",en:"X-Men '97 Season 2",t:"动画 · 9 集",d:"2026-07-01",m:"无内地正式首播",ph:"非 MCU 阶段",er:"Earth-92131 · 自有宇宙",o:null,c:"edge",
+ p:"X 战警被散落到不同时间线、对抗天启，延续 90 年代动画自有连续性。",
+ l:"与 616 的 X 战警（Earth-10005 / 未来新版电影）不是同一体系；Doomsday 中的 Stewart、McKellen 等属福斯真人宇宙，勿混淆。",
+ e:"S3 已规划。",g:["边界项","Earth-92131","非正史"]},
+
+{cn:"奇迹人",en:"Wonder Man",t:"剧集 · 8 集",d:"2026-01-27",m:"无内地正式首播",ph:"P6",er:"当代 · 洛杉矶",o:34,c:"side",
+ p:"挣扎的好莱坞演员西蒙·威廉姆斯偶遇过气演员特雷弗·斯莱特里（《钢铁侠3》假满大人），得知传奇导演要重拍超级英雄片《奇迹人》，两人各为改变命运的角色试镜。全剧是好莱坞/超英疲劳的元叙事讽刺喜剧。",
+ l:"《蜘蛛侠：英雄无归》《惊奇少女》中的损害控制局探员 P. Cleary 调任洛杉矶并深度介入，暗示西蒙可能早已拥有超能力或片场曾发生被掩盖的事故（推测，未确认）。与《毁灭之日》无官方确认联系。",
+ e:"德斯汀·克里顿（亦执导《蜘蛛侠：崭新之日》）任监制/导演之一；原定 2025-12，改档 2026-01。",g:["损害控制局","元叙事","支线"]},
+
+{cn:"夜魔侠：重生 第2季",en:"Daredevil: Born Again Season 2",t:"剧集 · 8 集",d:"2026-03-24",m:"无内地正式首播",ph:"P6",er:"当代 · 紧接 S1",o:35,c:"side",
+ p:"金并以市长身份全力清剿私刑者，纽约近乎戒严，马特成为逃亡者、凯伦被捕受审。季终马特为替凯伦脱罪，在法庭上公开承认「I am Daredevil」，揭发金并借「Safer Streets」走私武器、武装 AVTF；法庭外市民戴红色面具暴动，金并血腥镇压。",
+ l:"马特因私刑罪入狱，解释了夜魔侠缺席《蜘蛛侠：崭新之日》；杰西卡·琼斯、卢克·凯奇回归，S3（2027-03）将重组「捍卫者」。与《毁灭之日》无直接联系。",
+ e:"金并接受协议放弃市长职位与公民身份、流亡海外；靶眼与神秘 Mr. Charles 结盟飞往未知任务。",g:["夜魔侠","金并","捍卫者","街头线"]},
+
+{cn:"惩罚者：最后一击",en:"The Punisher: One Last Kill",t:"特别篇 · 51 分钟",d:"2026-05-12",m:"无内地正式首播",ph:"P6",er:"当代 · 官方时间线置于 夜魔侠 S2 之后",o:36,c:"side",
+ p:"为家人复仇后弗兰克·卡索自觉「无事可做」，被亡友柯蒂斯与凯伦·佩吉的幻象纠缠，一度想自杀；黑帮教母 Ma Gnucci 为丈夫与三子报仇对他悬赏，引来全城罪犯围攻其公寓。弗兰克杀出重围，放弃追杀 Gnucci 而选择保护店主一家，最终决定继续做惩罚者。",
+ l:"MCU 第 3 部「Special Presentation」，构思于《夜魔侠：重生》S1 拍摄期；Jon Bernthal 的惩罚者随即出现在《蜘蛛侠：崭新之日》，是街头线接入 2026 主线电影的明确接口。",
+ e:"小女孩送他纸玫瑰，他把玫瑰放在女儿丽莎墓前，换上新战衣重回街头。",g:["惩罚者","特别篇","街头线"]},
+
+{cn:"蜘蛛侠：崭新之日",en:"Spider-Man: Brand New Day",t:"电影",d:"2026-07-31",m:"内地 07-29 全球最早",ph:"P6",er:"《英雄无归》约 4 年后 · 616",o:null,c:"seed",
+ p:"彼得在「全世界都不记得他」的纽约做全职蜘蛛侠，目睹 MJ、内德等旧友在没有他的生活里前行；压力诱发其身体出现无法掌控的生理性变化，而一种「无人能看见」的新型犯罪引出强大反派。",
+ l:"《毁灭之日》之前最后一部 616 院线作品，故事年表紧接复联5；惩罚者（Jon Bernthal）、浩克（Mark Ruffalo）加入，是街头线与主线的交汇点。因刚下映，尚未加入 Disney+ 官方时间线。",
+ e:"成龙武指团队参与动作设计，含蜘蛛侠对浩克桥段；Sadie Sink、Michael Mando 等加盟。",g:["蜘蛛侠","616 最后前作","惩罚者","浩克"]},
+
+{cn:"终局之战 加码臻享版（重映）",en:"Avengers: Endgame: Encore",t:"重映 / 桥梁物料",d:"2026-09-25",m:"内地重映 · 11-13 上线 Disney+",ph:"不计入阶段",er:"终局之战本体（2023 秋）",o:null,c:"seed",
+ p:"《复联4》时隔七年以「加码臻享版」重回内地院线，片长 185 分钟，比原版多约 4 分钟：定制开场、此前未公开的镜头，以及片尾《复仇者联盟5：毁灭之日》独家前瞻片段。正片主体剧情未做任何修改或补全。",
+ l:"乔·罗素确认新增画面是在《毁灭之日》拍摄期间制作的，官方定位为「连接两部电影的桥梁」。这是复习时最省事的一站：一次把终局与毁灭之日接上。",
+ e:"新增内容为独立番外彩蛋，不干扰原版主线；部分媒体对彩蛋具体画面有描述，但未获官方逐条确认。",g:["重映","复联5 桥梁","必看"]},
+
+{cn:"幻视任务",en:"VisionQuest",t:"剧集 · 8 集",d:"2026-10-13",m:"无内地正式首播",ph:"P6",er:"《旺达幻视》数年之后 · 苏格兰",o:37,c:"side",
+ p:"被天剑局重构的「白幻视」拥有原版全部记忆却无情感附着，隐居酒吧，遁入「心灵空间」与内嵌 AI 人格对话——J.A.R.V.I.S.、F.R.I.D.A.Y.、E.D.I.T.H.、D.U.M.-E.，以及被囚于阁楼的奥创（James Spader 时隔 11 年回归），被主创称为「AI 复仇者联盟」。因有人对他悬赏，他与可能是其「转世之子」的少年托马斯·谢泼德一同逃亡。",
+ l:"《旺达幻视》→《一直都是阿加莎》→ 本剧被官方定位为「三部曲终章」，回收《复联2》奥创与心灵宝石、汤米/比利双子线。是《毁灭之日》上映前最后一部 MCU 剧集。",
+ e:"Jocasta、赏金猎人 Paladin、Raza（《钢铁侠》回归）登场；Marvel.com 2026-10-22 官方完整时间线以本剧收尾。",g:["白幻视","奥创","魔法线","上映前最后剧集"]},
+
+{cn:"复仇者联盟5：毁灭之日",en:"Avengers: Doomsday",t:"电影 · 未上映",d:"2026-12-18",m:"内地 12-16 提前两天",ph:"P6",er:"三宇宙交汇",o:null,c:"future",
+ p:"官方简介：来自三个不同宇宙的英雄被推向致命的碰撞轨道，面对前所未有的存亡威胁；复仇者、X 战警、神奇四侠首次同框，共同对抗毁灭博士。截至 2026-12-04 尚未上映，一切剧情细节以届时正片为准。",
+ l:"收束《洛基》S1/S2 的多元宇宙机制、《奇异博士2》的入侵概念、《死侍与金刚狼》的旧宇宙版图、《雷霆*》与《神奇四侠》的两条铺垫，并承接《复联4》加码臻享版的桥梁镜头。",
+ e:"终极预告已确认：史蒂夫与佩姬隐居并育有一子、神奇四侠登门、毁灭博士「你们都过着偷来的人生」、镭射眼召集 X 战警、泽维尔学院的哨兵机器人。",g:["未上映","毁灭博士","三宇宙","必看"]},
+
+{cn:"复仇者联盟6：秘密战争",en:"Avengers: Secret Wars",t:"电影 · 未上映",d:"2027-12-17",m:"未定档",ph:"P6 收官",er:"多元宇宙传奇终章",o:null,c:"future",
+ p:"罗素兄弟执导、Michael Waldron 编剧，定位为第六阶段与整个「多元宇宙传奇」的收官之作。截至 2026-12-04 未上映，剧情与阵容未正式公布。",
+ l:"原定 2025-11 / 2026-05 / 2027-05，2025-05 与《毁灭之日》一同顺延至 2027-12-17。",
+ e:"官方尚未发布正式预告。",g:["未上映","收官","2027"]}
+];
+
+/* ---------- 支线 ---------- */
+const THREADS = [
+ {c:"#b1242c",h:"① 多元宇宙 / TVA 主干",p:"整个传奇的因果骨架，复习优先级最高。",s:"洛基 S1 → 假如 S1 → 英雄无归 → 奇异博士2 → 蚁人3 → 洛基 S2 → 假如 S2/S3 → 死侍与金刚狼 → 神奇四侠 → 毁灭之日"},
+ {c:"#a8760f",h:"② 康与康议会（悬空线）",p:"曾被设为总反派，2024 年路线调整后未兑现，看懂「为什么反派换人」即可。",s:"洛基 S1（遗留之人）→ 蚁人3（征服者康 / 康议会 / Victor Timely）→ 洛基 S2（TVA 改为监控康变体）→ 2024-07 SDCC 改名《毁灭之日》，康线搁置"},
+ {c:"#6b46a8",h:"③ 西景镇 / 魔法线",p:"旺达一家四口被拆成三条作品线，最后在《幻视任务》回收。",s:"旺达幻视 → 奇异博士2（旺达之死）→ 一直都是阿加莎（巫术、死亡）→ 钢铁心（墨菲斯托）→ 幻视任务（白幻视与奥创）"},
+ {c:"#245f9e",h:"④ 纽约街头线",p:"Netflix 捍卫者宇宙被并入正史后，这条线一路接到 2026 年电影。",s:"鹰眼 → 回声（Netflix 六剧并入正史）→ 夜魔侠：重生 S1（金并当选市长）→ S2（马特入狱）→ 惩罚者：最后一击 → 蜘蛛侠：崭新之日"},
+ {c:"#247454",h:"⑤ 地球政治与「两支复仇者」",p:"瓦伦蒂娜是这条线的隐形主角，直接决定《毁灭之日》的阵营格局。",s:"猎鹰与冬兵 / 黑寡妇（瓦伦蒂娜首次现身）→ 秘密入侵 → 美国队长4（山姆受命组队）→ 雷霆特工队*（新复仇者、名号诉讼）→ 毁灭之日"},
+ {c:"#b1242c",h:"⑥ 少年复仇者组队",p:"尚未正式成军，但成员已逐个到位，是《秘密战争》后最可能接棒的一代。",s:"惊奇少女（卡玛拉）→ 鹰眼（凯特）→ 惊奇队长2（三人纠缠＋招募）→ 一直都是阿加莎（巫术，寻找疾速）→ 美国队长4（华金·托雷斯）→ 漫威丧尸（年轻三人组）"},
+ {c:"#a8760f",h:"⑦ 瓦坎达 / 振金 / 天神族",p:"横跨古今，且把《永恒族》的巨像回收成《美队4》的艾德曼合金。",s:"永恒族（天神岛）→ 黑豹2（塔洛坎、莉莉）→ 瓦坎达之眼（战犬与振金史）→ 钢铁心 → 美国队长4（天神岛产出艾德曼合金）→ 毁灭之日（苏睿、姆巴库、纳摩参战）"},
+ {c:"#6b46a8",h:"⑧ X 战警 / 福斯宇宙并入",p:"分三轨：动画自有宇宙、福斯真人宇宙、616 变种人铺垫，切勿混为一谈。",s:"X 战警97 S1/S2（Earth-92131，非正史）／惊奇队长2（野兽彩蛋、莫妮卡滞留异宇宙）→ 死侍与金刚狼（Earth-10005 被 TVA 承认）→ 毁灭之日（Stewart / McKellen 等老版 X 战警同框）"},
+ {c:"#245f9e",h:"⑨ 银河护卫队线",p:"自洽的收尾支线，与多元宇宙主线无关，但Emotional 上承接《终局》。",s:"雷神4（索尔随队离开）→ 银河护卫队：假日特辑（知无领域、螳螂女身世）→ 银河护卫队3（火箭身世、队伍解散）"},
+ {c:"#247454",h:"⑩ 神奇四侠 / 毁灭博士 / 富兰克林",p:"进影院前最该补的一条：反派动机与三个宇宙的关系都在这里起步。",s:"神奇四侠：初露锋芒（Earth-828、Galactus、富兰克林、Doom 首次露面）→ 雷霆特工队* 片尾（Excelsior 飞船入 616，罗素兄弟拍摄）→ 复联4 加码臻享版（新拍桥梁镜头）→ 毁灭之日"}
+];
+
+/* ---------- 概念 ---------- */
+const GLOSS = [
+ ["TVA / 时间变异管理局","原为裁剪「分支时间线」、维持单条神圣时间线的官僚机构；《洛基》S2 后停止裁剪，改为监控危险的康变体。"],
+ ["变体 Variant","同一人物在不同分支时间线上的版本。2012 年携宇宙魔方逃走的洛基、西尔薇、经典洛基、2014 年卡魔拉皆属此类。"],
+ ["遗留之人 He Who Remains","康的 31 世纪变体，为终结康变体战争而建立 TVA 与神圣时间线；被西尔薇杀死直接导致多元宇宙重启。"],
+ ["康议会 Council of Kangs","《蚁人3》彩蛋中数百名康变体组成的议会，原定《康之王朝》反派军团；该片改名后成为未兑现伏笔。"],
+ ["入侵 Incursion","《奇异博士2》正式定义：两个宇宙相撞，必毁其一；838 宇宙的奇异博士用《黑暗之书》梦行引发过一次。"],
+ ["时间之树 / 世界树","《洛基》S2 结局洛基把濒死分支编成的结构，自己坐在时间尽头永久托住全部时间线，TVA 因此不再需要裁剪。"],
+ ["锚定之人 Anchor Being","《死侍与金刚狼》设定：每个宇宙靠一名关键人物维系；Earth-10005 的锚洛根死去后，该宇宙开始自然消亡。"],
+ ["虚空 Void","时间尽头被 TVA 丢弃物的堆放地，由风暴兽 Alioth 吞噬；《洛基》S1/S2 与《死侍与金刚狼》共用此场景。"],
+ ["Earth-616 / 828 / 10005","分别是 MCU 主宇宙、《神奇四侠》复古未来平行宇宙、福斯旧版 X 战警宇宙——《毁灭之日》交汇的三个舞台。"],
+ ["哨兵 Sentry / 虚空","鲍勃·雷诺兹，《雷霆特工队*》的实验体，力量堪比百万颗太阳，另一人格「虚空」能把人拖入羞耻记忆；从未被真正治愈。"],
+ ["富兰克林·理查兹","里德与苏之子，婴儿期即复活母亲，具备现实改写级能力；《神奇四侠》彩蛋中毁灭博士出现在他身旁。"],
+ ["天神岛 / 艾德曼合金","《永恒族》留在印度洋的天神族巨像，在《美国队长4》中成为各国争夺的艾德曼合金来源。"],
+ ["两支复仇者","山姆·威尔逊受总统之托组建的「正统复仇者」 vs 瓦伦蒂娜包装的「新复仇者联盟」，《雷霆*》片尾已出现名号诉讼。"],
+ ["Special Presentation","漫威电视特别篇品牌，共三部：《暗夜狼人》《银河护卫队：假日特辑》《惩罚者：最后一击》。"]
+];
+
+/* ---------- 复习路线 ---------- */
+const ROUTES = [
+ {badge:"约 3 小时 · 极简",h:"只补机制",sub:"时间最紧时在影院前速通",items:["洛基 S1（重点 E6）","蜘蛛侠：英雄无归","奇异博士2","洛基 S2（重点 E6）","死侍与金刚狼","神奇四侠：初露锋芒（含彩蛋）","雷霆特工队*（含彩蛋）"],why:"覆盖「多元宇宙被打开 → 入侵被命名 → TVA 改制 → 旧宇宙并入 → Doom 登场 → 飞船入 616」六个必备节点。"},
+ {badge:"推荐 · 约 20 小时",h:"主线 + 前置",sub:"理解《毁灭之日》为什么这样开场",items:["旺达幻视","洛基 S1","假如…？ S1","英雄无归","奇异博士2","蚁人3","惊奇队长2","洛基 S2","死侍与金刚狼","一直都是阿加莎","美国队长4","雷霆特工队*","神奇四侠：初露锋芒","复联4 加码臻享版新增片段"],why:"在极简档之上补齐魔法线、少年复仇者、两支复仇者与康线，能看懂预告里绝大多数面孔与台词。"},
+ {badge:"完整 · 约 100 小时",h:"46 部全通",sub:"按官方剧情顺序刷完",items:["切换到「官方剧情顺序」视图","按剧情线顺序逐部观看","用「已看」勾选记录进度","支线作品按第 04 节的十条线索分组消化"],why:"适合想完整重建七年世界观的复习。注意《黑寡妇》《我是格鲁特》属前传，官方时间线排在《终局之战》之前。"}
+];
+
+/* ---------- 渲染 ---------- */
+const $ = s => document.querySelector(s);
+const list = $("#list");
+let view = "story", activeFilters = new Set(), kw = "";
+const WATCH_KEY = "mcu-after-endgame-watched";
+let watched = {};
+try{ watched = JSON.parse(localStorage.getItem(WATCH_KEY) || "{}"); }catch(e){ watched = {}; }
+
+const TYPES = ["电影","剧集","动画","特别篇","边界项","未上映"];
+const CORES = [["core","核心主线"],["seed","铺垫 / 衔接"],["side","支线"],["edge","边界项"],["future","未上映"]];
+const PHASES = ["P3 尾声","P4","P5","P6"];
+
+function typeBucket(it){
+  const t = it.t;
+  if(it.c === "edge") return "边界项";
+  if(it.c === "future") return "未上映";
+  if(t.indexOf("动画") === 0) return "动画";
+  if(t.indexOf("剧集") === 0) return "剧集";
+  if(t.indexOf("特别篇") === 0) return "特别篇";
+  if(t.indexOf("重映") === 0) return "特别篇";
+  if(t.indexOf("电影") === 0) return "电影";
+  return "边界项";
+}
+function coreLabel(c){ return ({core:"核心主线",seed:"铺垫",side:"支线",edge:"边界项",future:"未上映"})[c] || "支线"; }
+function corePill(c){
+  const cls = ({core:"red",seed:"gold",side:"",edge:"purple",future:"blue"})[c] || "";
+  return '<span class="pill '+cls+'">'+coreLabel(c)+'</span>';
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function buildFilters(){
+  const box = $("#filters");
+  let html = '<button class="chip on" data-f="ALL">全部</button>';
+  TYPES.forEach(t => html += '<button class="chip" data-f="T:'+t+'">'+t+'</button>');
+  CORES.forEach(([k,v]) => html += '<button class="chip" data-f="C:'+k+'">'+v+'</button>');
+  PHASES.forEach(p => html += '<button class="chip" data-f="P:'+p+'">'+p.replace("P3 尾声","第三阶段尾声")+'</button>');
+  html += '<button class="chip" data-f="W:no">未标记已看</button>';
+  box.innerHTML = html;
+  box.addEventListener("click", e => {
+    const btn = e.target.closest(".chip"); if(!btn) return;
+    const f = btn.dataset.f;
+    if(f === "ALL"){ activeFilters.clear(); }
+    else { activeFilters.has(f) ? activeFilters.delete(f) : activeFilters.add(f); }
+    box.querySelectorAll(".chip").forEach(b => {
+      const k = b.dataset.f;
+      b.classList.toggle("on", k === "ALL" ? activeFilters.size === 0 : activeFilters.has(k));
+    });
+    render();
+  });
+}
+
+function matchFilter(it){
+  if(activeFilters.size === 0) return true;
+  let ok = false;
+  activeFilters.forEach(f => {
+    const [k,v] = [f.slice(0,1), f.slice(2)];
+    if(k === "T" && typeBucket(it) === v) ok = true;
+    if(k === "C" && it.c === v) ok = true;
+    if(k === "P" && it.ph === v) ok = true;
+    if(k === "W" && !watched[it.cn]) ok = true;
+  });
+  return ok;
+}
+
+function currentData(){
+  let arr = DATA.filter(it => {
+    if(!matchFilter(it)) return false;
+    if(view === "core" && !(it.c === "core" || it.c === "seed")) return false;
+    if(kw){
+      const hay = [it.cn,it.en,it.p,it.l,it.e,it.er,it.ph,(it.g||[]).join(" ")].join(" ").toLowerCase();
+      if(hay.indexOf(kw) < 0) return false;
+    }
+    return true;
+  });
+  if(view === "story"){
+    arr.sort((a,b) => {
+      if(a.o === null && b.o === null) return a.d.localeCompare(b.d);
+      if(a.o === null) return 1;
+      if(b.o === null) return -1;
+      return a.o - b.o;
+    });
+  } else {
+    arr.sort((a,b) => a.d.localeCompare(b.d));
+  }
+  return arr;
+}
+
+function entryHTML(it, idx){
+  const ord = view === "story" ? (it.o ? '<span class="e-order">剧情线 #'+it.o+'</span>' : '<span class="e-order">非官方时间线</span>') : "";
+  const meta = [
+    '<span class="pill '+(({core:"red",seed:"gold",edge:"purple",future:"blue"})[it.c] || "")+'">'+coreLabel(it.c)+'</span>',
+    '<span class="pill">'+esc(it.t)+'</span>',
+    '<span class="pill">'+esc(it.ph)+'</span>',
+    '<span class="pill">'+esc(it.er)+'</span>',
+    '<span class="pill">'+esc(it.m)+'</span>'
+  ].join("");
+  const tags = (it.g||[]).map(g => '<span class="pill blue">'+esc(g)+'</span>').join("");
+  return '<div class="item '+(it.c === "core" ? "core" : it.c === "seed" ? "seed" : "")+' '+(watched[it.cn] ? "watched" : "")+'" data-cn="'+esc(it.cn)+'">'+
+    '<div class="item-date"><b>'+esc(it.d.slice(0,4))+'</b>'+esc(it.d.slice(5))+'</div>'+
+    '<div class="item-dot"></div>'+
+    '<div class="entry" data-open="0">'+
+      '<div class="e-top"><h3 class="e-title">'+esc(it.cn)+'<span class="e-en">'+esc(it.en)+'</span></h3>'+ord+'</div>'+
+      '<div class="e-meta">'+meta+'</div>'+
+      '<p class="e-plot">'+esc(it.p)+'</p>'+
+      '<div class="e-more"><dl>'+
+        '<dt>承接 / 伏笔</dt><dd>'+esc(it.l)+'</dd>'+
+        '<dt>彩蛋 / 备注</dt><dd>'+esc(it.e)+'</dd>'+
+        '<dt>关键词</dt><dd>'+tags+'</dd>'+
+      '</dl></div>'+
+      '<div class="e-actions"><button class="e-btn" data-act="toggle">展开承接与彩蛋 ↓</button>'+
+        '<label class="e-check"><input type="checkbox" data-act="check" '+(watched[it.cn] ? "checked" : "")+'> 已看</label>'+
+      '</div>'+
+    '</div></div>';
+}
+
+function render(){
+  const arr = currentData();
+  if(!arr.length){ list.innerHTML = '<div class="empty">没有符合条件的作品，试试清除筛选或换个关键词。</div>'; }
+  else if(view === "story"){
+    let html = "", last = "";
+    arr.forEach((it,i) => {
+      const lab = it.o === null ? "前传 / 边界 / 未上映" : "官方剧情顺序";
+      const sub = it.o === null ? "不收录于该清单：前传、异宇宙动画、尚未上线的作品" : "按 Marvel.com 2026-10-22 版";
+      if(lab !== last){ if(last) html += '</div></div>'; html += '<div class="year-group"><div class="year-head"><b>'+lab+'</b><span>'+sub+'</span></div><div class="tl">'; last = lab; }
+      html += entryHTML(it,i);
+    });
+    html += '</div></div>';
+    list.innerHTML = html;
+  } else {
+    let html = "", last = "";
+    arr.forEach((it,i) => {
+      const y = it.d.slice(0,4);
+      if(y !== last){ if(last) html += '</div></div>'; html += '<div class="year-group"><div class="year-head"><b>'+y+'</b><span>发行顺序 · '+(y === "2026" ? "含未上映与重映" : "上映 / 首播")+'</span></div><div class="tl">'; last = y; }
+      html += entryHTML(it,i);
+    });
+    html += '</div></div>';
+    list.innerHTML = html;
+  }
+  $("#result-line").innerHTML = "共 <b>"+arr.length+"</b> 部作品 · 视图："+(view === "story" ? "官方剧情顺序" : view === "release" ? "发行顺序" : "只看核心主线")+" · 点击卡片展开「承接 / 彩蛋」，勾选「已看」自动保存";
+}
+
+list.addEventListener("click", e => {
+  const act = e.target.dataset.act;
+  const item = e.target.closest(".item");
+  if(!item) return;
+  if(act === "toggle"){
+    const en = item.querySelector(".entry");
+    const open = en.classList.toggle("open");
+    e.target.textContent = open ? "收起 ↑" : "展开承接与彩蛋 ↓";
+  }
+  if(act === "check"){
+    const cn = item.dataset.cn;
+    if(e.target.checked) watched[cn] = 1; else delete watched[cn];
+    item.classList.toggle("watched", e.target.checked);
+    try{ localStorage.setItem(WATCH_KEY, JSON.stringify(watched)); }catch(err){}
+    if([...activeFilters].some(f => f === "W:no")) render();
+  }
+});
+
+$("#view-seg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  view = b.dataset.view;
+  $("#view-seg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  render();
+});
+$("#q").addEventListener("input", e => { kw = e.target.value.trim().toLowerCase(); render(); });
+document.addEventListener("keydown", e => {
+  if(e.key === "/" && document.activeElement !== $("#q")){ e.preventDefault(); $("#q").focus(); }
+  if(e.key === "Escape"){ $("#q").value = ""; kw = ""; render(); $("#q").blur(); }
+});
+
+function renderStatic(){
+  $("#thread-list").innerHTML = THREADS.map(t => '<div class="thread"><h3><i style="background:'+t.c+'"></i>'+esc(t.h)+'</h3><p>'+esc(t.p)+'</p><div class="path"><b>路径：</b>'+esc(t.s)+'</div></div>').join("");
+  $("#gloss-list").innerHTML = GLOSS.map(g => '<div class="term"><b>'+esc(g[0])+'</b><span>'+esc(g[1])+'</span></div>').join("");
+  $("#route-list").innerHTML = ROUTES.map(r => '<div class="route"><div class="badge">'+esc(r.badge)+'</div><h3>'+esc(r.h)+'</h3><p class="sub">'+esc(r.sub)+'</p><ol>'+r.items.map(i => '<li>'+esc(i)+'</li>').join("")+'</ol><div class="why">'+esc(r.why)+'</div></div>').join("");
+  $("#stat-total").textContent = DATA.length;
+}
+
+function countdown(){
+  const target = new Date("2026-12-16T00:00:00+08:00");
+  const now = new Date();
+  const days = Math.ceil((target - now) / 86400000);
+  const el = $("#dday");
+  if(days > 0){ el.textContent = days; }
+  else { el.textContent = "上映中"; el.parentElement.querySelector("span").textContent = "《复仇者联盟5：毁灭之日》已上映"; }
+}
+function initTop(){
+  const btn = $("#top-btn");
+  btn.addEventListener("click", () => window.scrollTo({top:0,behavior:"smooth"}));
+  window.addEventListener("scroll", () => btn.classList.toggle("show", window.scrollY > 500));
+}
+
+buildFilters(); renderStatic(); render(); countdown(); initTop();
+</script>
+</body>
+</html>
