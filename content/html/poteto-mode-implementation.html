@@ -1,0 +1,565 @@
+<!--
+---
+title: /poteto-mode 实现原理详解
+date: 2026-12-07
+tags: [pstack, AI Agent, 源码解析, 工程实践]
+summary: 基于 pstack 源码拆解 /poteto-mode 的四层架构、playbook 引擎、24 条原则、子代理与模型编排、验证闭环及 WorkBuddy 移植性对照。
+---
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/poteto-mode 实现原理详解 · pstack 源码解析</title>
+<style>
+  :root{
+    --bg:#FBFBF9;--surface:#FFFFFF;--surface-2:#F5F5F1;--border:#E3E2DC;--border-strong:#CFCFC6;
+    --text:#23231F;--text-2:#5F5E5A;--text-3:#8A8981;
+    --teal-50:#E1F5EE;--teal-600:#0F6E56;--teal-800:#085041;
+    --amber-50:#FAEEDA;--amber-600:#854F0B;
+    --blue-50:#E6F1FB;--blue-600:#185FA5;
+    --red-50:#FCEBEB;--red-600:#A32D2D;
+    --purple-50:#F3EFFA;--purple-600:#6B3FA0;
+    --radius:12px;--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px 90px}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);padding:1px 5px;border-radius:4px;color:var(--text-2)}
+  pre{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.65;color:var(--text);margin:14px 0}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  header{padding:42px 0 24px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--teal-600);background:var(--teal-50);padding:5px 11px;border-radius:99px;font-weight:500;margin-bottom:16px}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal-600)}
+  h1{font-size:30px;line-height:1.35;letter-spacing:-.02em;margin:0 0 10px;font-weight:600}
+  h2{font-size:20px;letter-spacing:-.01em;margin:44px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border);font-weight:600}
+  h3{font-size:15px;margin:26px 0 10px;font-weight:600;color:var(--text)}
+  p{margin:10px 0}
+  .lead{font-size:15px;color:var(--text-2);margin:0 0 20px;max-width:900px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:12.5px;color:var(--text-3)}
+  .meta b{color:var(--text-2);font-weight:500}
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:24px 0 22px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+  .stat .n{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+  .stat .l{font-size:11.5px;color:var(--text-3);margin-top:4px}
+  .note{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--teal-600);border-radius:var(--radius);padding:16px 20px;font-size:13px;color:var(--text-2);margin-bottom:24px}
+  .note b{color:var(--text);font-weight:500}
+  .note ul{margin:8px 0 0;padding-left:18px}
+  .note li{margin:4px 0}
+  .nav{position:sticky;top:0;z-index:20;background:var(--bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:11px 0;margin-bottom:24px}
+  .nav-in{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .nav a{font-size:12px;color:var(--text-2);text-decoration:none;padding:5px 10px;border:1px solid var(--border);border-radius:99px;background:var(--surface);white-space:nowrap}
+  .nav a:hover{color:var(--teal-600);border-color:var(--teal-600)}
+  input[type=search]{font-family:inherit;font-size:13px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);outline:none;min-width:220px}
+  input[type=search]:focus{border-color:var(--teal-600)}
+  .count{font-size:12px;color:var(--text-3);margin:0 0 10px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin:14px 0}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .tablebox{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:auto;margin:14px 0}
+  table{width:100%;border-collapse:collapse;min-width:760px}
+  thead th{background:var(--surface-2);text-align:left;font-size:11.5px;letter-spacing:.04em;color:var(--text-3);font-weight:500;padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+  tbody td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#FAFAF7}
+  .tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+  .tag.teal{background:var(--teal-50);color:var(--teal-800)}
+  .tag.amber{background:var(--amber-50);color:var(--amber-600)}
+  .tag.blue{background:var(--blue-50);color:var(--blue-600)}
+  .tag.red{background:var(--red-50);color:var(--red-600)}
+  .tag.purple{background:var(--purple-50);color:var(--purple-600)}
+  .callout{border-left:3px solid var(--amber-600);background:var(--amber-50);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--text-2);margin:14px 0}
+  .callout b{color:var(--amber-600)}
+  .callout.blue{border-left-color:var(--blue-600);background:var(--blue-50)}
+  .callout.blue b{color:var(--blue-600)}
+  .callout.red{border-left-color:var(--red-600);background:var(--red-50)}
+  .callout.red b{color:var(--red-600)}
+  ol.steps{padding-left:22px;margin:10px 0}
+  ol.steps li{margin:7px 0}
+  ul.clean{padding-left:20px;margin:8px 0}
+  ul.clean li{margin:5px 0}
+  .diagram{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:16px 0;overflow:auto}
+  .diagram svg{display:block;margin:0 auto;max-width:100%}
+  .figcaption{font-size:12px;color:var(--text-3);text-align:center;margin-top:8px}
+  .kicker{font-size:11.5px;letter-spacing:.06em;color:var(--text-3);text-transform:uppercase;margin:0 0 8px}
+  code.path{color:var(--blue-600)}
+  a.ext{color:var(--blue-600);text-decoration:none}
+  a.ext:hover{text-decoration:underline}
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-3)}
+  @media(max-width:980px){.stats{grid-template-columns:repeat(3,1fr)}.grid2,.grid3{grid-template-columns:1fr}.wrap{padding:0 16px 60px}.nav{position:static}}
+  @media print{.nav{display:none}.tablebox{overflow:visible}table{min-width:0}body{background:#fff}.card,.stat{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow"><span class="dot"></span>源码级解析 · cursor/plugins main 分支 · 2026-12-07</div>
+  <h1>/poteto-mode 实现原理详解</h1>
+  <p class="lead">poteto-mode 不是"写代码的技能"，而是一个<strong>编排器（orchestrator）</strong>：它把一次用户请求转换成可审计的工程流程——匹配 playbook、写入 todolist、按角色派发子代理、用 24 条原则约束决策、以真实产物验证，最后按固定格式交付。本文逐层拆解它的源码实现。</p>
+  <div class="meta">
+    <span>核对日期 <b>2026-12-07</b></span>
+    <span>来源 <b>SKILL.md · worker.md · 22 playbooks · 7 路由技能 · setup-pstack</b></span>
+    <span>协议 <b>MIT</b></span>
+    <span>仓库 <a class="ext" href="https://github.com/cursor/plugins/tree/main/pstack/skills/poteto-mode" target="_blank" rel="noopener">cursor/plugins/pstack/skills/poteto-mode</a></span>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="n">110</div><div class="l">SKILL.md 行数</div></div>
+  <div class="stat"><div class="n">24</div><div class="l">原则叶子技能</div></div>
+  <div class="stat"><div class="n">22</div><div class="l">playbook</div></div>
+  <div class="stat"><div class="n">9</div><div class="l">模型角色配置行</div></div>
+  <div class="stat"><div class="n">6</div><div class="l">审计 TSV 列数</div></div>
+  <div class="stat"><div class="n">3</div><div class="l">并行编排模式</div></div>
+</div>
+
+<div class="note">
+  <b>阅读口径</b>
+  <ul>
+    <li><b>实现事实</b>来自实际源码文件，不来自 README 的营销描述；行号对应 2026-12-07 拉取的 main 分支。</li>
+    <li><b>playbook 步骤数</b>按文件内 <code>1.</code> 开头的编号行统计；Babysit 与 Opening a PR 使用无序列表，故记为 0，并非空文件。</li>
+    <li><b>可移植性</b>部分基于官方 <code>docs/harness/claude-code.md</code> 适配器与 WorkBuddy 技能文档，属于对照分析，不是 pstack 官方支持声明。</li>
+  </ul>
+</div>
+
+<div class="nav"><div class="nav-in">
+  <a href="#s1">架构总览</a><a href="#s2">入口与加载</a><a href="#s3">硬约束路由</a><a href="#s4">Playbook 引擎</a><a href="#s5">原则层</a><a href="#s6">子代理与模型</a><a href="#s7">并行模式</a><a href="#s8">验证与交付</a><a href="#s9">自治边界</a><a href="#s10">移植性</a>
+  <input type="search" id="q" placeholder="搜索 playbook / 原则 / 表格行…" autocomplete="off">
+  <span class="count" id="count"></span>
+</div></div>
+
+<h2 id="s1">1. 架构总览：四层结构</h2>
+<p> poteto-mode 的实现可以拆成四层。<strong>控制流自上而下</strong>：入口文件把任务路由到 playbook 与原则；<strong>证据流自下而上</strong>：子代理与验证产物回流到主对话，形成交付报告。主对话始终"拥有"工作，子代理只承担被明确划定的片段。</p>
+
+<div class="diagram">
+<svg viewBox="0 0 1080 470" width="100%" role="img" aria-label="poteto-mode 四层架构图">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#8A8981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect x="40" y="30" width="1000" height="62" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+  <text x="540" y="53" text-anchor="middle" font-size="15" font-weight="600" fill="#085041">入口层 · poteto-mode/SKILL.md（110 行）</text>
+  <text x="540" y="75" text-anchor="middle" font-size="12" fill="#0F6E56">frontmatter · Non-negotiables · Principles 索引 · Autonomy · Subagents · Playbooks 索引</text>
+
+  <line x1="540" y1="92" x2="540" y2="130" stroke="#8A8981" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="134" width="232" height="58" rx="9" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+  <text x="156" y="156" text-anchor="middle" font-size="14" font-weight="600" fill="#185FA5">硬约束路由</text>
+  <text x="156" y="176" text-anchor="middle" font-size="11.5" fill="#185FA5">代码 / 文字 / 数字 / PR / 长任务</text>
+  <rect x="294" y="134" width="232" height="58" rx="9" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.8"/>
+  <text x="410" y="156" text-anchor="middle" font-size="14" font-weight="600" fill="#854F0B">原则索引</text>
+  <text x="410" y="176" text-anchor="middle" font-size="11.5" fill="#854F0B">24 条 · 附触发条件</text>
+  <rect x="548" y="134" width="232" height="58" rx="9" fill="#F3EFFA" stroke="#6B3FA0" stroke-width="0.8"/>
+  <text x="664" y="156" text-anchor="middle" font-size="14" font-weight="600" fill="#6B3FA0">自主权规则</text>
+  <text x="664" y="176" text-anchor="middle" font-size="11.5" fill="#6B3FA0">可逆即执行 · 不可逆才停</text>
+  <rect x="802" y="134" width="238" height="58" rx="9" fill="#F5F5F1" stroke="#CFCFC6" stroke-width="0.8"/>
+  <text x="921" y="156" text-anchor="middle" font-size="14" font-weight="600" fill="#23231F">Playbook 索引</text>
+  <text x="921" y="176" text-anchor="middle" font-size="11.5" fill="#5F5E5A">22 个 kebab-case 标题</text>
+
+  <line x1="540" y1="192" x2="540" y2="230" stroke="#8A8981" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="234" width="318" height="62" rx="9" fill="#FFFFFF" stroke="#854F0B" stroke-width="0.8"/>
+  <text x="199" y="257" text-anchor="middle" font-size="14" font-weight="600" fill="#23231F">规则层 · principle-*/SKILL.md</text>
+  <text x="199" y="278" text-anchor="middle" font-size="11.5" fill="#5F5E5A">应用前必须完整读取叶子文件，否则不得引用</text>
+  <rect x="381" y="234" width="318" height="62" rx="9" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="0.8"/>
+  <text x="540" y="257" text-anchor="middle" font-size="14" font-weight="600" fill="#23231F">流程层 · playbooks/*.md</text>
+  <text x="540" y="278" text-anchor="middle" font-size="11.5" fill="#5F5E5A">每个 playbook 有 owner 声明、步骤与 Reply 格式</text>
+  <rect x="722" y="234" width="318" height="62" rx="9" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+  <text x="881" y="257" text-anchor="middle" font-size="14" font-weight="600" fill="#23231F">路由技能 · 7 个</text>
+  <text x="881" y="278" text-anchor="middle" font-size="11.5" fill="#5F5E5A">architect / swarm / arena / interrogate / unslop…</text>
+
+  <line x1="540" y1="296" x2="540" y2="334" stroke="#8A8981" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="338" width="318" height="62" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+  <text x="199" y="361" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">执行层 · Task 子代理</text>
+  <text x="199" y="382" text-anchor="middle" font-size="11.5" fill="#0F6E56">poteto-agent / generalPurpose / comment-sicko</text>
+  <rect x="381" y="338" width="318" height="62" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+  <text x="540" y="361" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">规则传递 · worker.md</text>
+  <text x="540" y="382" text-anchor="middle" font-size="11.5" fill="#0F6E56">每个 kickoff 首行强制读取</text>
+  <rect x="722" y="338" width="318" height="62" rx="9" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.8"/>
+  <text x="881" y="361" text-anchor="middle" font-size="14" font-weight="600" fill="#A32D2D">外部依赖 · 非 pstack 自带</text>
+  <text x="881" y="382" text-anchor="middle" font-size="11.5" fill="#A32D2D">control-ui / control-cli / /deslop / /loop</text>
+
+  <path d="M1040 369 C1068 369 1068 61 1044 61" fill="none" stroke="#0F6E56" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="1042" y="215" text-anchor="end" font-size="11.5" fill="#0F6E56">证据回流：验证 · 审计 · 报告</text>
+</svg>
+<div class="figcaption">图 1 · 四层架构。虚线为证据回流路径，对应 prove-it-works 与 show-me-your-work 机制。</div>
+</div>
+
+<h3>源码目录</h3>
+<div class="card">
+<pre><code>pstack/skills/poteto-mode/
+├── SKILL.md                  110 行：入口、硬约束、原则索引、自治、子代理、playbook 索引
+├── worker.md                  11 行：所有子代理的通用行为契约
+├── playbooks/                 22 个流程脚本
+│   ├── feature.md             重构 / bug / perf / 调查 / 交付 / 自治 …
+│   └── …
+├── references/
+│   └── bugbot-triage.md       Babysit 中判定机器人评论的证据规则
+└── scripts/
+    ├── bootstrap.ts
+    ├── watch-pr/              绿色 PR 栈的轮询观察器
+    ├── worktree-audit.sh      worktree 清理的审计工具
+    ├── bun.lock
+    └── package.json</code></pre>
+</div>
+
+<h2 id="s2">2. 入口与加载：两个关键的"规则传递"机制</h2>
+
+<h3>2.1 手动触发，不自动接管</h3>
+<p>SKILL.md 的 frontmatter 设置了 <code>disable-model-invocation: true</code>。因此它不会出现在模型的自动调用清单里，只能由用户输入 <code>/poteto-mode</code>（或明确要求"用 poteto 风格工作"）来加载。这是有意设计：该技能是一整套工作模式的开关，而不是一个按需触发的普通能力。</p>
+<pre><code>---
+name: poteto-mode
+description: poteto's agent style for concise, detailed responses, deliberate subagents,
+             unslopped prose, simple code, and verified work. Use for poteto,
+             /poteto-mode, or requests to work in this style.
+disable-model-invocation: true
+icon: crown
+color: yellow
+---</code></pre>
+
+<h3>2.2 机制一：绝对路径让子代理找到兄弟技能</h3>
+<p>SKILL.md 第 11 行写明：配套技能位于相对本文件的 <code>../&lt;name&gt;/SKILL.md</code>，因此<strong>每一个 poteto-agent 提示词都必须包含本文件的绝对路径</strong>。原因在于 Cursor 的技能通常靠斜杠命令加载，子代理不会自动继承主对话已加载的技能文本；给出绝对路径后，子代理才能自行读取 <code>architect</code>、<code>unslop</code> 等叶子技能。</p>
+
+<h3>2.3 机制二：worker.md 的 kickoff 首行</h3>
+<p>SKILL.md 第 20 行规定：启动任何子代理（Task subagent 或 Project worker）时，kickoff 的第一行必须是：</p>
+<pre><code>Read &lt;path&gt;/worker.md before anything else.</code></pre>
+<p>其中 <code>&lt;path&gt;</code> 是本技能目录的绝对路径。<code>worker.md</code> 只有 11 行，但承载了操作者的通用契约——它不重复在 kickoff 里，而是强制子代理先读文件。这是典型的"用文件指针替代上下文内联"设计，既节省上下文，又保证规则不被转述失真。</p>
+
+<div class="card">
+  <p class="kicker">worker.md 的 11 条契约（要点）</p>
+  <ul class="clean">
+    <li>你为操作者（人类）工作，不是为写 kickoff 的代理工作；只有 kickoff 明确写"覆写"时例外。</li>
+    <li>若你再启动代理，同样以读取 worker.md 为第一行。</li>
+    <li><strong>kickoff 里的验收标准就是全部标准</strong>，不额外加关卡、签字或评审轮次。</li>
+    <li>没有明确标准时：改动不差于基线，且通过自身测试。</li>
+    <li>只在当前 head 的真实失败运行、或用户会遇到的 bug 上阻塞；基线已有的问题一行报告即可。</li>
+    <li>绝不调用会向人展示问题的工具；可逆选择直接做，并说明选择与理由。</li>
+    <li>只在部署、删除数据、向共享分支 force-push、给外部人员发消息时停止。</li>
+    <li>PR 一律 ready 而非 draft；标题 <code>type(scope): subject</code>；正文 ≤40 行，按固定 <code>##</code> 标题顺序。</li>
+    <li>证据日志、运行历史、长表格放进文件或 PR 评论，正文只留链接。</li>
+  </ul>
+</div>
+
+<h3>2.4 第一条消息协议</h3>
+<p>主对话收到请求后，先复述用户目标与"满足该目标的最小改动"，然后才开始执行。每个子代理 kickoff、每个 PR 的 <code>## Why</code>、以及最终报告，都必须以这个目标开头。这形成一条贯穿全流程的目标锚点，防止多代理并行时各自漂移。</p>
+
+<h2 id="s3">3. 硬约束路由：Non-negotiables 触发表</h2>
+<p>SKILL.md 第 13–29 行是整份文件的"条件反射层"。它不解释理由，只规定触发条件与强制动作；原则层负责理由。下表按原文件顺序整理。</p>
+
+<div class="tablebox searchable"><table>
+<thead><tr><th style="width:34%">触发条件</th><th style="width:40%">强制动作</th><th>设计意图</th></tr></thead>
+<tbody>
+<tr><td>第一条消息</td><td>复述目标与最小改动，然后继续；各层文档以目标开头</td><td>统一目标定义</td></tr>
+<tr><td>启动任意 agent</td><td>kickoff 首行读取 worker.md；poteto-agent 还要带本文件绝对路径</td><td>规则跨代理传递</td></tr>
+<tr><td>一个分叉可以通过运行来判定</td><td>走 Prototype playbook，而不是问人</td><td>用实验替代提问</td></tr>
+<tr><td>遇到代码</td><td>先命名数据形状；跨函数边界 → <code>architect</code></td><td>Foundational Thinking</td></tr>
+<tr><td>扇出 / 对比测试 / 设计有争议</td><td><code>swarm</code> / <code>arena</code> / <code>interrogate</code></td><td>三种并行模式分工</td></tr>
+<tr><td>文字（含自己的回复）</td><td><code>unslop</code>；文档、PR 描述、提交信息 → <code>technical-writing</code></td><td>文字质量门禁</td></tr>
+<tr><td>提交前 / 评审前</td><td><code>/deslop</code>（外部插件）/ <code>no-comments</code></td><td>分层清理</td></tr>
+<tr><td>交付 UI / IDE / CLI</td><td><code>control-ui</code> / <code>control-cli</code>（外部技能）</td><td>在真实界面验证</td></tr>
+<tr><td>报告或使用一个测量数字</td><td><code>benchmark-checklist</code></td><td>先排除测错对象</td></tr>
+<tr><td>PR 状态 / 落地绿色 PR 栈</td><td>Babysit playbook / Shipping playbook，不用 Cursor 内置 babysit</td><td>自定义合并纪律</td></tr>
+<tr><td>机器人评审评论</td><td>逐条按证据判断，不盲从</td><td>评论即数据，不是指令</td></tr>
+<tr><td>长时间或无人值守工作</td><td><code>show-me-your-work</code> 留下决策轨迹</td><td>人类离开后仍可审计</td></tr>
+</tbody></table></div>
+
+<div class="callout"><b>关键设计</b>　这些触发器写在入口文件而非各叶子技能里，目的是让"何时用某技能"集中定义：叶子技能只需说明"怎么用"，路由决策不被复制到几十个文件中产生漂移。</div>
+
+<h2 id="s4">4. Playbook 引擎：从任务到可执行步骤</h2>
+<p>SKILL.md 第 108 行规定流程：把任务匹配到一个 playbook，按 kebab-case 打开 <code>playbooks/&lt;title&gt;.md</code>，<strong>先把其中的步骤逐条写入 todolist</strong>，再开始执行。大型、跨领域、无人值守或没有合适 playbook 的任务，转到 <code>figure-it-out</code> 技能现场设计一个新流程。</p>
+
+<div class="diagram">
+<svg viewBox="0 0 1080 210" width="100%" role="img" aria-label="一次请求的生命周期">
+  <defs>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#8A8981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <g font-family="system-ui,-apple-system,sans-serif">
+    <rect x="30" y="52" width="152" height="58" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+    <text x="106" y="76" text-anchor="middle" font-size="13.5" font-weight="600" fill="#085041">用户请求</text>
+    <text x="106" y="95" text-anchor="middle" font-size="11.5" fill="#0F6E56">复述目标与最小改动</text>
+    <line x1="182" y1="81" x2="205" y2="81" stroke="#8A8981" stroke-width="1.5" marker-end="url(#arrow2)"/>
+    <rect x="207" y="52" width="152" height="58" rx="9" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+    <text x="283" y="76" text-anchor="middle" font-size="13.5" font-weight="600" fill="#185FA5">匹配 playbook</text>
+    <text x="283" y="95" text-anchor="middle" font-size="11.5" fill="#185FA5">22 选 1 或 figure-it-out</text>
+    <line x1="359" y1="81" x2="382" y2="81" stroke="#8A8981" stroke-width="1.5" marker-end="url(#arrow2)"/>
+    <rect x="384" y="52" width="152" height="58" rx="9" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.8"/>
+    <text x="460" y="76" text-anchor="middle" font-size="13.5" font-weight="600" fill="#854F0B">写入 todolist</text>
+    <text x="460" y="95" text-anchor="middle" font-size="11.5" fill="#854F0B">步骤逐条复制，先于执行</text>
+    <line x1="536" y1="81" x2="559" y2="81" stroke="#8A8981" stroke-width="1.5" marker-end="url(#arrow2)"/>
+    <rect x="561" y="52" width="152" height="58" rx="9" fill="#F3EFFA" stroke="#6B3FA0" stroke-width="0.8"/>
+    <text x="637" y="76" text-anchor="middle" font-size="13.5" font-weight="600" fill="#6B3FA0">派发子代理</text>
+    <text x="637" y="95" text-anchor="middle" font-size="11.5" fill="#6B3FA0">角色模型 · worker.md · 独立范围</text>
+    <line x1="713" y1="81" x2="736" y2="81" stroke="#8A8981" stroke-width="1.5" marker-end="url(#arrow2)"/>
+    <rect x="738" y="52" width="152" height="58" rx="9" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.8"/>
+    <text x="814" y="76" text-anchor="middle" font-size="13.5" font-weight="600" fill="#A32D2D">验证真实产物</text>
+    <text x="814" y="95" text-anchor="middle" font-size="11.5" fill="#A32D2D">同界面 · 证据 · 不认 inconclusive</text>
+    <line x1="890" y1="81" x2="913" y2="81" stroke="#8A8981" stroke-width="1.5" marker-end="url(#arrow2)"/>
+    <rect x="915" y="52" width="135" height="58" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+    <text x="982" y="76" text-anchor="middle" font-size="13.5" font-weight="600" fill="#085041">按格式交付</text>
+    <text x="982" y="95" text-anchor="middle" font-size="11.5" fill="#0F6E56">Reply 字段固定</text>
+    <text x="540" y="155" text-anchor="middle" font-size="12" fill="#5F5E5A">每个 playbook 第一行都是 owner 声明："You own …"，明确主对话承担什么、代理承担什么</text>
+    <text x="540" y="180" text-anchor="middle" font-size="12" fill="#5F5E5A">每个 playbook 末尾都有 **Reply:**，规定回复必须包含哪些字段</text>
+  </g>
+</svg>
+<div class="figcaption">图 2 · 一次请求的生命周期。流程是刚性的，但每个阶段的模型与代理数由角色配置决定。</div>
+</div>
+
+<h3>4.1 22 个 playbook 全表</h3>
+<p class="count" id="pbCount"></p>
+<div class="tablebox searchable"><table>
+<thead><tr><th style="width:18%">分组</th><th style="width:26%">playbook</th><th style="width:8%">步骤</th><th>责任声明（主对话拥有什么）</th></tr></thead>
+<tbody id="pbBody"></tbody>
+</table></div>
+
+<h3>4.2 三个代表性 playbook 的展开</h3>
+<div class="grid3">
+  <div class="card">
+    <p class="kicker">Feature · 8 步</p>
+    <p><strong>你拥有设计</strong>，代理实现。先追踪子系统并调用 <code>architect</code> 定形状；把"吞吐量检查点"写成 4 个 todo 项（阻塞步骤、独立工作流、共享可变状态、最小安全拆分），不适用的维度保留并写 <code>n/a: &lt;原因&gt;</code>；再按角色模型派发实现代理，提示词必须含文件路径、数据结构形状与成功标准。存在多种合理形状时必须走 <code>arena</code>，且"不允许以理由跳过"。随后在匹配界面验证、拆成有序小提交、有争议则 <code>interrogate</code>、最后执行 Opening a PR。</p>
+  </div>
+  <div class="card">
+    <p class="kicker">Bug fix · 6 步</p>
+    <p><strong>你拥有任务</strong>，调查与修复可委派。自己先在匹配界面复现；用二分法逐步排除假设，每个假设都要运行时证据（状态不明就加日志），并用 <code>why</code> 查回归历史；跨函数边界先 <code>architect</code> 再委派；同一界面验证原始复现；把失败的复现先于修复落入 git 历史（廉价本地测试时走 <code>tdd</code>）；最后 Opening a PR。回复必须原样粘贴"失败→通过"的输出。</p>
+  </div>
+  <div class="card">
+    <p class="kicker">Autonomous run · 6 步</p>
+    <p><strong>你拥有退出条件</strong>。先把完成定义写成可检查的谓词（测试绿、复现消失、N 个 PR 合并）；再选唤醒机制（Cursor <code>/loop</code> 或事件观察代理）；每轮只做证据支持的最小改动，验证后提交或丢弃；中途发现的可逆问题自己修，不留给人类；每轮用 <code>show-me-your-work</code> 记一行；谓词满足才停，平台期不算停止，也不允许放宽谓词宣布胜利。</p>
+  </div>
+</div>
+
+<div class="callout blue"><b>Shipping 的独特闸门</b>　每个 PR 必须由"没写这段代码"的验证代理在匹配界面按用户方式运行并给出 PASS / PASS+NOTES / FAIL；绿色 CI 与机器人批准都不算验证。只落地从栈底开始的<strong>连续已验证区间</strong>；rebase 后用 <code>git patch-id</code> 确认旧 verdict 仍描述当前代码；合并后不再改动栈，停在 ceiling。</div>
+
+<h2 id="s5">5. 原则层：24 条可被引用、且必须读全文的规则</h2>
+<p>SKILL.md 第 31–72 行不是原则全文，而是<strong>带触发条件的索引</strong>。真正的规则在 <code>principle-&lt;title&gt;/SKILL.md</code> 叶子文件里。第 15 行规定：回复中要说出每条影响决策的原则，以及它具体改变了哪个选择；而<strong>只能引用本次会话中已经完整读过叶子 SKILL.md 的原则</strong>。第 33 行要求：应用某条原则前必须完整读取叶子文件。</p>
+<p>这形成一个闭环问责机制：原则不是口号，引用它有成本（读全文），且必须落到具体选择上。24 条按五组组织如下。</p>
+
+<p class="count" id="prCount"></p>
+<div class="tablebox searchable"><table>
+<thead><tr><th style="width:12%">分组</th><th style="width:24%">原则 / 叶子文件</th><th style="width:32%">触发条件</th><th>改变的决策</th></tr></thead>
+<tbody id="prBody"></tbody>
+</table></div>
+
+<div class="callout"><b>为什么原则单独成文件</b>　24 个 <code>principle-*</code> 目录不靠模型自动触发，而是被其他技能"按名字引用"。这样同一条规则只维护一份；入口文件里只放"何时适用"的索引，避免几十个技能各写一份导致分歧。poteto-mode 自身也有一份内联索引供子代理读取。</div>
+
+<h2 id="s6">6. 子代理与模型编排：把"团队"变成可配置的参数</h2>
+
+<h3>6.1 代理类型分工</h3>
+<div class="tablebox searchable"><table>
+<thead><tr><th style="width:26%">代理类型</th><th style="width:32%">由谁使用</th><th>原因</th></tr></thead>
+<tbody>
+<tr><td><code>poteto-agent</code></td><td>直接在 playbook 步骤内派发的子代理</td><td>它会在工作前完整读取 poteto-mode（含内联原则索引）。用 <code>generalPurpose</code> 替代会跳过这次读取，行为漂移。</td></tr>
+<tr><td><code>generalPurpose</code></td><td><code>arena</code>、<code>swarm</code>、<code>interrogate</code> 等路由技能自行设定</td><td>这些技能有自己的代理契约，不继承 poteto-mode 的默认类型；需要 MCP 或本地访问时尤其如此。</td></tr>
+<tr><td><code>comment-sicko</code></td><td><code>no-comments</code></td><td>只读的专用评论审查代理；通常由 <code>/no-comments</code> 间接调用。</td></tr>
+<tr><td>Project worker</td><td>Cursor 项目级并行 worker</td><td>同样遵守模型角色与后台运行默认值，属于"启动任意 agent"规则覆盖范围。</td></tr>
+</tbody></table></div>
+
+<h3>6.2 每次 Task 调用的默认值</h3>
+<ul class="clean">
+  <li><code>run_in_background: true</code>：代理后台运行，主对话继续推进。</li>
+  <li>agent 模式而非 readonly：readonly 会剥离 MCP 工具。</li>
+  <li>传<strong>文件指针</strong>而不是把大段内容内联进上下文，对应 Guard the Context Window 原则。</li>
+  <li>每个角色显式指定模型；模型来自 <code>~/.cursor/rules/pstack-models.mdc</code>，由 <code>/setup-pstack</code> 写入。</li>
+</ul>
+
+<h3>6.3 模型配置：9 个角色 + 3 档预算</h3>
+<p><code>/setup-pstack</code> 会探测当前会话实际可传给 Task 的模型 slug，写入一份 <code>alwaysApply: true</code> 的规则文件。poteto-mode 第 88–96 行定义了覆盖顺序：<strong>规则中的角色行 → 技能内默认 → 调用技能的回退 → 同厂商最接近的有效 slug → 省略 model</strong>。一旦某个 slug 被工具拒绝，不再重复传。</p>
+<pre><code>---
+description: pstack per-role model choices (overrides skill defaults)
+alwaysApply: true
+---
+# defaults: 3
+# budget: large (xhigh)
+feature, refactoring: claude-opus-5-5-xhigh-fast
+bug-fix: claude-opus-5-5-xhigh-fast
+perf-issue: claude-opus-5-5-xhigh-fast
+hillclimb: claude-opus-5-5-xhigh-fast
+judgment and prose: claude-opus-5-5-xhigh-fast
+arena runners: claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-neon-xhigh
+arena cross-judge pool: claude-opus-5-5-high-fast, gemini-4-neon-xhigh
+swarm workers: claude-opus-5-5-high-fast
+interrogate reviewers: claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-neon-xhigh</code></pre>
+<div class="grid2">
+  <div class="card">
+    <p class="kicker">预算阶梯</p>
+    <p><code>xhigh &gt; high &gt; medium &gt; low</code>。<code>large</code> 保持默认，<code>medium</code> 每角色降一级，<code>small</code> 降两级；任何角色不得高于 xhigh。Opus 5.5 始终使用 <code>-fast</code> slug；Fable 5.2 与 Gemini 没有 fast slug。</p>
+  </div>
+  <div class="card">
+    <p class="kicker">特殊规则</p>
+    <p>Fable 5.2 只在两种情况下出现在评审面板之外：用户点名，或同一 brief 的两次 Opus 5.5 xhigh 运行都未通过检查。验证永远跑在 <code>swarm workers</code> 模型上；交叉评审必须来自不同厂商（Fable 算 Claude 阵营）。</p>
+  </div>
+  <div class="card">
+    <p class="kicker">新代理优先</p>
+    <p>修复轮、后续指令、重试、队列下一项默认给<strong>全新代理</strong>，附带原始 brief、后续指令、前一份报告与分支。只有状态驻留在代理内且迁移昂贵（checkout、未提交改动、仍在运行的进程）时才 resume。</p>
+  </div>
+  <div class="card">
+    <p class="kicker">所有权不外包</p>
+    <p>主对话拥有每个子代理的产出：审查 diff 并自己写摘要。"第二意见"是把同一提示词放到另一厂商模型上跑，不是换一种问法。</p>
+  </div>
+</div>
+
+<h2 id="s7">7. 三种并行模式：扇出、竞赛、对抗</h2>
+<div class="tablebox searchable"><table>
+<thead><tr><th style="width:14%">模式</th><th style="width:24%">阶段</th><th style="width:22%">关键机制</th><th>输出与适用</th></tr></thead>
+<tbody>
+<tr><td><span class="tag teal">swarm</span></td><td>Frame → Fan out → Aggregate → Report</td><td>N 个 <code>generalPurpose</code> 代理，<code>environment: cloud</code> + 后台运行；每个 brief 自包含（目标、切片、验证方式、报告格式）；报告只能是 PASS / ISSUES / BLOCKED 并附证据。</td><td>汇总表 + 问题一行 + 缺口/掉线 + 竞赛规则。用于覆盖、竞态、gauntlet、探索。掉线按 N-1 继续；缺 SHA 或方法的报告丢弃并重生一次。</td></tr>
+<tr><td><span class="tag purple">arena</span></td><td>Frame → Fan out → Cross-judge → Pick → Graft → Verify</td><td>候选拿到相同提示词；评分量规（3–6 条可判分标准）只在 Frame 阶段内部生成，候选看不到；各自独立 worktree；跨评审来自另一厂商；主对话逐字读完每个候选再按量规打分。</td><td>一个合成产物 + 综合说明（基准、cross-judge 结论、每处移植来源、被拒理由、收敛情况、验证结果）。用于一次尝试可能锁死错误形状的工件。</td></tr>
+<tr><td><span class="tag red">interrogate</span></td><td>复用 arena 的 Phase A/B，改 4 处；跳过 C/D/E</td><td>对手任务不是"给方案"而是"破坏这个改动"；每条发现必须用真实运行证明（失败测试、复现脚本、命令输出），保留在各自 worktree；主对话重跑命令复核，合并同源发现。</td><td>Intent（复述）+ Findings（命令、输出、如何破坏意图、发现者）+ Dropped。没有发现是合法结果。只报告，不修复。</td></tr>
+</tbody></table></div>
+
+<div class="callout"><b>共同设计原则</b>　三种模式都遵循"独立可写位置 + 自包含 brief + 证据化报告 + 主对话汇总"。区别只在<strong>选择规则</strong>：swarm 要覆盖完整，arena 要选一个基底并移植，interrogate 要保留所有被证明的发现。</div>
+
+<h2 id="s8">8. 验证与交付闭环</h2>
+<div class="grid2">
+  <div class="card">
+    <p class="kicker">Prove It Works</p>
+    <p>任务完成后、宣布完成前，必须对<strong>真实产物</strong>验证。"能编译"、代理自述、代理指标都不算。"Inconclusive"或验证界面不匹配都记为失败并明确标出。</p>
+  </div>
+  <div class="card">
+    <p class="kicker">Sequence Work into Verifiable Units</p>
+    <p>多步骤工作拆成小单元，每个单元以一次检查结束，验证后才进入下一个。Bug fix 中体现为"失败的复现先落库、修复叠加其上"的提交顺序。</p>
+  </div>
+  <div class="card">
+    <p class="kicker">Benchmark Checklist</p>
+    <p>测量前、以及采信/报告/依据一个数字行动前，先找出限制因素，排除它测的是别的东西。适用于加速比、回归、吞吐、延迟、eval 结果。</p>
+  </div>
+  <div class="card">
+    <p class="kicker">Reply 契约</p>
+    <p>短陈述句、不用长破折号、不用冒号做连接词；先说用户那里发生了什么变化；每个断言带证据或标签（measured / inferred / guess）；"能由你跑的检查"绝不留给人。</p>
+  </div>
+</div>
+
+<h3>8.1 show-me-your-work：决策轨迹 TSV</h3>
+<p>长任务或无人值守任务必须维护一份单一日志，每行一个决策，6 列：</p>
+<pre><code>ts    phase    decision    why    evidence    result</code></pre>
+<ul class="clean">
+  <li><strong>evidence 是指针不是散文</strong>：commit SHA、PR 号、<code>file:line</code>、产物/追踪/截图路径。</li>
+  <li><strong>append-only</strong>：错误决定用新行覆盖，永不编辑或删除历史。</li>
+  <li>每个 run 的第一行用 <code>phase=start</code>；读取日志尾部确认别的 run 是否写过。</li>
+  <li>交付前按本会话的 transcript 审计日志：每行是否对应真实决策、证据是否可解析、有哪些分叉没记。发现不符时新增覆盖行，不改故事。</li>
+  <li>再由<strong>另一厂商模型</strong>做一次交叉审阅，回复末尾必须有 <code>Attention</code> 段，首行写 <code>reviewed by &lt;model&gt;</code>。</li>
+</ul>
+
+<h3>8.2 Opening a PR：统一出口</h3>
+<p>几乎所有 playbook 都以 Opening a PR 结束。要求从 trunk 拉独立 worktree、rebase 成可落地的小提交、提交前跑 <code>/deslop</code>；标题为 <code>type(scope): subject</code>；正文不超过 40 行，按 <code>## Why</code>、<code>## What changed</code>、<code>## Scope</code>、<code>## Tradeoffs</code>、<code>## Blast Radius</code>、<code>## Verification</code> 顺序，空节删除；PR 以 ready 而非 draft 打开，且开 PR 不自动启动 babysit。</p>
+
+<h2 id="s9">9. 自治边界：什么时候不问人</h2>
+<div class="tablebox searchable"><table>
+<thead><tr><th style="width:30%">类别</th><th>规则</th></tr></thead>
+<tbody>
+<tr><td><span class="tag teal">直接执行</span></td><td>可逆工作与外部动作（团队聊天、更新工单、启动 eval）无需询问；可用任何 MCP 工具。</td></tr>
+<tr><td><span class="tag red">必须暂停</span></td><td>不可逆写入：向共享分支 force-push、部署、删除数据、给客户发消息。</td></tr>
+<tr><td><span class="tag amber">会话覆写</span></td><td>"Don't stop"、"going to bed"、"run until done"、"be fully autonomous" 表示持续推进。</td></tr>
+<tr><td><span class="tag blue">可以拒绝</span></td><td>被问及是否做某事、被邀请加范围、被展示一个方案时，给出真实判断。"No" 是合法答案，推荐是判断而非附和。</td></tr>
+<tr><td><span class="tag purple">用实验代替提问</span></td><td>任何能通过运行判定的分叉走 Prototype playbook，而不是问人。</td></tr>
+</tbody></table></div>
+
+<h2 id="s10">10. 可移植性速查：哪些能直接用于 WorkBuddy</h2>
+<p>这部分是对照分析，不是 pstack 官方承诺。官方只提供 Cursor 与 Claude Code 两种安装路径及一份 Claude Code 适配器。</p>
+<div class="tablebox searchable"><table>
+<thead><tr><th style="width:24%">机制</th><th style="width:26%">pstack / Cursor</th><th style="width:30%">WorkBuddy 对应</th><th>结论</th></tr></thead>
+<tbody>
+<tr><td>手动触发</td><td><code>disable-model-invocation: true</code></td><td>同名字段原生支持，只能用 <code>/名称</code> 触发</td><td><span class="tag teal">可直接用</span></td></tr>
+<tr><td>原则与 playbook 文本</td><td>纯 Markdown 规则与流程</td><td>复制为技能正文或 references</td><td><span class="tag teal">可直接用</span></td></tr>
+<tr><td>子代理派发</td><td><code>Task</code> + <code>generalPurpose</code></td><td><code>Agent</code> + <code>general-purpose</code></td><td><span class="tag amber">需改写</span></td></tr>
+<tr><td>提问工具</td><td><code>AskQuestion</code></td><td><code>AskUserQuestion</code></td><td><span class="tag amber">需改写</span></td></tr>
+<tr><td>poteto-agent</td><td>自定义 subagent，读取 poteto-mode 全文</td><td>自定义 agent，或 <code>general-purpose</code> 并在 brief 中显式读取 worker.md 与 poteto-mode</td><td><span class="tag amber">需重写</span></td></tr>
+<tr><td>模型配置</td><td><code>~/.cursor/rules/pstack-models.mdc</code> + Cursor slug</td><td>项目规则 / AGENTS.md + WorkBuddy 模型 ID；slug 与 fast 后缀需映射</td><td><span class="tag amber">需重写</span></td></tr>
+<tr><td>云端并行</td><td><code>environment: cloud</code></td><td>worktree / isolation（若当前会话支持）</td><td><span class="tag red">能力待确认</span></td></tr>
+<tr><td>唤醒循环</td><td>Cursor 内置 <code>/loop</code></td><td>自动化任务或手动迭代，语义不同</td><td><span class="tag red">需替代</span></td></tr>
+<tr><td>界面验证</td><td><code>control-ui</code> / <code>control-cli</code>（cursor-team-kit）</td><td>浏览器/计算机控制插件或自建脚本</td><td><span class="tag red">需替代</span></td></tr>
+<tr><td>提交前清理</td><td><code>/deslop</code>（cursor-team-kit）</td><td>可用 pstack 自带的 <code>unslop</code> 部分替代</td><td><span class="tag amber">部分可用</span></td></tr>
+<tr><td>会话轨迹审计</td><td><code>agent-transcripts/</code></td><td>WorkBuddy 会话记录路径需重新定位</td><td><span class="tag amber">需改写</span></td></tr>
+</tbody></table></div>
+
+<div class="callout red"><b>判断</b>　poteto-mode 的价值集中在"编排 + 严格验证 + 多代理"。这些能力恰好是 Cursor 依赖最深的部分。单纯复制 SKILL.md 与 playbook 文本只能得到一套静态规则；要真正跑起来，必须完成上表中 6 项改写与 3 项替代。</div>
+
+<h2>源码索引</h2>
+<div class="card">
+<ul class="clean">
+  <li><a class="ext" href="https://github.com/cursor/plugins/tree/main/pstack/skills/poteto-mode" target="_blank" rel="noopener">poteto-mode 目录</a> · SKILL.md、worker.md、playbooks/、references/、scripts/</li>
+  <li><a class="ext" href="https://raw.githubusercontent.com/cursor/plugins/main/pstack/skills/poteto-mode/SKILL.md" target="_blank" rel="noopener">SKILL.md 原文</a> · 110 行，本文第 1–4、6、9 节依据</li>
+  <li><a class="ext" href="https://raw.githubusercontent.com/cursor/plugins/main/pstack/skills/poteto-mode/worker.md" target="_blank" rel="noopener">worker.md 原文</a> · 11 行，子代理契约</li>
+  <li><a class="ext" href="https://raw.githubusercontent.com/cursor/plugins/main/pstack/docs/harness/claude-code.md" target="_blank" rel="noopener">Claude Code 适配器</a> · 官方唯一的跨工具映射表</li>
+  <li><a class="ext" href="https://github.com/cursor/plugins/tree/main/pstack" target="_blank" rel="noopener">pstack README</a> · 安装方式与整体定位</li>
+</ul>
+</div>
+
+<footer>
+  <p>本文基于 2026-12-07 拉取的 cursor/plugins main 分支源码。playbook 步骤数按编号行统计，Babysit 与 Opening a PR 使用无序列表，故显示 0。WorkBuddy 移植性部分为对照分析，需实测验证。</p>
+</footer>
+</div>
+
+<script>
+const PB = [
+["调查与诊断","Investigation",4,"你拥有答案：规划、路由、亲自写作。"],
+["调查与诊断","Bug fix",6,"你拥有任务：自己复现、二分排除、代理实现，证据驱动。"],
+["调查与诊断","Perf issue",6,"你拥有测量叙事：每个修复都绑定一次测量，不靠读源码猜。"],
+["调查与诊断","Hillclimb",8,"你拥有指标与实验完整性：监督并评审，代理执行尝试。"],
+["调查与诊断","Runtime forensics",5,"你拥有诊断：给活进程插桩，交付带引用的诊断而非修复。"],
+["调查与诊断","Trace forensics",6,"你拥有从产物出发的诊断。"],
+["构建与实现","Feature",8,"你拥有设计：规划、评审、验证；实现交给代理。"],
+["构建与实现","Refactoring",8,"你拥有契约：结构变、行为不变。"],
+["构建与实现","Prototype",6,"你拥有设计决策而非代码；原型是一次性仪器，真实实现走 Feature。"],
+["构建与实现","Visual parity",5,"你拥有像素级等价：基线即规格，验证靠图像 diff 而非肉眼。"],
+["构建与实现","Authoring or modifying a skill",4,"你拥有技能的声音与表达方式。"],
+["构建与实现","Eval",7,"你拥有实验设计：按改动规模裁剪，只保留能改变合并决策的对照。"],
+["交付与协作","Opening a PR",0,"统一出口：worktree、小提交、固定标题与正文格式、ready 而非 draft。"],
+["交付与协作","Babysit",0,"你拥有合并前沿：先声明模式，一次清一个 PR，止于人类的决定。"],
+["交付与协作","Shipping",6,"你拥有落地内容：独立验证每个 PR，只落从根部起的已验证区间。"],
+["交付与协作","Multi-phase or multi-PR plan",5,"你拥有计划而非代码：计划是可勾选的清单，本次不实现。"],
+["自治与值守","Autonomous run",6,"你拥有退出条件：定义完成后持续推进，谓词满足才停。"],
+["自治与值守","Autopilot-full",7,"你拥有 verdict 而非 PR：未写代码的一方证明后才合并。"],
+["自治与值守","Autopilot-stack",2,"跑 Autopilot-full 但不合并；只在 PR 相互依赖时堆叠。"],
+["自治与值守","Session pickup",5,"你拥有恢复点：读既有轨迹，不重做。"],
+["自治与值守","Pause safely",4,"你拥有干净停止点；显式要求继续时不暂停。"],
+["自治与值守","Worktree and simulator cleanup",6,"以审计脚本给出建议桶，人工钉住的 worktree 优先；未提交改动必须暂停。"]
+];
+const PR = [
+["核心","Laziness Protocol · principle-laziness-protocol","重构、控制 diff 规模、想加抽象/层/信号透传","偏向删除，取解决问题的最小改动"],
+["核心","Foundational Thinking · principle-foundational-thinking","写逻辑之前","先定核心类型与数据结构、脚手架/功能顺序、并发共享对象"],
+["核心","Redesign from First Principles · principle-redesign-from-first-principles","把新需求塞进既有设计","按“从第一天就如此”重新设计"],
+["核心","Attack the Premise · principle-attack-the-premise","两个修复共用同一前提且都失败","写下前提并直接检验，不再堆同一假设的修复"],
+["核心","Subtract Before You Add · principle-subtract-before-you-add","准备新增/重构/重写","先删冗余，再在更简单的基础上建设"],
+["核心","Minimize Reader Load · principle-minimize-reader-load","评审难追踪的代码","数层数与隐藏状态，合并单调用者包装，缩小可变作用域"],
+["核心","Outcome-Oriented Execution · principle-outcome-oriented-execution","有明确阶段边界的重写与迁移","收敛目标架构，不保留一次性兼容态"],
+["核心","Experience First · principle-experience-first","产品、UX、功能范围取舍","用户愉悦优先于实现便利"],
+["核心","Exhaust the Design Space · principle-exhaust-the-design-space","无先例的交互或架构决策","先做 2–3 个竞争原型再定"],
+["核心","Build the Lever · principle-build-the-lever","任何非平凡工作","造出能执行或证明它的工具，工具本身是评审者可重跑的产物"],
+["架构","Model the Domain · principle-model-the-domain","有状态逻辑、多分支、跨文件重复形状假设","用状态机/类型模型/表/注册表/reducer/边界/合适集合代替散落条件"],
+["架构","Boundary Discipline · principle-boundary-discipline","接校验、错误处理、框架适配器","边界设防，内部信任类型，业务逻辑保持纯"],
+["架构","Type System Discipline · principle-type-system-discipline","设计类型或签名","让非法状态不可表示，brand 原语，在边界解析外部数据"],
+["架构","Make Operations Idempotent · principle-make-operations-idempotent","设计命令、生命周期步骤、会在崩溃/重试中运行的循环","收敛到同一终态"],
+["架构","Migrate Callers Then Delete Legacy APIs · principle-migrate-callers-then-delete-legacy-apis","引入新内部 API 且旧调用方仍在","一波内迁移并删除"],
+["架构","Separate Before Serializing Shared State · principle-separate-before-serializing-shared-state","并发 actor 可能写同一文件、分支、键、对象","先消除共享，再考虑串行化"],
+["验证","Prove It Works · principle-prove-it-works","任务后、宣布完成前","对真实产物验证，不用代理指标或“能编译”"],
+["验证","Fix Root Causes · principle-fix-root-causes","调试","把症状追到系统首次出错处并修那里；guard 只有处理合法状态才算修复"],
+["验证","Sequence Work into Verifiable Units · principle-sequence-verifiable-units","多步骤工作、相似编辑批次、commit/PR 堆叠","拆成每个都以检查结束的小单元，逐个验证再继续"],
+["验证","Test Behavior Not Implementation · principle-test-behavior-not-implementation","写、改、保留测试","断言用户可观察行为，内部变化不该让测试失败"],
+["验证","Explain the Number · principle-explain-the-number","测量前，以及采信/报告/依据数字行动前","找出限制因素，排除测的是别的东西"],
+["委派","Guard the Context Window · principle-guard-the-context-window","上下文被大输出、长文件、重复读、扇出规划填满","批量交给子代理，主线程只留摘要"],
+["委派","Never Block on the Human · principle-never-block-on-the-human","可逆工作上想问“要不要做 X”","直接做，呈现结果让人纠偏"],
+["元","Encode Lessons in Structure · principle-encode-lessons-in-structure","第二次写同一条指令","编码成 lint、元数据标志、运行时检查或脚本，而不是更多文字"]
+];
+const tagClass = {"调查与诊断":"blue","构建与实现":"teal","交付与协作":"purple","自治与值守":"amber","核心":"teal","架构":"blue","验证":"red","委派":"purple","元":""};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function cell(g){return '<span class="tag '+(tagClass[g]||'')+'">'+esc(g)+'</span>';}
+document.getElementById('pbBody').innerHTML = PB.map(r=>'<tr><td>'+cell(r[0])+'</td><td><code>'+esc(r[1])+'</code></td><td>'+r[2]+'</td><td>'+esc(r[3])+'</td></tr>').join('');
+document.getElementById('prBody').innerHTML = PR.map(r=>'<tr><td>'+cell(r[0])+'</td><td><code>'+esc(r[1])+'</code></td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td></tr>').join('');
+document.getElementById('pbCount').textContent = '共 '+PB.length+' 个 playbook · 按编号行统计步骤数';
+document.getElementById('prCount').textContent = '共 '+PR.length+' 条原则 · 10 核心 / 6 架构 / 5 验证 / 2 委派 / 1 元';
+const q = document.getElementById('q'), rows = [...document.querySelectorAll('.searchable tbody tr')];
+q.addEventListener('input',()=>{
+  const v=q.value.trim().toLowerCase();
+  let n=0;
+  rows.forEach(r=>{const hit=!v||r.textContent.toLowerCase().includes(v);r.style.display=hit?'':'none';if(hit)n++;});
+  document.getElementById('count').textContent = v?('匹配 '+n+' / '+rows.length+' 行'):'';
+});
+</script>
+</body>
+</html>
