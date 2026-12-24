@@ -1,0 +1,504 @@
+<!--
+---
+title: Claude Code 负责人 Boris Cherny 最新发言全记录 · 12 项心得、软件奇点与 Lex Fridman 访谈
+date: 2026-12-24
+tags: [Claude Code, Boris Cherny, AI 编程, 软件奇点, Anthropic]
+summary: 系统整理 Boris Cherny 于 2026 年 12 月 17–24 日的全部公开发言：12 项 Claude Code 使用心得、《We are entering the software singularity》全文要点、Lex Fridman #507 双语原话，以及数据口径辨析与一手来源清单。
+---
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="date" content="2026-12-24">
+<meta name="description" content="Claude Code 创始人兼负责人 Boris Cherny 2026 年 12 月最新发言全记录：12 项使用心得、软件奇点长文、Lex Fridman #507 访谈要点与口径辨析。">
+<meta name="keywords" content="Claude Code,Boris Cherny,软件奇点,Anthropic,Lex Fridman">
+<title>Claude Code 负责人 Boris Cherny 最新发言全记录 · 12 项心得、软件奇点与 Lex Fridman 访谈</title>
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FBFBF9; --surface:#FFFFFF; --surface-2:#F5F5F1; --surface-3:#EFEFE9;
+    --border:#E3E2DC; --border-strong:#CFCFC6;
+    --text:#23231F; --text-2:#5F5E5A; --text-3:#8A8981;
+    --teal-50:#E1F5EE; --teal-100:#9FE1CB; --teal-600:#0F6E56; --teal-800:#085041;
+    --amber-50:#FAEEDA; --amber-600:#854F0B;
+    --red-50:#FCEBEB; --red-600:#A32D2D;
+    --blue-50:#E6F1FB; --blue-600:#185FA5;
+    --radius:12px; --radius-sm:8px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:24px}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.8 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--teal-600);text-decoration-thickness:1px;text-underline-offset:.22em}
+  a:hover{text-decoration-thickness:2px}
+  a:focus-visible{outline:3px solid var(--teal-100);outline-offset:3px;border-radius:3px}
+  .wrap{max-width:1220px;margin:0 auto;padding:0 24px}
+  .hero{padding:48px 0 32px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#F4F8F5 0%,var(--bg) 100%)}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--teal-800);background:var(--teal-50);border:1px solid var(--teal-100);padding:4px 12px;border-radius:999px;text-transform:uppercase}
+  h1{font-size:clamp(28px,4vw,44px);line-height:1.25;letter-spacing:-.02em;margin:18px 0 12px;font-weight:750}
+  .subtitle{font-size:17px;color:var(--text-2);max-width:820px;margin:0 0 24px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;font-size:13px;color:var(--text-2)}
+  .meta-row strong{color:var(--text)}
+  .tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--surface-3);border:1px solid var(--border);color:var(--text-2)}
+  .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+  .summary-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+  .summary-card .num{font:700 12px/1.4 var(--mono);color:var(--teal-600);letter-spacing:.06em}
+  .summary-card h3{margin:6px 0 6px;font-size:15px;font-weight:700}
+  .summary-card p{margin:0;font-size:13.5px;color:var(--text-2);line-height:1.65}
+  .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:44px;padding:36px 0 80px;align-items:start}
+  .toc{position:sticky;top:24px;font-size:13.5px}
+  .toc-title{font:700 11px/1.4 var(--mono);letter-spacing:.1em;color:var(--text-3);text-transform:uppercase;margin-bottom:12px}
+  .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+  .toc li a{display:block;padding:6px 0 6px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--text-2);text-decoration:none}
+  .toc li a:hover{color:var(--teal-600);border-left-color:var(--teal-100)}
+  .toc li a.active{color:var(--teal-800);border-left-color:var(--teal-600);font-weight:650}
+  .toc .sub{padding-left:26px;font-size:12.5px;color:var(--text-3)}
+  .toc-note{margin-top:20px;padding:12px 14px;background:var(--surface-2);border-radius:var(--radius-sm);font-size:12px;color:var(--text-2);line-height:1.6}
+  section{margin-bottom:56px;scroll-margin-top:20px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:22px}
+  .sec-num{font:700 13px/1 var(--mono);color:var(--teal-600);background:var(--teal-50);padding:5px 9px;border-radius:6px}
+  h2{font-size:24px;line-height:1.35;margin:0;letter-spacing:-.01em}
+  h3{font-size:17px;line-height:1.45;margin:28px 0 10px;letter-spacing:-.01em}
+  h4{font-size:15px;margin:20px 0 6px}
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 16px;padding-left:22px}
+  li{margin-bottom:7px}
+  li::marker{color:var(--teal-600)}
+  .lead{font-size:16.5px;color:var(--text-2)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin:0 0 16px}
+  .card.tint{background:var(--teal-50);border-color:var(--teal-100)}
+  .card.warn{background:var(--amber-50);border-color:#F0D6A8}
+  .card-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .pill{font:700 11px/1.5 var(--mono);padding:2px 9px;border-radius:6px;background:var(--surface-3);color:var(--text-2);white-space:nowrap}
+  .pill.teal{background:var(--teal-50);color:var(--teal-800)}
+  .pill.amber{background:var(--amber-50);color:var(--amber-600)}
+  .pill.blue{background:var(--blue-50);color:var(--blue-600)}
+  .pill.red{background:var(--red-50);color:var(--red-600)}
+  .card-head h3{margin:0;font-size:16px}
+  .tip-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .tip{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin:0}
+  .tip .tip-no{font:700 11px/1 var(--mono);color:var(--teal-600);letter-spacing:.08em}
+  .tip h3{margin:6px 0 8px;font-size:15.5px}
+  .tip p{font-size:14px;color:var(--text-2);margin:0 0 10px}
+  .tip ul{font-size:13.5px;color:var(--text-2);margin:0}
+  .tip li{margin-bottom:5px}
+  code{font:13px/1.6 var(--mono);background:var(--surface-3);padding:1px 5px;border-radius:4px;color:var(--teal-800);word-break:break-word}
+  pre{background:#1F2421;color:#E8EEE9;border-radius:var(--radius-sm);padding:14px 16px;overflow-x:auto;font:13px/1.65 var(--mono);margin:10px 0 14px}
+  pre code{background:none;color:inherit;padding:0}
+  .neg{color:#F4B8B8}.pos{color:#A8E6C8}
+  blockquote{margin:14px 0;padding:14px 18px;border-left:3px solid var(--teal-600);background:var(--surface-2);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--text)}
+  blockquote p{margin:0 0 6px}
+  blockquote p:last-child{margin:0}
+  .en{display:block;font:13px/1.6 var(--mono);color:var(--text-2);margin-top:6px}
+  .table-wrap{overflow-x:auto;margin:14px 0 18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{background:var(--surface-2);font-size:12.5px;font-weight:700;color:var(--text-2);letter-spacing:.02em;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td strong{color:var(--text)}
+  .timeline{position:relative;padding-left:26px;margin:18px 0 24px;border-left:2px solid var(--border)}
+  .timeline-item{position:relative;margin-bottom:20px}
+  .timeline-item::before{content:"";position:absolute;left:-33px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--teal-600);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--teal-100)}
+  .timeline-item .date{font:700 12px/1.4 var(--mono);color:var(--teal-600)}
+  .timeline-item h4{margin:3px 0 4px}
+  .timeline-item p{font-size:14px;color:var(--text-2);margin:0}
+  .quote-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}
+  .quote-grid blockquote{margin:0}
+  .src-list{list-style:none;padding:0}
+  .src-list li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;font-size:14px}
+  .src-list li:last-child{border-bottom:none}
+  .src-list .kind{font:700 11px/1.4 var(--mono);padding:2px 8px;border-radius:5px;background:var(--surface-3);color:var(--text-2);min-width:52px;text-align:center}
+  .src-list .kind.primary{background:var(--teal-50);color:var(--teal-800)}
+  .src-list .url{font:12px/1.5 var(--mono);color:var(--text-3);word-break:break-all}
+  .checklist{counter-reset:chk;list-style:none;padding:0}
+  .checklist li{position:relative;padding:10px 14px 10px 42px;margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px}
+  .checklist li::before{counter-increment:chk;content:counter(chk);position:absolute;left:12px;top:10px;width:20px;height:20px;border-radius:50%;background:var(--teal-50);color:var(--teal-800);font:700 11px/20px var(--mono);text-align:center}
+  .checklist li::marker{content:""}
+  .footer{border-top:1px solid var(--border);padding:28px 0 60px;font-size:13px;color:var(--text-3)}
+  .top-btn{position:fixed;right:18px;bottom:18px;z-index:2147483640;background:var(--surface);color:var(--text-2);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font:13px/1.4 var(--sans);text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .top-btn:hover{color:var(--teal-600);border-color:var(--teal-100)}
+  @media(max-width:960px){
+    .layout{grid-template-columns:1fr;gap:24px}
+    .toc{position:static;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px}
+    .toc ol{columns:2;column-gap:20px;border-left:none}
+    .toc li a{border-left:none;padding:4px 0;margin:0}
+    .toc li a.active{border-left:none}
+    .toc-note{margin-top:10px}
+    .summary-grid,.tip-grid,.quote-grid{grid-template-columns:1fr}
+  }
+  @media print{
+    .toc,.top-btn,.archive-return{display:none!important}
+    .layout{display:block;padding:0}
+    .card,.tip,blockquote,pre{break-inside:avoid}
+    body{font-size:12pt}
+    a{color:var(--text);text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">技术专题 · 整理于 2026-12-24</span>
+    <h1>Claude Code 负责人 Boris Cherny<br>最新发言全记录</h1>
+    <p class="subtitle">2026 年 12 月 17–24 日，Claude Code 创始人兼负责人鲍里斯·切尔尼（Boris Cherny）密集发布了一系列关于 AI 编程范式的一手判断：从 12 项个人工作流心得，到「软件奇点」长文，再到 Lex Fridman #507 两小时余的深谈。本文按时间线完整梳理其观点、原话、数据与口径边界。</p>
+    <div class="meta-row">
+      <span><strong>人物</strong>：Boris Cherny（鲍里斯·切尔尼）</span>
+      <span><strong>身份</strong>：Anthropic · Claude Code 创始人兼负责人</span>
+      <span><strong>社交</strong>：<a href="https://x.com/bcherny" target="_blank" rel="noopener noreferrer">@bcherny</a></span>
+      <span><strong>覆盖区间</strong>：2026-12-17 → 2026-12-24</span>
+    </div>
+    <div>
+      <span class="tag" style="margin-top:14px">Claude Code</span>
+      <span class="tag" style="margin-top:14px">软件奇点</span>
+      <span class="tag" style="margin-top:14px">AI 编程</span>
+      <span class="tag" style="margin-top:14px">Anthropic</span>
+      <span class="tag" style="margin-top:14px">Lex Fridman #507</span>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="num">01 / 最新动态</div>
+        <h3>12-24 X 长帖：12 项心得</h3>
+        <p>95% 工作在 Projects 完成、全部迁云、auto 模式、auto 审批、端到端自验证——从「人管多个会话」转向「AI 管 AI」。</p>
+      </div>
+      <div class="summary-card">
+        <div class="num">02 / 核心判断</div>
+        <h3>「软件奇点」已至</h3>
+        <p>构建软件的速度已超过人类规划软件的速度；构建本身不再是瓶颈，瓶颈变成「清晰表达要做什么」与想象力。</p>
+      </div>
+      <div class="summary-card">
+        <div class="num">03 / 内部实证</div>
+        <h3>近 100% 代码由 Claude 编写</h3>
+        <p>一年多未手写代码；一名产品工程师产出相当于几年前 10–100 人；代码量上升的同时线上事故显著下降。</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="目录">
+      <div class="toc-title">目录 / Contents</div>
+      <ol>
+        <li><a href="#timeline">时间线与身份确认</a></li>
+        <li><a href="#x-thread">01 · 12-24 X 长帖：12 项心得</a></li>
+        <li><a href="#singularity">02 · 12-21 博客：软件奇点</a></li>
+        <li><a href="#metrics">03 · 关键数据汇总</a></li>
+        <li><a href="#podcast">04 · 12-21 Lex Fridman #507</a></li>
+        <li><a href="#deflation">05 · 12-17 技术通缩</a></li>
+        <li><a href="#caveats">06 · 口径辨析与可信度</a></li>
+        <li><a href="#sources">07 · 一手与二手资料清单</a></li>
+        <li><a href="#playbook">附录 · 可立即试用的清单</a></li>
+      </ol>
+      <div class="toc-note">本文所有关键数字均标注出处与口径；一手来源为 Boris Cherny 的 X 原帖、个人博客及 Lex Fridman 播客原视频。</div>
+    </nav>
+
+    <main>
+      <section id="timeline">
+        <div class="sec-head"><span class="sec-num">00</span><h2>时间线与身份确认</h2></div>
+        <p>用户所指「Claude Code 研发负责人」为 <strong>Boris Cherny（鲍里斯·切尔尼）</strong>。他在 Lex Fridman #507 开场被主持人明确介绍为 Claude Code 团队负责人（"Boris, you lead Claude Code"）。同场嘉宾 <strong>Katelyn Lesse</strong> 负责 Claude Platform Engineering（Messages API、认证、MCP、多云多区域分布式系统），两者职责不同，中文报道偶尔混为一谈。</p>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="date">2026-12-17</div>
+            <h4>X 帖：提出「技术通缩（Tech Deflation）」</h4>
+            <p>观察到团队工程师开始有意识地把今天能做的开发任务推后一两个月，等待更强模型以更低成本完成。</p>
+          </div>
+          <div class="timeline-item">
+            <div class="date">2026-12-21</div>
+            <h4>个人博客长文《We are entering the software singularity》</h4>
+            <p>系统论述编程抽象史、friction 下降、团队路线图坍缩与「软件奇点」定义，并首次自曝 3 月推送的健忘 bug 复盘细节。</p>
+          </div>
+          <div class="timeline-item">
+            <div class="date">2026-12-21</div>
+            <h4>Lex Fridman Podcast #507（约 2h34m）</h4>
+            <p>与 Katelyn Lesse 同台，回应 100% AI 编码、不读代码、下架 Claude Code、多智能体、模型「降智」、招聘面试变化与安全防线。</p>
+          </div>
+          <div class="timeline-item">
+            <div class="date">2026-12-24（最新）</div>
+            <h4>X 长帖：系统梳理当下 12 项 Claude Code 使用方法</h4>
+            <p>截至 IT之家发稿浏览量超 190 万，公布 Projects 95% / Slack Tag 5%、全云端、auto 模式、全自动化代码审查等最新工作流。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="x-thread">
+        <div class="sec-head"><span class="sec-num">01</span><h2>12-24 X 长帖：12 项使用心得</h2></div>
+        <p class="lead">原推：<a href="https://x.com/bcherny/status/2135821781680509089" target="_blank" rel="noopener noreferrer">x.com/bcherny/status/2135821781680509089</a>。切尔尼开篇说明：「我在 2024 年创造了 Claude Code。此后团队推出大量新功能，模型能力也变强了许多」，如今的用法与一年前已大不相同。以下按原推顺序完整整理。</p>
+        <div class="tip-grid">
+          <div class="tip">
+            <div class="tip-no">TIP 01</div>
+            <h3>95% 工作在 Projects，5% 在 Slack Tag</h3>
+            <p>过去同时开多个终端标签页、同一仓库检出多份、来回切换「救火」，注意力被切碎。现在同时推进几个项目，直接下发大任务（如「搭建本地出口智能体」），由 Claude 统筹调度子智能体，只在需要人时上报。不用 Projects 时在 Slack 里 <code>@Claude</code>。他已很少用 CLI，但强调「没有一种方法适合所有人」。</p>
+          </div>
+          <div class="tip">
+            <div class="tip-no">TIP 02</div>
+            <h3>全部迁到云端运行</h3>
+            <p>两年前 Claude Code 迷人的地方是本地运行，但痛点随之累积：笔记本必须常开、维护多份本地检出与 Git worktree、并行跑太多 <code>tsc</code> 会把机器卡死。约半年前他把所有工作搬到云端，配置一次后 Claude 可连续运行数小时、数天甚至数周。只有排查 Wi-Fi、清硬盘这类必须本地的活才开本地会话。</p>
+          </div>
+          <div class="tip">
+            <div class="tip-no">TIP 03</div>
+            <h3>所有操作都用 auto 模式</h3>
+            <p>受够了每次执行命令都要反复点「允许」？auto 模式会让<strong>另一个 Claude</strong> 判断当前工具调用是否应放行，从而连续工作更久。免费且所有套餐默认包含；若误拦，运行 <code>/permissions</code> 告知本次放行或以后一律放行。</p>
+          </div>
+          <div class="tip">
+            <div class="tip-no">TIP 04</div>
+            <h3>给 Claude 配齐端到端自验证手段</h3>
+            <p><strong>唯一一条一年前至今仍完全适用的建议。</strong>让 Claude 能真正运行并验证自己的工作成果：Claude 桌面应用内置 iOS 模拟器、Chrome 扩展让它自行点击网站、可启动 Docker 容器的环境。最佳做法是在 <code>.claude/skills/</code> 下写一个名为 <code>verify</code> 的技能并说明用法，仓库中可放多个、可嵌套，Claude 会自行选用。</p>
+          </div>
+          <div class="tip">
+            <div class="tip-no">TIP 05</div>
+            <h3>大量使用 Routines（例行任务）</h3>
+            <p>让 Claude 按计划定时执行维护工作：清理无用代码、模糊测试找崩溃、内联已上线实验、修复不稳定测试、优化 CI、缩减打包体积、保持文档同步。直接口头告诉 Claude 或在 Slack Tag 它即可，无需雕琢完美提示词。</p>
+          </div>
+          <div class="tip">
+            <div class="tip-no">TIP 06</div>
+            <h3>给高层次目标，不要逐步指挥</h3>
+            <p>早期模型需要一步步交代，如今像对同事一样给高层指令即可。他给出的正反例对比：<br><span class="pill red">反面</span> <span style="font-size:13px;color:var(--text-2)">逐一审查 <code>tests/unit/</code>，各跑 5 次，结果写入 <code>results.txt</code>，再派智能体核查，最后交我确认……</span><br><span class="pill teal">正面</span> <span style="font-size:13px;color:var(--text-2)">「找出所有不稳定测试的根本原因并修复。利用 CI 数据定位，务必全面彻底，并且每周执行一次。」</span></p>
+          </div>
+          <div class="tip">
+            <div class="tip-no">TIP 07</div>
+            <h3>把自己的工具与 MCP 全交给 Claude</h3>
+            <p>判断失误或缺乏全局视野，往往只是背景信息不足。每当此时自问：「Claude 要做得更好，还需要哪些上下文？」他让每次会话都能调用 GitHub、Datadog、Slack、BigQuery、Google Docs 等 MCP，使模型看到的信息与自己一样多。</p>
+          </div>
+          <div class="tip">
+            <div class="tip-no">TIP 08</div>
+            <h3>把原则与威胁模型写进代码仓库</h3>
+            <p>在仓库中放置 <code>docs/PRODUCT.md</code>、<code>docs/DESIGN.md</code>、<code>docs/SECURITY.md</code>，让团队与 Claude 共享产品、设计与安全原则，而非让模型按想当然的逻辑行事。其中<strong>威胁模型尤其有效</strong>：缺了它，Claude 容易往最坏处设想、变得过度保守。</p>
+          </div>
+          <div class="tip">
+            <div class="tip-no">TIP 09</div>
+            <h3>代码审查、PR 维护与审批全自动化</h3>
+            <p>Anthropic 内部大部分代码审查、PR 维护（修测试与构建、处理审查意见）及 PR 审批均由 Claude 完成；可靠性反而提升，因为审查比人工更细致。可用 <code>/code-review medium</code> 等档位调力度，他本人的全部审查都在 CI 中运行。</p>
+          </div>
+          <div class="tip">
+            <div class="tip-no">TIP 10</div>
+            <h3>让 Claude 包揽各类优化</h3>
+            <p>自 Opus 4.8 起优化能力显著，从 CI 提速、缩包到产品性能都可交给它，且要与 TIP 04 结合，让它能端到端剖析和测试。示例：<code>「把 CI 的第 90 百分位耗时优化到 5 分钟以内，并且每周持续调优。」</code> <code>「让我点击蓝色按钮后，页面在 500 毫秒内加载完成。不断迭代、测试，直到达标。」</code></p>
+          </div>
+          <div class="tip">
+            <div class="tip-no">TIP 11</div>
+            <h3>用讲解视频与交互式工件理解陌生代码库</h3>
+            <p>接手陌生仓库或搭建复杂系统时，让 Claude 先生成动画讲解视频与交互式 Artifacts，像与人围着白板结对一样快速建立整体认知，随时追问方案取舍与关键决策。他还会把工件附进代码审查，分享给同事讨论技术设计。</p>
+          </div>
+          <div class="tip">
+            <div class="tip-no">TIP 12</div>
+            <h3>专提自己认为「太难」的要求</h3>
+            <p>最容易理解偏的一条。许多人还沿用刚接触模型时的任务粒度，但模型每隔几个月就跃升一次：Opus 5.6 能做的，与当年 Opus 4 的小任务已不可同日而语。与其修一个测试，不如让它<strong>修所有测试并保持长期正常</strong>；与其修一个缺陷，不如让它盯住用户反馈队列逐个修复验证；与其搭一小块，不如让它设计并搭建整套系统，仅在关键架构决策上请示。做不到就过一两个月再试。</p>
+          </div>
+        </div>
+        <p style="font-size:13.5px;color:var(--text-2);margin-top:16px">中文完整整理：<a href="https://www.ithome.com/1/046/621.htm" target="_blank" rel="noopener noreferrer">IT之家</a> · <a href="https://tech.ifeng.com/c/8z6h4w3z8LR" target="_blank" rel="noopener noreferrer">凤凰网科技</a> · <a href="https://www.163.com/dy/article/LETOBRJ40511DSSR.html" target="_blank" rel="noopener noreferrer">量子位</a></p>
+      </section>
+
+      <section id="singularity">
+        <div class="sec-head"><span class="sec-num">02</span><h2>12-21 博客：《We are entering the software singularity》</h2></div>
+        <p>一手原文：<a href="https://borischerny.com/ai/2026/12/21/software-singularity.html" target="_blank" rel="noopener noreferrer">borischerny.com/ai/2026/12/21/software-singularity.html</a>。这是理解他全部发言的纲领性文本。</p>
+
+        <h3>三个编程时代与 friction 的两次数量级下降</h3>
+        <p>他把「<em>friction</em>」（经济学家或称交易成本）定义为「一个人想要什么」与「机器去执行」之间的开销，并据此划分三个阶段：</p>
+        <ol>
+          <li><strong>机器码与汇编（1948–1957）</strong>：从打孔卡与物理开关转向把虚拟指令载入内存。</li>
+          <li><strong>高级语言（1957–2024）</strong>：从 COBOL、Prolog 到 Python、Haskell、Java。相比汇编，friction 下降一个数量级——不仅击键更少，所需专业训练也降低，编译器分担了复杂工作，抽象提升反而<em>扩大</em>了程序员需求与软件总量。</li>
+          <li><strong>提示 AI（2024–至今）</strong>：LLM 足够强到让人通过提示而非手写源码来造程序，friction 再降一个数量级，且仍在持续下降（今天写出同样程序所需提示比一年前更短）。</li>
+        </ol>
+        <blockquote>
+          <p>「我们已经从硬件，到机器码，到高级语言，到智能体，再到<strong>管理智能体的智能体</strong>。」</p>
+          <span class="en">We have gone from hardware, to machine code, to high level languages, to agents, to agents managing agents.</span>
+        </blockquote>
+
+        <h3>「软件奇点」的精确定义</h3>
+        <div class="card tint">
+          <div class="card-head"><span class="pill teal">核心定义</span><h3>构建快过规划</h3></div>
+          <blockquote style="margin:0;background:transparent;border-left-color:var(--teal-600);padding:6px 0 6px 14px">
+            <p>「我们正在进入软件奇点：软件变得<strong>比规划它更快被构建</strong>的那个点。」</p>
+            <span class="en">We are entering the software singularity: the point at which software becomes faster to build than to plan.</span>
+          </blockquote>
+          <p style="margin:12px 0 0;font-size:14px;color:var(--text-2)">他刻意强调这是比 Good、Vinge、Kurzweil、Hanson 所说的技术奇点<strong>更窄</strong>的概念：不要求机器比人更聪明，只要求机器把一个想法变成可用软件的速度，快过人类决定「下一步做什么」的速度；并认为这或许是更广义奇点正在形成的第一份证据。</p>
+        </div>
+
+        <h3>路线图坍缩：从 6 个月到彻底放弃</h3>
+        <p>组建 Claude Code 团队时，他们按惯例做半年路线图。第一份花了 <strong>4–6 个月</strong>完成，第二份 <strong>2–3 个月</strong>，第三份 <strong>1 个月</strong>，此后<strong>完全放弃长期路线图</strong>，转而改进「迭代与判断下一步做什么」的流程：团队设定目标、约定共同方法，再由个人与小组决定如何抵达。</p>
+        <blockquote>
+          <p>「我发现构建软件所需的大部分工作，已不再是写代码，而是<strong>清晰表达</strong>应该构建什么：产品问题、高层系统设计、验证假设的流程。一旦能说清楚，就把执行交给 Claude，自己去构思下一个大想法。」</p>
+          <span class="en">most of the work it takes to build software is no longer the coding; rather, it is articulating what should be built... Once we can clearly state these, we hand off execution to Claude to build while we dream up the next big idea.</span>
+        </blockquote>
+
+        <h3>双重杠杆、文化因素与尚未消除的例外</h3>
+        <ul>
+          <li><strong>模型被双重杠杆放大</strong>：因为基础设施本身也是代码，模型既写代码，又通过改进基础设施让交付代码更快更便宜；Claude Code 本身以及 Anthropic 用于发布到生产环境的工具，都由 Claude 编写。</li>
+          <li><strong>速度提升也有文化成分</strong>：个人被赋权实验新想法、提议并拥有大片产品域、减少繁文缛节；一到两名工程师拥有过去需要数十甚至数百人的产品与功能已属寻常，小团队甚至在做新编程语言（rattle）、浏览器（swb）、操作系统（omarchy）。</li>
+          <li><strong>例外依然明确存在</strong>：部分大型基础设施仍需数月；影响大量用户或需跨团队协调的重大产品变更仍会很慢——瓶颈多在<strong>与非工程职能、其他团队及公司自身流程的协调</strong>；有时仍需大量人力引导模型产出正确代码与连贯系统，他自称也在为此挣扎。</li>
+        </ul>
+
+        <h3>3 月事故复盘：全程通过检查的隐蔽 bug</h3>
+        <div class="card warn">
+          <p>为缩短用户重开闲置对话的等待时间，Anthropic 调整了 Claude Code 清理历史思考内容的机制。一个程序错误使「本应只执行一次」的清理在<strong>每一轮对话</strong>都执行，导致 Claude 连续两周「健忘」，直到 4 月 10 日修复。</p>
+          <p style="margin-bottom:0">切尔尼承认这是他亲手推送的改动，<strong>通过了当时所有人工与自动化检查</strong>；事后把全部代码摆在眼前重放审查时，Opus 4.6 <strong>仍未发现</strong>，直到十周后发布的 Opus 4.7 才捕获。他称每一次这类失误都是一条测试用例，需要拆解、迭代并把解决方案自动化，避免重犯。</p>
+        </div>
+
+        <h3>新的抽象层是自然语言</h3>
+        <p>他常想到做 60–70 年代程序员的祖父：若告诉祖父，如今没有任何编程基础的普通人靠几句提示词就能转瞬做出自己想要的软件，会作何感想？抽象阶梯往上走，新的「高级语言」原来是英语（或日语、西班牙语……）。「每天我都觉得，限制不再是代码，而是我自己想象下一步的能力。」</p>
+      </section>
+
+      <section id="metrics">
+        <div class="sec-head"><span class="sec-num">03</span><h2>关键数据汇总（原文口径）</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>指标</th><th>数值</th><th>出处与备注</th></tr></thead>
+            <tbody>
+              <tr><td>模型可独立完成任务时长<br>（折算熟练人时）</td><td><strong>2025-03 约 50 分钟 → 2026-12 约 30–40 小时</strong>，实践中常更长</td><td>博客引用 METR 数据（2025-03 论文与 2026-11 Q4 capability update）</td></tr>
+              <tr><td>Anthropic 合入代码中<br>Claude 编写占比</td><td><strong>2025-02 低个位数 → 15 个月后 &gt;80% → 现近 100%</strong></td><td>博客；播客中 Boris 原话为「It's actually been 100% for about a year」</td></tr>
+              <tr><td>Google 新代码 AI 生成占比</td><td><strong>约一年半内翻三倍至 75%</strong></td><td>博客引用 Semafor（2026-04，Google CEO 表述）</td></tr>
+              <tr><td>单名产品工程师产出</td><td><strong>相当于几年前 10–100 名工程师</strong></td><td>博客（附 SEC S-1 链接）及播客原话，属 Anthropic 内部估算</td></tr>
+              <tr><td>内部代码总量 vs 线上事故</td><td><strong>今年代码量约涨 10 倍，事故反而大幅下降</strong></td><td>播客转述（Boris 称记不清精确数字）；博客称 shipped defects 显著下降</td></tr>
+              <tr><td>团队半年路线图耗时</td><td><strong>4–6 月 → 2–3 月 → 1 月 → 放弃长期路线图</strong></td><td>博客自述</td></tr>
+              <tr><td>系统提示词删减</td><td><strong>Opus 5 删约 80%；Opus 5.5 又删约 20%–50%</strong></td><td>Lex Fridman #507 中文整理</td></tr>
+              <tr><td>编程体验中模型 vs Harness</td><td><strong>至少 80% 来自模型</strong></td><td>Lex Fridman #507 中 Boris 判断</td></tr>
+              <tr><td>个人交互方式占比</td><td><strong>12-21 播客 90% Projects / 10% Slack Tag；12-24 X 帖 95% / 5%</strong></td><td>不同日期口径，非矛盾</td></tr>
+              <tr><td>个人使用强度</td><td><strong>醒来约 30 秒内、睡前约 5 分钟内与 Claude 交互</strong>；约一半时间与 Claude、一半与人沟通</td><td>Lex Fridman #507</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="podcast">
+        <div class="sec-head"><span class="sec-num">04</span><h2>12-21 Lex Fridman Podcast #507</h2></div>
+        <p>原视频：<a href="https://www.youtube.com/watch?v=Ghu6Od2nCuA" target="_blank" rel="noopener noreferrer">youtube.com/watch?v=Ghu6Od2nCuA</a> · 时长约 2 小时 33–34 分 · 嘉宾：Boris Cherny 与 Katelyn Lesse · <a href="https://aipodcast.jasonlin.tech/e/boris-lexfridm-2026/" target="_blank" rel="noopener noreferrer">中英对照全文整理</a>。</p>
+
+        <h3>100% 由 AI 编写，以及不再读代码</h3>
+        <blockquote>
+          <p>「其实已经 100% 大约一年了。我们只是想把最后那 10% 归因清楚，这样才可准确表述。」</p>
+          <span class="en">It's actually been 100% for about a year. We were just trying to attribute that last 10%... so we could say it accurately.</span>
+        </blockquote>
+        <p>转折点在 2025 年末 Opus 4.5 发布时：他忽然意识到自己<strong>已一个月没打开 IDE</strong>；彼时还是 Claude 写 90%、最后 10% 进 IDE 手工打磨，因为「我希望那个想法准确体现在代码里」。到 2026 年 2 月前后，Claude 写的代码几乎在所有场景下都优于他手写，于是彻底放手；约半年前<strong>停止阅读模型生成的代码</strong>。谈及放下手写代码的感受：</p>
+        <blockquote>
+          <p>「我以为会怀念，但我没有。现在我有一个想法，就把它做出来；瓶颈变成了我能想出多少想法。感觉像突然有了喷气背包。」</p>
+          <span class="en">I didn't miss writing code by hand. I thought I would, but I didn't. Now I have an idea, and I build it, and the thing that I'm bottlenecked on is how many ideas I can come up with. It feels like I have a jet pack suddenly.</span>
+        </blockquote>
+        <div class="card">
+          <div class="card-head"><span class="pill">一个能说明全部流程的故事</span><h3>「你应该感谢你自己」</h3></div>
+          <p>某晚他对着手机随口说了一个想法；Claude 写好功能并提交代码，另一个 Claude 做代码审查，再有 Claude 分别检查安全与隐私，全部通过后由 Claude 批准合入，进入内部员工版本。次日他在反馈频道向「开发这项功能的同事」道谢，对方回复：「你应该感谢你自己。」</p>
+          <p style="margin-bottom:0">事故率下降的机制：内置缺陷检测系统会对照<strong>历史上每一次真实故障与漏洞</strong>排查新代码；团队只有一条硬标准——当自动化系统在某项把关任务上稳定超过人类工程师时，才切换为默认流程。</p>
+        </div>
+
+        <h3>抽象跃迁与多智能体的反共识</h3>
+        <ul>
+          <li><strong>提示词比高级语言短 5–10 倍</strong>：他让 Claude 用约 30 种语言写同一程序，比较程序长度后提出「智能体是自高级语言以来编程领域最大的一次跃迁」。提示词也从「修一下这个测试」变成「保持代码库健康，一直做下去」。</li>
+          <li><strong>堆更多智能体 ≠ 更聪明</strong>：对绝大多数问题，派十个智能体不会让答案更聪明；多智能体的价值主要是<strong>并行缩短耗时、隔离独立上下文</strong>，收益主要来自更多 token 与并行化，智能体拓扑与信任才是难点。自定义子智能体定义正在被「苦涩的教训」淘汰，Claude 应在当下即时设计智能体。</li>
+          <li><strong>Projects 是抽象，不是多开窗口</strong>：过去开终端标签页他的上限是 6 个，第 6 个时第 1 个就开始要人处理，体验像刷信息流一样碎片化；Projects 以一个应用为单位建项目，一个 Claude 统筹分发给其他 Claude，只有需要人时才上报，「我不再与项目下的 Claude 逐个交互」。</li>
+        </ul>
+
+        <h3>「苦涩的教训」挂在办公室墙上</h3>
+        <p>Claude Code 团队工位旁挂着一幅装裱好的《The Bitter Lesson》（配金色木质画框）。模型变强，脚手架就一层层被删：Opus 5 删约 80% 系统提示词，Opus 5.5 又删 20%–50%，一年前所有工作都用的 Plan Mode 已很久不用；记忆系统没有走向复杂架构，而是<strong>文本文件加搜索</strong>；代码搜索放弃向量数据库（RAG）与复杂抽象，改用文本文件加 <code>grep</code> 反而更好。<br>他的总结：「每当我试图在模型之上搭建旧世界里看似优雅的复杂抽象，效果往往只是一般；改用极度简单甚至显得愚蠢的办法，结果几乎总是更好。」</p>
+        <blockquote>
+          <p>「发布 Claude Code 后，我曾以为大概六个月后就会把它下架，因为你只需直接和模型对话。我觉得那会是一件非常美好的事。」</p>
+          <span class="en">I thought we'd unship Claude Code about six months after launch... I think that would be a beautiful thing.</span>
+        </blockquote>
+
+        <h3>对「暗中降智」、竞争与未来的回应</h3>
+        <div class="quote-grid">
+          <blockquote>
+            <p><strong>否认模型降智</strong>：「我们没有削弱模型，也没做任何类似的事。」所谓「变笨」更多源于用户度过最初的能力惊艳「蜜月期」后开始敏锐挑剔此前忽略的瑕疵；发布前除内部密集测试外，还会交由法律、医疗等领域 API 客户跑专属评测集。他也坦承 Opus 4.6 时期确曾发生过几起影响表现的故障，「如果再发生，我们会公开，因为信任很重要。」</p>
+          </blockquote>
+          <blockquote>
+            <p><strong>面对竞品</strong>：「竞争对手帮我们做得更好，因为它们让我们看到哪里可以改进。」他举例：Claude Code 长期只有终端版，新工程师反复追问为何不做桌面应用，他一直以「人数不够、要专注」挡回，直到竞品推出桌面版、用户开始反馈，团队才用两名工程师一个周末做出桌面应用并于当周周五发布——「我们反应得有点晚，本该更早听用户的。」</p>
+          </blockquote>
+        </div>
+        <ul>
+          <li><strong>「越自动化越忙」</strong>：Mythos 内部试用时，大家第一反应是「编程的终结、超人级程序员」，几天后却发现「它能让我干多得多的事」，于是野心变大、造出更多需求，结果比以前更忙；他本以为自动化后能在家做味噌，现实恰恰相反。</li>
+          <li><strong>非工程师将成为软件生产主力</strong>：「用不了多久，非专业人士编写的软件总量就会远远超过职业程序员。」Anthropic 黑客松的获胜者中已出现医生、电工、木匠；经济成本曾限制大量长尾需求软件化，如今任何能与 Claude 自然语言交流的人都能随手解决自己的问题。</li>
+          <li><strong>招聘标准变化</strong>（Katelyn Lesse 补充说明）：Anthropic 已逐步取消传统编程面试，转向考察与模型协作解决复杂问题的能力（例如给一个现成系统，让候选人与 Claude 一起排查故障）；更看重「AGI-pilled」特质，而非手写代码的速度。</li>
+          <li><strong>安全纵深</strong>：Katelyn 介绍四层防线——训练对齐、实时监控令牌流的在线安全分类器、隔离沙箱与网络管控、结合离线审计的实时熔断开关。Boris 补充了后训练对齐、基于机制可解释性的神经元激活探针（在神经激活层面发现注入即中断，即使模型自身未察觉），以及由另一套模型接管工具审批的 auto mode；他称安全机构 Gray Swan 设立 30 万美元奖金的提示词注入测试中，针对 Anthropic 模型的攻击成功率几乎为零。</li>
+        </ul>
+      </section>
+
+      <section id="deflation">
+        <div class="sec-head"><span class="sec-num">05</span><h2>12-17：「技术通缩（Tech Deflation）」</h2></div>
+        <p>12 月 17 日，切尔尼在 X 提出「技术通缩」概念：随着模型能力快速抬升，团队工程师开始有意识地把工作<strong>推迟到未来</strong>——今天要费很大劲开发的功能，推迟一两个月再交给更强的模型，可能几句提示就能更快更好完成。</p>
+        <p>其底层逻辑是<strong>人类时间的机会成本上升</strong>：同样一小时，与其在「两个月后模型很容易解决」的问题上艰难推进，不如先交付另一个功能。这与 12-21 博客中「今天的工作留给明天的 AI」形成了互相呼应的观察，也与「自动化做得越多反而越忙」构成一组耐人寻味的张力。</p>
+        <p style="font-size:13.5px;color:var(--text-2)">中文梳理：<a href="https://www.tmtpost.com/8251731.html" target="_blank" rel="noopener noreferrer">钛媒体</a> · <a href="https://www.huxiu.com/article/4916533.html" target="_blank" rel="noopener noreferrer">虎嗅</a></p>
+      </section>
+
+      <section id="caveats">
+        <div class="sec-head"><span class="sec-num">06</span><h2>口径辨析与可信度边界</h2></div>
+        <h3>几组看似矛盾、实则不同口径的数字</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>易混淆处</th><th>准确口径</th></tr></thead>
+            <tbody>
+              <tr><td>「90%」还是「100%」代码由 AI 编写？</td><td>2026 年 10 月对外口径为约 90%；12-21 播客中 Boris 更正为「<strong>已 100% 约一年</strong>」，此前报 90% 只是团队尚在核实最后 10% 的归属。博客的严谨表述是「近 100%」，并称自己一年多没手写一行代码。</td></tr>
+              <tr><td>Projects 占比 90% 还是 95%？</td><td>12-21 播客：<strong>90% Projects + 10% Slack Tag</strong>；12-24 X 长帖：<strong>95% Projects + 5% Tag</strong>。相隔三天，属个人工作流微调，不是冲突。</td></tr>
+              <tr><td>「Anthropic 100%」能否代表行业？</td><td>不能。博客给出的行业参照是 Google 新代码 AI 占比 75%，以及 Spotify、Shopify、Airbnb、Coinbase 等各自披露的比例，跨度很大；且「AI 编写」与「合并入主干」「由人验收」并非同一口径。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>阅读这些发言时的三条边界</h3>
+        <ol>
+          <li><strong>自述性数据</strong>：10–100 倍产出、近 100% AI 编码、事故率下降等均基于 Anthropic 内部实践与 Boris 个人估算，统计口径、基线年份与「产出」定义均未完整公开；腾讯新闻等媒体亦明确提示其适用范围有待检验。</li>
+          <li><strong>利益与语境</strong>：发言者既是 Claude Code 的创造者与负责人，也在参与关于 AI 编程未来的公开叙事；其中「下架 Claude Code」「非工程师写大部分软件」属于 trends 判断（opinion / forecast），而非既成事实。</li>
+          <li><strong>优先一手来源</strong>：中文报道多为编译，存在删减、标题夸张与把不同场合数字混排的情况。涉及关键数字与原话时，建议核对博客原文、X 原帖或播客中英对照全文。</li>
+        </ol>
+      </section>
+
+      <section id="sources">
+        <div class="sec-head"><span class="sec-num">07</span><h2>资料来源清单</h2></div>
+        <h3>一手来源</h3>
+        <ul class="src-list">
+          <li><span class="kind primary">X 原帖</span><span>12-24「12 项使用心得」长帖</span><a href="https://x.com/bcherny/status/2135821781680509089" target="_blank" rel="noopener noreferrer">x.com/bcherny/status/2135821781680509089</a></li>
+          <li><span class="kind primary">博客</span><span>12-21《We are entering the software singularity》</span><a href="https://borischerny.com/ai/2026/12/21/software-singularity.html" target="_blank" rel="noopener noreferrer">borischerny.com/ai/2026/12/21/software-singularity.html</a></li>
+          <li><span class="kind primary">播客</span><span>Lex Fridman #507 原视频（2026-12-21）</span><a href="https://www.youtube.com/watch?v=Ghu6Od2nCuA" target="_blank" rel="noopener noreferrer">youtube.com/watch?v=Ghu6Od2nCuA</a></li>
+          <li><span class="kind primary">中英对照</span><span>#507 全文整理（含 58 章节）</span><a href="https://aipodcast.jasonlin.tech/e/boris-lexfridm-2026/" target="_blank" rel="noopener noreferrer">aipodcast.jasonlin.tech/e/boris-lexfridm-2026/</a></li>
+          <li><span class="kind primary">事故复盘</span><span>Anthropic 官方 April 23 Postmortem（博客引用）</span><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener noreferrer">anthropic.com/engineering/april-23-postmortem</a></li>
+        </ul>
+        <h3>中文编译与报道</h3>
+        <ul class="src-list">
+          <li><span class="kind">IT之家</span><span>12-24 公开最新工作流，亲授 12 项 AI 使用心得</span><a href="https://www.ithome.com/1/046/621.htm" target="_blank" rel="noopener noreferrer">ithome.com/1/046/621.htm</a></li>
+          <li><span class="kind">量子位</span><span>奇点已至：Claude Code 之父发表长文</span><a href="https://36kr.com/p/4124039920996358" target="_blank" rel="noopener noreferrer">36kr.com/p/4124039920996358</a></li>
+          <li><span class="kind">字母 AI</span><span>Anthropic 现在百分百的代码由 AI 编写，我半年前就不看代码</span><a href="https://news.marsbit.co/20261223131108463995.html" target="_blank" rel="noopener noreferrer">news.marsbit.co/20261223131108463995.html</a></li>
+          <li><span class="kind">AI 科技大本营</span><span>「Claude Code 100% 由 Claude 编写」对谈整理</span><a href="https://www.163.com/dy/article/LEPDD1UV0511K58A.html" target="_blank" rel="noopener noreferrer">163.com/dy/article/LEPDD1UV0511K58A.html</a></li>
+          <li><span class="kind">钛媒体</span><span>Claude Code 之父：人类想点子的速度赶不上 AI 了</span><a href="https://www.tmtpost.com/8251731.html" target="_blank" rel="noopener noreferrer">tmtpost.com/8251731.html</a></li>
+          <li><span class="kind">通信世界</span><span>非专业人士编写的软件总量将远超职业程序员</span><a href="https://news.qq.com/rain/a/20261222A0A9RG00" target="_blank" rel="noopener noreferrer">news.qq.com/rain/a/20261222A0A9RG00</a></li>
+          <li><span class="kind">中华网</span><span>Claude Code 负责人否认模型降智，故障率反而下降</span><a href="https://news.china.com/socialgd/10000169/20261221/50070074_all.html" target="_blank" rel="noopener noreferrer">news.china.com/socialgd/10000169/20261221/50070074_all.html</a></li>
+          <li><span class="kind">凤凰科技</span><span>Claude Code 之父最新工作流：AI 写代码、审代码、还负责审批</span><a href="https://tech.ifeng.com/c/8z6h4w3z8LR" target="_blank" rel="noopener noreferrer">tech.ifeng.com/c/8z6h4w3z8LR</a></li>
+        </ul>
+      </section>
+
+      <section id="playbook">
+        <div class="sec-head"><span class="sec-num">附录</span><h2>可立即试用的工程清单</h2></div>
+        <p class="lead">把上述发言中可操作的做法提炼为一份面向日常前端／全栈开发的检查表——不需要等模型再升级一代，今天就能落地。</p>
+        <ol class="checklist">
+          <li>在 <code>.claude/skills/</code> 下建一个 <code>verify</code> 技能，明确写出「如何启动项目、如何端到端自测、如何验证视觉与边界情况」，让 AI 能自己验收成果。</li>
+          <li>在仓库 <code>docs/</code> 下建立 <code>PRODUCT.md</code>、<code>DESIGN.md</code>、<code>SECURITY.md</code>，把产品原则、设计约束与威胁模型写成共享上下文。</li>
+          <li>接入与日常工作直接相关的 MCP（代码托管、日志监控、协作工具），在派活前先补齐模型缺少的背景信息。</li>
+          <li>开启 auto 模式减少人工点确认；用 <code>/permissions</code> 逐条校正误拦，逐步沉淀出本项目的放行规则。</li>
+          <li>把提示词从「一步步操作」改为「目标 + 验收标准 + 频率」，例如「定位所有不稳定测试的根因并修复，每周执行一次」。</li>
+          <li>用 Routines 把清理死代码、修 flaky test、优化 CI 与打包体积、同步文档转为定时任务。</li>
+          <li>把任务粒度主动放大一号：从「修一个 bug」升级为「盯住反馈队列并逐个修复验证」，从「改一个模块」升级为「设计并搭建整套系统，关键决策请示」。</li>
+          <li>接手陌生代码库时，先让 Claude 生成讲解视频或交互式工件建立整体认知，再把工件附到设计讨论与代码审查中。</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap" style="padding:0">
+      <p style="margin:0 0 6px"><strong>整理说明</strong>：本文为公开资料的结构化整理，关键数据均来自 Boris Cherny 的一手博客、X 帖与 Lex Fridman #507 播客；中文报道仅作交叉核对。观点归属原发言者，预测性判断不代表已发生事实。</p>
+      <p style="margin:0">整理日期：2026-12-24 · 归档于 <a href="https://yueyao.github.io/blog-archive/" target="_blank" rel="noopener noreferrer">yueyao.github.io/blog-archive/</a></p>
+    </div>
+  </footer>
+</div>
+<a class="top-btn" href="#timeline" aria-label="回到顶部">↑ 顶部</a>
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  function sync(){
+    var y = window.scrollY + 140, current = sections[0];
+    sections.forEach(function(s){ if(s.offsetTop <= y) current = s; });
+    links.forEach(function(a){ a.classList.toggle('active', current && a.getAttribute('href') === '#' + current.id); });
+  }
+  window.addEventListener('scroll', sync, {passive:true});
+  sync();
+})();
+</script>
+</body>
+</html>
