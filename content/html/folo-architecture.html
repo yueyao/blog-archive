@@ -1,0 +1,543 @@
+<!--
+---
+title: Folo 整套方案技术解析 · 客户端 / 云端 / AI / 订阅源
+date: 2026-12-25
+tags: [RSS, Folo, 架构, AI, 技术调研]
+summary: 拆解 Folo 的客户端、闭源云端、AI 能力层、订阅源体系与数据出口，并给出面向本地文本语料目标的工程判断与开源替代栈对照。
+---
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folo 整套方案技术解析 · 客户端 / 云端 / AI / 订阅源</title>
+<style>
+:root{
+  --bg:#faf9f7; --surface:#ffffff; --surface-2:#f4f2ee; --line:#e6e3dd;
+  --ink:#1b1c1a; --ink-2:#55584f; --ink-3:#85877e;
+  --accent:#1f5d5b; --accent-soft:#e8f1ef; --accent-line:#b9d6d1;
+  --warn:#a9542c; --warn-soft:#fbf0e9; --warn-line:#e8c9b6;
+  --blue:#33577c; --blue-soft:#ecf1f7;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#16181a;--surface:#1e2123;--surface-2:#252a2c;--line:#343a3c;
+    --ink:#eceee9;--ink-2:#b0b5ad;--ink-3:#7d847c;
+    --accent:#7fc6bd;--accent-soft:#1c3331;--accent-line:#335b56;
+    --warn:#e0a077;--warn-soft:#37271e;--warn-line:#63432f;
+    --blue:#9ab9dc;--blue-soft:#222c38;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  padding:.12em .4em;border-radius:4px;border:1px solid var(--line);color:var(--ink)}
+pre{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.8;margin:16px 0}
+pre code{background:none;border:none;padding:0;font-size:inherit;color:var(--ink-2)}
+
+.layout{display:grid;grid-template-columns:248px minmax(0,1fr);max-width:1360px;margin:0 auto}
+.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);
+  padding:36px 20px 40px 28px;background:var(--bg)}
+.brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:6px}
+.brand-sub{font-size:13px;color:var(--ink-2);margin-bottom:30px;line-height:1.6}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:7px;
+  color:var(--ink-2);font-size:13.2px;line-height:1.5;text-decoration:none;transition:.15s}
+.nav a:hover{background:var(--surface-2);color:var(--ink);text-decoration:none}
+.nav a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav .num{font-family:var(--mono);font-size:11px;color:var(--ink-3);min-width:18px}
+.nav a.on .num{color:var(--accent)}
+.side-note{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--ink-3);line-height:1.7}
+
+main{padding:0 56px 100px;min-width:0;max-width:1050px}
+.hero{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:14px}
+h1{font-size:38px;line-height:1.28;letter-spacing:-.02em;font-weight:650;margin:0 0 14px}
+.lead{font-size:16.5px;color:var(--ink-2);max-width:760px;margin:0 0 22px;line-height:1.8}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:11.5px;padding:4px 10px;border:1px solid var(--line);
+  border-radius:20px;color:var(--ink-2);background:var(--surface)}
+.chip.hi{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+
+.verdict{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:32px 0 0}
+.v-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px}
+.v-card .vt{font-size:11px;font-family:var(--mono);letter-spacing:.08em;color:var(--ink-3);margin-bottom:9px}
+.v-card .vh{font-size:15px;font-weight:650;line-height:1.5;margin-bottom:7px}
+.v-card p{font-size:12.8px;color:var(--ink-2);margin:0;line-height:1.7}
+.v-card.acc{border-color:var(--accent-line);background:var(--accent-soft)}
+.v-card.acc .vh{color:var(--accent)}
+.v-card.warn{border-color:var(--warn-line);background:var(--warn-soft)}
+.v-card.warn .vh{color:var(--warn)}
+
+section{padding:44px 0 8px;scroll-margin-top:20px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sec-num{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600}
+h2{font-size:24px;letter-spacing:-.01em;font-weight:650;margin:0;line-height:1.4}
+.sec-desc{color:var(--ink-2);font-size:14px;margin:0 0 22px;max-width:820px}
+h3{font-size:16px;font-weight:650;margin:30px 0 10px;line-height:1.5}
+p{margin:0 0 14px}
+ul{margin:0 0 16px;padding-left:20px}
+li{margin-bottom:7px;color:var(--ink-2)}
+li strong{color:var(--ink);font-weight:600}
+.small{font-size:13px;color:var(--ink-2)}
+
+.tbl-wrap{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface);margin:16px 0 22px}
+table{width:100%;border-collapse:collapse;font-size:13.2px}
+th{text-align:left;padding:11px 15px;background:var(--surface-2);font-weight:600;
+  font-size:11.5px;letter-spacing:.04em;color:var(--ink-3);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 15px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2);line-height:1.65}
+tr:last-child td{border-bottom:none}
+td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+td code{white-space:nowrap}
+
+.card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:18px 0 22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.card .ct{font-size:14px;font-weight:650;margin-bottom:6px;display:flex;align-items:center;gap:9px}
+.card .badge{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:4px;
+  background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.card .badge.gray{background:var(--surface-2);color:var(--ink-3);border-color:var(--line)}
+.card .badge.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.card p{font-size:12.9px;color:var(--ink-2);margin:0;line-height:1.72}
+.card ul{margin:9px 0 0;font-size:12.9px}
+.card li{margin-bottom:4px}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);
+  padding:15px 20px;border-radius:0 var(--radius) var(--radius) 0;margin:20px 0;font-size:13.5px;line-height:1.75}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout .cl{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--accent);
+  display:block;margin-bottom:6px;font-weight:600}
+.callout.warn .cl{color:var(--warn)}
+.callout p{margin:0;color:var(--ink-2)}
+.callout p + p{margin-top:9px}
+.callout strong{color:var(--ink)}
+
+.arch{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 20px 12px;margin:18px 0 20px;overflow-x:auto}
+.arch svg{display:block;width:100%;min-width:660px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px;padding-top:14px;
+  border-top:1px solid var(--line);font-size:11.8px;color:var(--ink-3)}
+.legend span{display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 20px}
+.flow .step{background:var(--surface);border:1px solid var(--line);border-radius:7px;
+  padding:8px 13px;font-size:12.6px;font-weight:600}
+.flow .step small{display:block;font-weight:400;color:var(--ink-3);font-size:11px;margin-top:1px}
+.flow .arw{color:var(--ink-3);font-family:var(--mono);font-size:14px}
+
+.steps{counter-reset:st;list-style:none;padding:0;margin:18px 0 22px}
+.steps li{position:relative;padding:0 0 20px 42px;border-left:1px solid var(--line);margin:0}
+.steps li:last-child{border-left-color:transparent;padding-bottom:0}
+.steps li::before{counter-increment:st;content:counter(st,decimal-leading-zero);
+  position:absolute;left:-14px;top:0;width:28px;height:28px;border-radius:50%;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+  font-family:var(--mono);font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.steps .st{font-weight:650;color:var(--ink);font-size:14.5px;display:block;margin-bottom:3px}
+.steps .sd{font-size:13px;color:var(--ink-2);line-height:1.72}
+
+footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--ink-3);line-height:1.85}
+footer strong{color:var(--ink-2)}
+
+@media(max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);padding:22px 24px}
+  .nav{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .nav a{padding:5px 9px}
+  .side-note{display:none}
+  main{padding:0 24px 70px}
+  .verdict{grid-template-columns:1fr}
+  .card-grid{grid-template-columns:1fr}
+  h1{font-size:30px}
+}
+@media print{
+  .sidebar{display:none}
+  .layout{display:block}
+  main{padding:0;max-width:none}
+  body{background:#fff;font-size:12px}
+  section{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand">Technical brief</div>
+  <div class="brand-sub">Folo 整套方案技术解析<br>面向本地文本语料目标的架构评估</div>
+  <nav class="nav" id="nav">
+    <a href="#overview"><span class="num">01</span>架构总览</a>
+    <a href="#client"><span class="num">02</span>客户端层</a>
+    <a href="#cloud"><span class="num">03</span>云端核心</a>
+    <a href="#ai"><span class="num">04</span>AI 能力层</a>
+    <a href="#feeds"><span class="num">05</span>订阅源方案</a>
+    <a href="#export"><span class="num">06</span>数据出口</a>
+    <a href="#boundary"><span class="num">07</span>边界与约束</a>
+    <a href="#alternatives"><span class="num">08</span>开源替代栈</a>
+    <a href="#action"><span class="num">09</span>落地建议</a>
+  </nav>
+  <div class="side-note">
+    信息快照：2026-12-25<br>
+    以官方仓库、官方文档站、定价页与源码级导读为准；个别星数、版本为区间值，落地前复核。
+  </div>
+</aside>
+
+<main>
+<header class="hero">
+  <div class="kicker">Architecture review / 2026.12</div>
+  <h1>Folo 整套方案技术解析</h1>
+  <p class="lead">把「RSSHub 的订阅覆盖能力 + AI 阅读辅助 + 多端增量同步」打包成一个云服务的开源客户端。本文拆解它的客户端、闭源云端、AI 层、订阅源体系与数据出口，并给出面向「本地文本语料」目标的工程判断。</p>
+  <div class="meta">
+    <span class="chip hi">RSSNext / DIYgod</span>
+    <span class="chip">AGPL-3.0</span>
+    <span class="chip">TypeScript 96%</span>
+    <span class="chip">~40k stars</span>
+    <span class="chip">客户端开源 · 服务端闭源</span>
+  </div>
+  <div class="verdict">
+    <div class="v-card acc">
+      <div class="vt">POSITIONING</div>
+      <div class="vh">入口层，不是事实源</div>
+      <p>作为订阅发现与阅读入口，覆盖广度同类最强；作为本地文本语料的唯一来源不成立，需要向下游补层。</p>
+    </div>
+    <div class="v-card warn">
+      <div class="vt">CRITICAL BOUNDARY</div>
+      <div class="vh">云端在中间</div>
+      <p>订阅、抓取、条目存储、未读计数、AI、付费计划均经 <code>api.folo.is</code>；「开源」不等于「数据在本机」。</p>
+    </div>
+    <div class="v-card">
+      <div class="vt">ENGINEERING</div>
+      <div class="vh">Sync Engine 是真壁垒</div>
+      <p>客户端本地 SQLite + drizzle + 增量同步（模仿 Linear），是社区公认最难替换的部分，而非 AI 功能。</p>
+    </div>
+  </div>
+</header>
+
+<section id="overview">
+  <div class="sec-head"><span class="sec-num">01</span><h2>架构总览</h2></div>
+  <p class="sec-desc">五层结构。关键分界线在订阅源层与客户端层之间：所有内容与状态都要经过官方云端，客户端只是一套带本地缓存的同步终端。</p>
+
+  <div class="arch">
+    <svg viewBox="0 0 680 452" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Folo 五层架构与云端边界">
+      <title>Folo 分层架构</title>
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+        </marker>
+      </defs>
+      <g font-family="system-ui,-apple-system,PingFang SC,sans-serif">
+        <rect x="40" y="16" width="600" height="72" rx="10" fill="var(--blue-soft)" stroke="var(--line)" stroke-width="1"/>
+        <text x="56" y="38" font-size="12" font-weight="600" fill="var(--blue)">① 订阅源层 / Supply</text>
+        <text x="56" y="60" font-size="11.5" fill="var(--ink-2)">RSS · Atom · JSON Feed　｜　RSSHub 数千路由 · rsshub://　｜　Inbox 专属邮箱 newsletter　｜　Lists 社区列表 · OPML</text>
+        <text x="56" y="78" font-size="11" fill="var(--ink-3)">源地址由用户提供或 RSSHub 生成，Folo 不生产内容；实例市场 /api/follow/config 提供共享实例登记</text>
+
+        <line x1="340" y1="88" x2="340" y2="106" stroke="var(--ink-3)" stroke-width="1.5" marker-end="url(#ah)"/>
+
+        <rect x="40" y="108" width="600" height="176" rx="12" fill="var(--warn-soft)" stroke="var(--warn-line)" stroke-width="1" stroke-dasharray="5 4"/>
+        <text x="56" y="132" font-size="12" font-weight="600" fill="var(--warn)">② + ③ 官方云端边界（闭源） / Closed backend</text>
+
+        <rect x="58" y="144" width="564" height="60" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+        <text x="74" y="166" font-size="11.5" font-weight="600" fill="var(--ink)">聚合与状态服务 · api.folo.is</text>
+        <text x="74" y="186" font-size="11" fill="var(--ink-2)">定时抓取 feed → 归一化 → 条目/已读/星标存储 → 多端增量同步　｜　better-auth 认证 · 付费计划 · Cloudflare Workers</text>
+
+        <rect x="58" y="212" width="564" height="58" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+        <text x="74" y="234" font-size="11.5" font-weight="600" fill="var(--ink)">AI 服务层</text>
+        <text x="74" y="254" font-size="11" fill="var(--ink-2)">Folo AI 问答 · Timeline Summary · 翻译 · AI Tasks 日报 · Actions 规则　｜　BYOK 请求由服务端发出</text>
+
+        <line x1="340" y1="284" x2="340" y2="302" stroke="var(--ink-3)" stroke-width="1.5" marker-end="url(#ah)"/>
+
+        <rect x="40" y="304" width="600" height="72" rx="10" fill="var(--accent-soft)" stroke="var(--accent-line)" stroke-width="1"/>
+        <text x="56" y="326" font-size="12" font-weight="600" fill="var(--accent)">④ 客户端层 / Open source (AGPL-3.0)</text>
+        <text x="56" y="348" font-size="11.5" fill="var(--ink-2)">Electron 桌面 · React Native 0.79 / Expo 移动 · Next.js + Vite Web　｜　@follow-app/client-sdk (MIT)</text>
+        <text x="56" y="366" font-size="11" fill="var(--ink-3)">本地 SQLite + drizzle + zustand + Sync Engine（lastSyncId · 乐观更新 overlay/rebase）</text>
+
+        <line x1="340" y1="376" x2="340" y2="394" stroke="var(--ink-3)" stroke-width="1.5" marker-end="url(#ah)"/>
+
+        <rect x="40" y="396" width="600" height="42" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1"/>
+        <text x="56" y="415" font-size="11.5" font-weight="600" fill="var(--ink)">⑤ 出口层</text>
+        <text x="56" y="431" font-size="11" fill="var(--ink-2)">folocli · Client SDK · Obsidian / Readwise / Zotero / Instapaper / Cubox / Outline / Readeck / Eagle · OPML</text>
+      </g>
+    </svg>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--blue)"></i>开放标准 / 外部供给</span>
+      <span><i class="dot" style="background:var(--warn)"></i>闭源云端（数据经第三方）</span>
+      <span><i class="dot" style="background:var(--accent)"></i>客户端开源</span>
+      <span><i class="dot" style="background:var(--ink-3)"></i>可替换出口</span>
+    </div>
+  </div>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>层</th><th>形态</th><th>开源状态</th><th>可替换性</th></tr></thead>
+    <tbody>
+      <tr><td>订阅源</td><td>标准 Feed + RSSHub 路由 + 邮箱 Inbox</td><td>协议开放，RSSHub 为 AGPL-3.0</td><td>高：完全可自建</td></tr>
+      <tr><td>云端核心</td><td>api.folo.is，私有 SDK 协议</td><td><strong>闭源，无官方自托管</strong></td><td>无：换后端必须换客户端</td></tr>
+      <tr><td>AI</td><td>Folo AI / Summary / 翻译 / Tasks / Actions</td><td>闭源服务，可选 BYOK</td><td>中：可自带 key，不可换执行位置</td></tr>
+      <tr><td>客户端</td><td>多端 + 本地缓存 + 增量同步</td><td>AGPL-3.0（客户端代码）</td><td>低：Sync Engine 是主要壁垒</td></tr>
+      <tr><td>出口</td><td>CLI / SDK / 第三方集成 / OPML</td><td>CLI AGPL-3.0-only，SDK MIT</td><td>高：脚本完全自主</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout"><span class="cl">一句话</span>
+    <p>Folo 的产品形态是「<strong>云聚合器 + 带本地数据库的富客户端</strong>」，不是「自托管 RSS 服务端 + 客户端」。这决定了它适合做发现与阅读，不适合直接充当本地事实源。</p>
+  </div>
+</section>
+
+<section id="client">
+  <div class="sec-head"><span class="sec-num">02</span><h2>客户端层</h2></div>
+  <p class="sec-desc">pnpm + turbo monorepo，TypeScript 占约 96%。仓库 <code>RSSNext/Folo</code> 约 39.5k–40k stars、2.2k forks，仍在活跃提交（最近推送 12-21；desktop/v1.19.0 与 mobile/v0.6.4 于 12-11 发布）。</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="ct">多端形态 <span class="badge">AGPL-3.0</span></div>
+      <ul>
+        <li><strong>桌面</strong>：Electron，macOS / Windows / Linux</li>
+        <li><strong>移动</strong>：React Native 0.79 + Expo，iOS / Android</li>
+        <li><strong>Web</strong>：Next.js + Vite，<code>app.folo.is</code></li>
+        <li><strong>仓库内服务端代码</strong>：<code>apps/ssr</code>（Fastify SSR / Web 入口）、<code>api/</code>（webhook、OTA）</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct">本地数据层与同步 <span class="badge">核心壁垒</span></div>
+      <p>桌面 <code>wa-sqlite</code> + IndexedDB、移动 <code>expo-sqlite</code>，配 drizzle ORM 与 zustand 状态；同步层模仿 Linear，基于 <code>lastSyncId</code> 做增量拉取，配合乐观更新的 overlay / rebase。这是社区公认最难复刻的部分。</p>
+    </div>
+    <div class="card">
+      <div class="ct">认证与交互</div>
+      <p><code>better-auth</code> 认证，<code>better-auth.session_token</code> cookie 或 <code>FOLO_TOKEN</code>。视图按文章 / 社交 / 图片 / 视频 / 播客分别适配，另带 TTS 朗读、Spotlight 关键词高亮、自定义 CSS、命令菜单。</p>
+    </div>
+    <div class="card">
+      <div class="ct">协议边界 <span class="badge warn">不可改</span></div>
+      <p>客户端通过官方 <code>@follow-app/client-sdk</code> 走<strong>私有协议</strong>。开发文档中的 <code>VITE_API_URL</code> 指向 Folo 自己的 API 环境，<strong>不能</strong>改成 FreshRSS 或 Miniflux 的地址。换服务端即换客户端。</p>
+    </div>
+  </div>
+
+  <h3>仓库里「有服务端代码」为什么不算可自托管</h3>
+  <p>一份 2026-11 固定 commit 的源码级导读把边界写得很明确：订阅、抓取 feed、条目存储、未读计数、AI（摘要/翻译/排序/对话）、付费计划<strong>全部由闭源后端完成</strong>；公开仓库里的 <code>apps/ssr</code> 是 Web 入口与渲染，<code>api/</code> 是部署事件与 OTA 一类辅助端点。结论是「无法仅凭这个仓库搭出一个完全独立、自托管的 Folo」。第三方核验同样标注 <code>Self-hostable: No</code>；网上「自己部署 Folo」类中文教程内容泛化且自承依赖云端账号，不建议采信。</p>
+</section>
+
+<section id="cloud">
+  <div class="sec-head"><span class="sec-num">03</span><h2>云端核心</h2></div>
+  <p class="sec-desc">订阅调度与状态机全部在官方云。客户端的本地 SQLite 只是缓存投影，真正的「事实源」在服务端数据库里。</p>
+
+  <div class="flow">
+    <span class="step">源站 / RSSHub<small>公开内容</small></span><span class="arw">→</span>
+    <span class="step">云端抓取器<small>定时 · 归一化</small></span><span class="arw">→</span>
+    <span class="step">条目库 + 状态<small>已读 · 星标</small></span><span class="arw">→</span>
+    <span class="step">Sync Engine<small>lastSyncId</small></span><span class="arw">→</span>
+    <span class="step">客户端 SQLite<small>离线可读</small></span>
+  </div>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>组件</th><th>事实</th><th>影响</th></tr></thead>
+    <tbody>
+      <tr><td>API 入口</td><td><code>https://api.folo.is</code>，SDK 以 Bearer token 调用</td><td>所有读写经过第三方</td></tr>
+      <tr><td>基础设施</td><td>2026-10 起引入 Cloudflare Workers；better-auth 认证</td><td>边缘化部署，客户端无法指定 endpoint 环境</td></tr>
+      <tr><td>SDK</td><td><code>@follow-app/client-sdk</code>，官方 TS SDK，MIT，约 0.3.98</td><td>唯一官方程序化入口，与 CLI 互补</td></tr>
+      <tr><td>仓库辅助端点</td><td><code>apps/ssr</code> Fastify SSR；<code>api/vercel_webhook.ts</code> 清 CDN 缓存</td><td>与内容推送无关，不构成自托管后端</td></tr>
+      <tr><td>社交与激励</td><td>$POWER 代币打赏、RSS3 链上激励、社交关注</td><td>纯阅读场景下的附加复杂度</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout warn"><span class="cl">BYOK 的真实边界</span>
+    <p>维护者在 issue 中的原话（2026-09-26，#4828 / #4782 / #4942）：<strong>BYOK 请求从 Folo 服务器发出，Base URL 必须公网可达</strong>，<code>127.0.0.1</code> 的本机 Ollama 与局域网地址都无效；可用模型名由 Folo 决定。因此「自带 API key」解决的是计费与模型选择的一部分，<strong>不改变内容经服务端这一事实</strong>，也无法做到全链路不出本机。</p>
+  </div>
+</section>
+
+<section id="ai">
+  <div class="sec-head"><span class="sec-num">04</span><h2>AI 能力层</h2></div>
+  <p class="sec-desc">AI 时代新增的主要部分。能力设计围绕「降低几百条新条目的信噪比」，而非提供本地语料处理能力。</p>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>能力</th><th>作用范围</th><th>工程备注</th></tr></thead>
+    <tbody>
+      <tr><td>Folo AI</td><td>就单篇、单源、某文件夹或全部订阅提问</td><td>可选模型、可自带 API key、可接入外部 MCP 服务</td></tr>
+      <tr><td>Timeline Summary</td><td>把数百条新条目压成一份摘要</td><td>受每日摘要配额约束（免费档）</td></tr>
+      <tr><td>AI 翻译</td><td>英 / 中 / 日 / 法，双语对照</td><td>按需或自动生成</td></tr>
+      <tr><td>AI Tasks</td><td>定时生成日报 / 周报，推送到聊天或邮箱</td><td>适合「读摘要」而非「存语料」</td></tr>
+      <tr><td>Actions 规则引擎</td><td>按条件过滤、标星、改写、通知、摘要新条目</td><td>可作为「已粗筛进料口」使用</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout"><span class="cl">一处需要修正的常见理解</span>
+    <p>Folo 的 MCP 是 <strong>Folo AI 消费外部 MCP 服务</strong>，不是对外暴露 MCP 供第三方取数。批量取数应走 <code>folocli</code> 或 <code>@follow-app/client-sdk</code>。若希望把本地 vault 暴露给 agent，需要另起 MCP server，与 Folo 无关。</p>
+  </div>
+
+  <h3>配额与定价（2026-11 官网核验）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>档位</th><th>价格</th><th>主要配额</th></tr></thead>
+    <tbody>
+      <tr><td>免费</td><td>—</td><td>150 个订阅，每日少量 AI 摘要</td></tr>
+      <tr><td>Basic</td><td>$49.99 / 年</td><td>更高订阅与 AI 用量</td></tr>
+      <tr><td>Plus</td><td>$99.99 / 年</td><td>更高配额</td></tr>
+      <tr><td>Pro</td><td>$999.99 / 年</td><td>面向重度 / 团队场景</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">自带 API key 能绕开部分 AI 计费，但不改变内容经服务端这一事实，也不解除订阅数限制。</p>
+</section>
+
+<section id="feeds">
+  <div class="sec-head"><span class="sec-num">05</span><h2>订阅源方案</h2></div>
+  <p class="sec-desc">这是 Folo 最强的一层，也是它与普通 RSS 阅读器拉开差距的地方。核心是把「没有 Feed 的站点」桥接进来。</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="ct">标准订阅 <span class="badge gray">基础</span></div>
+      <p>任意 RSS / Atom / JSON Feed；发现页可搜索订阅源、订阅社区 Lists；OPML 导入导出，迁移成本低。文章 / 社交 / 图片 / 视频 / 播客各有适配视图。</p>
+    </div>
+    <div class="card">
+      <div class="ct">RSSHub 集成 <span class="badge">覆盖核心</span></div>
+      <p>内置数千条 RSSHub 路由补齐 B 站、微博、X、YouTube、GitHub Release、公众号等无 Feed 站点，支持 <code>rsshub://</code> 源。RSSHub 是同一作者 DIYgod 的项目（AGPL-3.0，约 47.7k stars，5000+ 实例）。</p>
+    </div>
+    <div class="card">
+      <div class="ct">Inbox 专属邮箱 <span class="badge">对文本有价值</span></div>
+      <p>分配专属邮箱地址收 newsletter，邮件自动转 Feed。绕开邮箱客户端，把邮件类纯文本直接并入统一事件流。</p>
+    </div>
+    <div class="card">
+      <div class="ct">实例市场 <span class="badge warn">有边界</span></div>
+      <p><code>/api/follow/config</code> 登记 RSSHub 共享实例；官方公共实例页说明 Folo 内可一键浏览、切换用户共享实例，分享自己的实例可赚代币，但<strong>这些实例无法在外部阅读器中使用</strong>。这不解决数据主权。</p>
+    </div>
+  </div>
+
+  <h3>源侧的四类固有局限</h3>
+  <ul>
+    <li><strong>供给侧收缩</strong>：越来越多站点不开放 Feed，Reddit 于 2026 年关掉 legacy RSS，必须靠 RSSHub 或爬取打补丁，桥接会随站点改版失效。</li>
+    <li><strong>正文不全</strong>：<code>content</code> 常只有摘要，CDATA / HTML 实体混乱是常态，需清洗或补抓原文。RSSHub 的 <code>mode=fulltext</code> 只能缓解。</li>
+    <li><strong>无富媒体与互动</strong>：视频本体、评论区、互动数据不在 RSS 表达范围内。</li>
+    <li><strong>只搬运不判断</strong>：源层不解决每天几百条的信噪比问题，这属于 AI 层或自建规则层。</li>
+  </ul>
+
+  <div class="callout warn"><span class="cl">公共实例不是稳定事实源</span>
+    <p>官方演示实例 <code>rsshub.app</code> 缓存 120 分钟、免费使用，但带严格反爬标记的路由官方明确不保证可用；2026-11 的第三方实测显示国内家宽访问超时、境外 VPS 返回 403 Cloudflare，部分社区实例 503。<strong>验证阶段可以用别人的，事实源阶段要自己的</strong>，或改走 RSSHub npm 包在本地脚本内直接调用路由。</p>
+  </div>
+</section>
+
+<section id="export">
+  <div class="sec-head"><span class="sec-num">06</span><h2>数据出口</h2></div>
+  <p class="sec-desc">这是把 Folo 接入本地管线的唯一正规通道。注意区分「批量取数」与「推送命中单篇」两种不同性质的出口。</p>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>出口</th><th>类型</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>folocli</td><td>批量取数</td><td>npm 包，AGPL-3.0-only，Node ≥ 18，bin 名 <code>folo</code>；自带 skill.md 供 agent 调用</td></tr>
+      <tr><td>client-sdk</td><td>批量取数</td><td>官方 TS SDK，MIT；<code>entries.list</code> / <code>subscriptions.get</code> / <code>entries.inbox.add</code></td></tr>
+      <tr><td>集成 / Actions</td><td>单篇推送</td><td>Obsidian、Readwise、Instapaper、Zotero、Cubox、Outline、Readeck、Eagle；只推命中的单篇，<strong>不是结构化全量导出</strong></td></tr>
+      <tr><td>OPML</td><td>订阅列表</td><td>只含订阅地址，不含条目正文，也不含已读状态</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>CLI 取数骨架</h3>
+  <pre><code>npx --yes folocli@latest auth login
+npx --yes folocli@latest timeline --limit 100 --format json
+npx --yes folocli@latest opml export --output feeds.opml
+
+# 认证：FOLO_TOKEN 环境变量或 better-auth.session_token cookie
+# 输出：统一信封 { ok, data, error }；--format json | table | plain
+# 分页：timeline 用 nextCursor / hasNext 游标，配合 jq 处理</code></pre>
+
+  <h3>SDK 取数骨架</h3>
+  <pre><code>const client = new FollowClient({
+  baseURL: 'https://api.folo.is',
+  headers: { Authorization: 'Bearer ...' }
+});
+
+const unread = await client.entries.list({ read: false, limit: 50 });
+const feeds  = await client.subscriptions.get();</code></pre>
+
+  <div class="callout"><span class="cl">出口层的正确定位</span>
+    <p>CLI / SDK 提供的是「已归一化的条目流」，恰好是自动化管线最省事的入口形态；但导出结果本身<strong>不是可检索的本地语料</strong>。仍需在下游完成按 GUID / URL 哈希去重、<code>trafilatura</code> 补正文（失败降级用 feed 摘要）、输出 YAML frontmatter + Markdown 落本地 vault。</p>
+  </div>
+</section>
+
+<section id="boundary">
+  <div class="sec-head"><span class="sec-num">07</span><h2>边界与约束</h2></div>
+  <p class="sec-desc">把散落在各层的硬约束集中列出，作为技术选型的检查清单。</p>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>约束</th><th>具体表现</th><th>应对</th></tr></thead>
+    <tbody>
+      <tr><td>数据主权</td><td>订阅列表、已读状态、抓取与 AI 请求均经官方云；2025-07 Techlore 社区有过隐私讨论</td><td>接受，或改用自托管栈</td></tr>
+      <tr><td>无自托管</td><td>核心后端闭源，第三方核验 <code>Self-hostable: No</code></td><td>换客户端（GReader 生态）</td></tr>
+      <tr><td>本机模型不可用</td><td>BYOK 请求由服务端发出，Base URL 须公网可达，模型名不可自选</td><td>本地推理放到自建管线</td></tr>
+      <tr><td>导出不完整</td><td>OPML 无正文/已读；集成只推单篇</td><td>CLI 定时拉 timeline</td></tr>
+      <tr><td>配额与收费</td><td>免费 150 订阅 + 少量摘要；BYOK 只解部分 AI 计费</td><td>评估订阅规模后再定档</td></tr>
+      <tr><td>许可证</td><td>主体 AGPL-3.0（早期 GPL-3.0，2025-12 更新）；<code>icons/mgc</code> 版权归 MingCute，不可再分发；CLI AGPL-3.0-only；SDK MIT</td><td>自用无碍，二次分发需逐项处理</td></tr>
+      <tr><td>生态绑定</td><td>社区 Lists、实例市场、多端增量同步不可替代</td><td>这是继续用 Folo 的主要理由</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="alternatives">
+  <div class="sec-head"><span class="sec-num">08</span><h2>开源替代栈</h2></div>
+  <p class="sec-desc">Folo 没有一比一的开源复刻，但服务端每层都有成熟组件；<strong>Google Reader API</strong> 让服务端与客户端彻底解耦，这是替代方案成立的技术基础。</p>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>层</th><th>项目</th><th>关键事实</th></tr></thead>
+    <tbody>
+      <tr><td>补源</td><td>RSSHub</td><td>AGPL-3.0（2025-12-28 由 MIT 变更）；Docker <code>diygod/rsshub</code>:1200；可完全自托管，也可直接用公共实例或 npm 包</td></tr>
+      <tr><td>聚合存储</td><td>FreshRSS</td><td>AGPL-3.0，PHP 8.2+，<strong>SQLite 默认、单容器</strong>；GReader API 官方标注 best，另有受限 Fever；需 <code>api_enabled</code> + 每用户 API 密码</td></tr>
+      <tr><td>聚合存储</td><td>Miniflux</td><td>Apache-2.0，Go 静态二进制 + 必须 PostgreSQL 11+；自有 REST API（最适合脚本）+ Fever + GReader 子集；约 128MB + PG 192MB</td></tr>
+      <tr><td>聚合存储</td><td>CommaFeed / TTRSS / yarr</td><td>CommaFeed 7.3.0+ 才有 GReader；TTRSS 靠第三方兼容插件；yarr 轻量，Fever + REST</td></tr>
+      <tr><td>AI 中间件</td><td>RSSBox</td><td>GPL-3.0，Python 3.10+，Docker；翻译 / 关键词 + AI 过滤 / AI 日报 / 全文提取，<strong>输出 RSS 与 JSON 源</strong></td></tr>
+      <tr><td>AI 工作台</td><td>FeedFuse</td><td>2026-05 开源，Docker + PG + Worker；AI 过滤、重复转载识别、双语阅读、导出 Markdown、可接 Fever；0.6.x 早期、单人维护、无客户端</td></tr>
+      <tr><td>全本机</td><td>MrRSS</td><td>GPL-3.0，Go/wails3；桌面 + headless REST API；脚本 / XPath / 邮件订阅，Obsidian / FreshRSS / RSSHub 集成，离线优先</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout warn"><span class="cl">明确限制</span>
+    <p>Folo 客户端走私有 SDK 协议，<strong>不能</strong>通过改 <code>VITE_API_URL</code> 连到 FreshRSS / Miniflux。换服务端就要换客户端（Fluent Reader、FeedFlow、RSS Guard、NetNewsWire、Reeder、Capy Reader 等 GReader 生态）。唯一过渡方案是 RSSHub 实例市场把自建实例登记给 Folo 抓 <code>rsshub://</code> 源，但这只换供给、不换数据主权。</p>
+  </div>
+</section>
+
+<section id="action">
+  <div class="sec-head"><span class="sec-num">09</span><h2>落地建议</h2></div>
+  <p class="sec-desc">针对「获取文本、本地自用」这一目标，结论是保留 Folo 作入口层，把事实源建在自己手里。按阶段推进，可随时停。</p>
+
+  <ol class="steps">
+    <li><span class="st">阶段 0 · 确认取数接口</span><span class="sd"><code>folocli auth login</code> 拿 token，导出 OPML 备份订阅列表；用 <code>timeline --format json</code> 验证字段结构。零部署，先确认想要的源出得来。</span></li>
+    <li><span class="st">阶段 1 · 建立本地事实源（最关键）</span><span class="sd">cron 定时拉 timeline → 按 GUID / URL 哈希写 SQLite 去重 → <code>trafilatura</code> 补正文，<strong>失败一律降级用 feed 摘要、不让单条阻塞整批</strong> → 输出 YAML frontmatter + 正文 Markdown 到本地 vault。这一步定下事实源，之后每层工具都可换。</span></li>
+    <li><span class="st">阶段 2 · 粗筛与结构化</span><span class="sd">先按关键词与时间窗做规则粗筛，再让 LLM 批处理 5–10 条，用 JSON schema 强制输出 <code>{one_line, key_points[], tags[], score}</code>，低于阈值丢弃，摘要必须附原文链接。<strong>先规则后模型，token 用量可降约一个数量级</strong>。</span></li>
+    <li><span class="st">阶段 3 · 检索</span><span class="sd">先上 SQLite FTS5；<strong>中文务必用 trigram tokenizer 或 jieba 预分词</strong>，默认 unicode61 会把整句中文当作一个 token 导致索引失效。向量检索（sqlite-vec + 本地 embedding）等 grep 不够用了再加。</span></li>
+    <li><span class="st">阶段 4 · 按需扩展</span><span class="sd">Karakeep 做整页归档防死链，SearXNG + Local Deep Research 做主动研究，MCP 把 vault 暴露给本地 agent。此处才用得上本机 Ollama 之类本地模型。</span></li>
+  </ol>
+
+  <h3>备选组合</h3>
+  <ul>
+    <li><strong>更省事</strong>：用 Actions 规则把命中文章推进 Obsidian 本地库，把 Folo 当成「已粗筛的进料口」，跳过 CLI 脚本。</li>
+    <li><strong>全本地可控</strong>：<code>RSSHub(1200) → FreshRSS 或 Miniflux → 脚本拉 JSON 落 Markdown vault</code>；想保留 AI 则在中间插 RSSBox；完全不想起服务用 MrRSS headless 或 RSSHub npm 包。</li>
+    <li><strong>工程要点</strong>：抓原文设超时与 UA；RSSHub <code>CACHE_EXPIRE</code> 建议 1800–3600 秒；抓取间隔 15–30 分钟；跨源同一事件需标题分词 Jaccard 相似度去重（主键去重无效）；许可证从 AGPL（RSSHub / FreshRSS）到 Apache-2.0（Miniflux）到 GPL（RSSBox / MrRSS）不等。</li>
+  </ul>
+</section>
+
+<footer>
+  <p><strong>核验说明</strong>：本页为 2026-12-25 的信息快照，依据官方 GitHub 仓库与文档站、定价页、源码级导读及第三方实测报告整理。星数、版本、价格与配额为区间或时点值，落地前应以项目官方文档复核；个别基准为厂商自测。</p>
+  <p><strong>用途</strong>：技术选型参考。核心判断为「Folo 是入口层而非事实源」「服务端闭源导致数据主权边界」「Google Reader API 是替代栈的解耦基础」。</p>
+</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function sync(){
+    var y = window.scrollY + 140, idx = 0;
+    for (var i = 0; i < sections.length; i++){
+      if (sections[i] && sections[i].offsetTop <= y) idx = i;
+    }
+    links.forEach(function(a, i){ a.classList.toggle('on', i === idx); });
+  }
+  window.addEventListener('scroll', sync, {passive:true});
+  window.addEventListener('resize', sync);
+  sync();
+})();
+</script>
+</body>
+</html>
